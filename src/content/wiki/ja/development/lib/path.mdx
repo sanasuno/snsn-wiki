@@ -174,7 +174,6 @@ export function isPathActive(targetSlug: string, currentPath: string, exact = fa
         return currentSlug === targetSlug;
     }
     return currentSlug === targetSlug || currentSlug.startsWith(`${targetSlug}/`);
-}return currentSlug === targetSlug || currentSlug.startsWith(`${targetSlug}/`);
 }
 ```
 1. `targetSlug` が `/` で始まるかチェックします。
