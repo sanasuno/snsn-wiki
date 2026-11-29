@@ -2,6 +2,7 @@
 title: astro.config.ts
 description: astro.config.tsの開発メモです。
 order: 3
+aliases: [astro.config.ts]
 tags: [開発, 設定]
 date: 2026-10-20
 updated: 2026-11-17
@@ -12,8 +13,6 @@ updated: 2026-11-17
 
 ## インポート
 使用する機能をインポートします。
-- `astro.config.ts` およびここでインポートされるファイルではエイリアスを使用できません。相対パスを使用する必要があります。
-
 ```ts
 import { defineConfig } from 'astro/config';
 
@@ -27,15 +26,10 @@ import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 ```
+- `astro.config.ts` およびここでインポートされるファイルではエイリアスを使用できません。相対パスを使用する必要があります。
 
 ## site
 サイトのオリジンを決定する変数です。
-
-1. 正規化前の生の URL を `rawUrl` として取得します。環境変数 `SITE_URL` が設定されていればそちらを、設定されていなければ `siteConfig.url` を使用します。
-2. URL として正しい形式かどうかを `new URL()` で検証します。
-3. URL を文字列形式に戻し、末尾の `/` をすべて削除します。
-4. エラーが発生した場合はビルドを停止し、エラーをスローします。
-
 ```ts
 const rawUrl = process.env.SITE_URL ?? siteConfig.url;
 let site: string;
@@ -48,23 +42,20 @@ try {
     );
 }
 ```
-
-ビルド時にサイトの URL のホスト名が `example.com` のままなら警告します。
-- ビルド自体は停止しません。
+1. 正規化前の生の URL を `rawUrl` として取得します。環境変数 `SITE_URL` が設定されていればそちらを、設定されていなければ <code>[[site.config.ts#url|siteConfig.url]]</code> を使用します。
+2. `rawUrl` が URL として正しい形式になっているかどうかを `new URL()` で検証します。
+3. `new URL()` で得られた URL を文字列形式に戻し、末尾の `/` をすべて削除します。
+4. エラーが発生した場合はビルドを停止し、エラーをスローします。
 
 ```ts
 if (new URL(site).hostname === 'example.com' && process.argv.includes('build')) {
     console.warn('[site.config] url is still "example.com". canonical / OGP / sitemap will be wrong.');
 }
 ```
+ビルド時にホスト名が `example.com` のままになっていた場合、警告します（ビルド自体は停止しません）。
 
 ## base
 サイトのベースパスを決定する変数です。サイトがドメイン直下ではなく、特定のディレクトリ以下に配置される場合のパスです。
-
-1. 正規化前の生の URL を `rawUrl` として取得します。環境変数 `BASE_PATH` が設定されていればそちらを、設定されていなければ `siteConfig.basePath` を使用します。
-2. `/` で始まるかチェックします。`/` で始まっていない場合はエラーをスローします。
-3. `rawBase` の末尾の `/` をすべて削除してから `base` に代入します。削除した結果、空文字列になった場合は `/` を代入します。
-
 ```ts
 const rawBase = process.env.BASE_PATH ?? siteConfig.basePath
 if (!rawBase.startsWith('/')) {
@@ -74,23 +65,19 @@ if (!rawBase.startsWith('/')) {
 }
 const base = rawBase.replace(/\/+$/, '') || '/';
 ```
+1. 正規化前の生のベースパスを `rawBase` として取得します。環境変数 `BASE_PATH` が設定されていればそちらを、設定されていなければ <code>[[site.config.ts#basePath|siteConfig.basePath]]</code> を使用します。
+2. `rawBase` が `/` で始まるかチェックします。`/` で始まっていない場合はエラーをスローします。
+3. `rawBase` の末尾の `/` をすべて削除してから `base` に代入します。削除した結果、空文字列になった場合は `/` を代入します。
 
 ## locales
-利用可能なロケールの一覧です。[[i18n.config.ts]] で設定した `translations` オブジェクトのキーを取り出します。
-
+利用可能なロケール一覧の配列です。
 ```ts
 const locales = Object.keys(translations);
 ```
+<code>[[i18n.config.ts#translations|translations]]</code> オブジェクトのキーを取り出します。
 
 ## relativePath
-ベースパスを基準にした相対パスとしてのページのパスです。
-- サイトマップの対象ページ判定に使用します。
-
-1. `new URL().pathname` で URL からパスネームを取得します。
-2. ベースパスに応じた `prefix` を作成します。
-3. 対象ページが設定されたベースパスの範囲内にあるか確認します。範囲外の場合はエラーをスローします。
-4. ベースパス部分を削除し、先頭と末尾の `/` を取り除いたものを相対パスとして取得します。
-
+ベースパスを基準にした相対パスとしての、ページのパスです。サイトマップの対象ページ判定に使用します。
 ```ts
 const relativePath = (page: string) => {
     const pathname = new URL(page).pathname;
@@ -103,37 +90,38 @@ const relativePath = (page: string) => {
         .replace(/^\/|\/$/g, '');
 };
 ```
+1. `new URL().pathname` で URL からパスネームを取得します。
+2. ベースパスに応じた `prefix` を作成します。
+3. 対象ページがベースパスの範囲内にあるか確認します。範囲外の場合はエラーをスローします。
+4. ベースパス部分を削除し、先頭と末尾の `/` を取り除いたものを相対パスとして取得します。
 
 ## defineConfig
 Astro に渡す設定を定義します。
 
 ### site
 サイトの絶対 URL を指定します。
-
 ```ts
 site,
 ```
 
 ### base
 サイトの公開ディレクトリを指定します。
-
 ```ts
 base,
 ```
 
 ### trailingSlash
-URL の末尾に常に `/` を付ける設定です。
-
+URL の末尾に付ける `/` の設定です。
 ```ts
 trailingSlash: 'always',
 ```
+- `always` を指定すると、すべてのページの URL の末尾に `/` を付加します。
 
 ### markdown
 Markdown の解析・変換方法の設定です。
 
 #### processor
-Markdown を処理するためのプロセッサを `satteri` で指定し、独自の処理プラグインとして <code>[[wikilink.ts#remarkwikilinks|remarkWikiLinks]]</code> を設定します。
-
+Markdown を処理するプロセッサの設定です。
 ```ts
 processor: satteri({
     mdastPlugins: [
@@ -141,48 +129,47 @@ processor: satteri({
     ],
 }),
 ```
+プロセッサに `satteri` を指定し、独自の処理プラグインとして [[wikilink.ts#remarkwikilinks|remarkWikiLinks]] を設定しています。
 
 #### shikiConfig
-コードブロックのシンタックスハイライトの設定です。ライトモードに `github-light`、ダークモードに `github-dark` を使用します。
-
+コードブロックのシンタックスハイライトの設定です。
 ```ts
 shikiConfig: {
     themes: { light: 'github-light', dark: 'github-dark' },
 },
 ```
+- ライトモードに `github-light`、ダークモードに `github-dark` を指定しています。
 
 ### i18n
-- 国際化機能の設定です。
+国際化機能の設定です。
 
 #### locales
-対応するロケールの一覧です。
-
+対応するロケールの配列です。
 ```ts
 locales,
 ```
 
 #### defaultLocale
-デフォルトのロケールです。[[i18n.config.ts]] で指定します。
+デフォルトのロケールです。[[i18n.config.ts#defaultLocale|i18n.config.ts]] で定義されています。
 
 ```ts
 defaultLocale,
 ```
 
 #### prefixDefaultLocale
-デフォルトロケールでも URL に言語コードを付ける設定です。
-
+デフォルトロケールの URL での言語コードの取り扱いの設定です。
 ```ts
 routing: {
     prefixDefaultLocale: true
 }
 ```
+- `true` を指定すると、デフォルトロケールの URL でも `/ja/` のような言語コードが付加されます。
 
 ### integrations
 インテグレーションの設定を行います。
 
 #### mdx
 MDX 形式を利用するためのインテグレーションです。Markdown の中に JSX コンポーネントを記述できます。
-
 ```ts
 mdx(),
 ```
@@ -192,15 +179,6 @@ mdx(),
 
 ##### filter
 サイトマップに登録するページを選別する関数です。
-
-404 ページ、空のパス、ロケール名だけのパスを除外します。
-
-1. ページの相対パスを取得します。
-2. 404ページ、サイトのルート、各ロケールのトップページを除外します。
-3. スラッグ一覧のキャッシュを作成します。
-4. ページがウィキページの場合、スラッグが存在するか確認します。
-5. ウィキページ以外のページはサイトマップに含めます。
-
 ```ts
 filter: (page) => {
     const path = relativePath(page);
@@ -214,13 +192,19 @@ filter: (page) => {
     return true;
 },
 ```
+1. ページの相対パスを取得します。
+2. 404ページ、サイトのルート、各ロケールのトップページを除外します。
+3. スラッグ一覧のキャッシュを作成します。
+4. ページがウィキページの場合、スラッグが存在するか確認してからサイトマップに追加します。
+5. ウィキページ以外のページはすべてサイトマップに含めます。
 
 ##### i18n
-サイトマップの多言語情報設定です。デフォルトロケールおよび各言語の対応関係を渡します。
-
+サイトマップの多言語情報設定です。
 ```ts
 i18n: {
     defaultLocale,
     locales: Object.fromEntries(locales.map(locale => [locale, locale]))
 }
 ```
+- `defaultLocale` : デフォルトロケールを指定します。
+- `locales` : 各ロケールの対応関係を指定します。
