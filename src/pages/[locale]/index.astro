@@ -4,7 +4,7 @@
  * トップページ
  */
 import { locales, type Locale } from '@lib/i18n';
-import { getRelativeLocaleUrl } from 'astro:i18n';
+import RedirectPage from '@layouts/RedirectPage.astro';
 
 export const getStaticPaths = () => {
     return locales.map((locale) => ({
@@ -13,6 +13,5 @@ export const getStaticPaths = () => {
 };
 
 const locale = Astro.params.locale as Locale;
-
-return Astro.redirect(getRelativeLocaleUrl(locale, '/wiki/'));
 ---
+<RedirectPage locale={locale} />

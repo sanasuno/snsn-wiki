@@ -30,9 +30,39 @@ function loadFonts() {
 ## renderOgImage()
 OGP 画像をレンダリングする関数です。
 - 仮想 DOM を構築して画像内容を記述し、 `satori()` で `svg` 形式の画像に変換してから、 `resvg` で `png` 形式に変換します。
+- 同じパラメータの画像は `ogCache` で再利用します。
+- `satori` の `boxSizing` は既定が `content-box` のため、余白を持つルート要素には `border-box` を指定します。
+- 同梱フォントで描画できない絵文字は `sanitize()` で取り除きます。
 
 ```ts
-export async function renderOgImage({ title, description, category, siteName }: OgImageParams): Promise<Buffer> {
+// 同梱フォントで描画できない絵文字（豆腐になる文字）
+const UNSUPPORTED_GLYPHS = /[\u{1F000}-\u{1FAFF}\p{Emoji_Presentation}\u{200D}\u{FE0F}]/gu;
+
+/**
+ * 描画できない文字を取り除く関数
+ * @param text テキスト
+ * @returns 取り除いた後のテキスト
+ */
+const sanitize = (text: string) => text.replace(UNSUPPORTED_GLYPHS, '').trim();
+
+const ogCache = new Map<string, Promise<Buffer>>();
+export function renderOgImage(params: OgImageParams): Promise<Buffer> {
+    const key = JSON.stringify(params);
+    let hit = ogCache.get(key);
+    if (!hit) {
+        hit = renderOgImageUncached(params);
+        hit.catch(() => ogCache.delete(key));
+        ogCache.set(key, hit);
+    }
+    return hit;
+}
+
+/**
+ * OGP画像をレンダリングする関数
+ * @param param0 OGP画像生成用のパラメータ
+ * @returns OGP画像のバッファ
+ */
+async function renderOgImageUncached({ title, description, category, siteName }: OgImageParams): Promise<Buffer> {
     const width = 1200;
     const height = 630;
 
@@ -44,7 +74,8 @@ export async function renderOgImage({ title, description, category, siteName }: 
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'space-between',
+                boxSizing: 'border-box',
+                justifyContent: 'center',
                 padding: '64px',
                 background: '#0f1115',
                 color: '#f5f5f5',
@@ -56,9 +87,10 @@ export async function renderOgImage({ title, description, category, siteName }: 
                     props: {
                         style: {
                             fontSize: 28,
-                            opacity: 0.7
+                            opacity: 0.7,
+                            lineClamp: 1,
                         },
-                        children: siteName
+                        children: sanitize(siteName)
                     }
                 },
                 {
@@ -75,9 +107,11 @@ export async function renderOgImage({ title, description, category, siteName }: 
                                     style: {
                                         fontSize: 56,
                                         fontWeight: 700,
-                                        lineHeight: 1.3
+                                        lineHeight: 1.3,
+                                        lineClamp: 2,
+                                        wordBreak: 'break-word',
                                     },
-                                    children: title,
+                                    children: sanitize(title)
                                 },
                             },
                             description
@@ -87,9 +121,10 @@ export async function renderOgImage({ title, description, category, siteName }: 
                                         style: {
                                             fontSize: 30,
                                             opacity: 0.8,
-                                            marginTop: 16
+                                            marginTop: 16,
+                                            lineClamp: 3
                                         },
-                                        children: description
+                                        children: sanitize(description)
                                     }
                                 }
                                 : null,
@@ -103,6 +138,7 @@ export async function renderOgImage({ title, description, category, siteName }: 
                             style: {
                                 display: 'flex',
                                 flexWrap: 'wrap',
+                                marginTop: 24,
                             },
                             children: {
                                 type: 'div',
@@ -112,8 +148,9 @@ export async function renderOgImage({ title, description, category, siteName }: 
                                         padding: '6px 16px',
                                         borderRadius: 999,
                                         border: '1px solid rgba(245,245,245,0.4)',
+                                        lineClamp: 1,
                                     },
-                                    children: category,
+                                    children: sanitize(category),
                                 },
                             },
                         },
@@ -124,7 +161,10 @@ export async function renderOgImage({ title, description, category, siteName }: 
     };
 
     const svg = await satori(vnode as any, { width, height, fonts: loadFonts() });
-    const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: width} });
+    const resvg = new Resvg(svg, {
+        fitTo: { mode: 'width', value: width },
+        font: { loadSystemFonts: false },
+    });
     return resvg.render().asPng();
 }
 ```

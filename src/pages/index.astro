@@ -3,8 +3,7 @@
  * ./src/pages/index.astro
  * デフォルトロケールのホームページへのリダイレクト
  */
-import { getRelativeLocaleUrl } from 'astro:i18n';
 import { defaultLocale } from '@i18n/i18n.config';
-
-return Astro.redirect(getRelativeLocaleUrl(defaultLocale, '/wiki/'));
+import RedirectPage from '@layouts/RedirectPage.astro';
 ---
+<RedirectPage locale={defaultLocale} />

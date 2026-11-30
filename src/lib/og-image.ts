@@ -41,6 +41,16 @@ interface OgImageParams {
     siteName: string;
 }
 
+// 同梱フォントで描画できない絵文字（豆腐になる文字）
+const UNSUPPORTED_GLYPHS = /[\u{1F000}-\u{1FAFF}\p{Emoji_Presentation}\u{200D}\u{FE0F}]/gu;
+
+/**
+ * 描画できない文字を取り除く関数
+ * @param text テキスト
+ * @returns 取り除いた後のテキスト
+ */
+const sanitize = (text: string) => text.replace(UNSUPPORTED_GLYPHS, '').trim();
+
 const ogCache = new Map<string, Promise<Buffer>>();
 export function renderOgImage(params: OgImageParams): Promise<Buffer> {
     const key = JSON.stringify(params);
@@ -70,7 +80,7 @@ async function renderOgImageUncached({ title, description, category, siteName }:
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
-                flex: 1,
+                boxSizing: 'border-box',
                 justifyContent: 'center',
                 padding: '64px',
                 background: '#0f1115',
@@ -86,7 +96,7 @@ async function renderOgImageUncached({ title, description, category, siteName }:
                             opacity: 0.7,
                             lineClamp: 1,
                         },
-                        children: siteName
+                        children: sanitize(siteName)
                     }
                 },
                 {
@@ -107,7 +117,7 @@ async function renderOgImageUncached({ title, description, category, siteName }:
                                         lineClamp: 2,
                                         wordBreak: 'break-word',
                                     },
-                                    children: title
+                                    children: sanitize(title)
                                 },
                             },
                             description
@@ -120,7 +130,7 @@ async function renderOgImageUncached({ title, description, category, siteName }:
                                             marginTop: 16,
                                             lineClamp: 3
                                         },
-                                        children: description
+                                        children: sanitize(description)
                                     }
                                 }
                                 : null,
@@ -134,6 +144,7 @@ async function renderOgImageUncached({ title, description, category, siteName }:
                             style: {
                                 display: 'flex',
                                 flexWrap: 'wrap',
+                                marginTop: 24,
                             },
                             children: {
                                 type: 'div',
@@ -145,7 +156,7 @@ async function renderOgImageUncached({ title, description, category, siteName }:
                                         border: '1px solid rgba(245,245,245,0.4)',
                                         lineClamp: 1,
                                     },
-                                    children: category,
+                                    children: sanitize(category),
                                 },
                             },
                         },

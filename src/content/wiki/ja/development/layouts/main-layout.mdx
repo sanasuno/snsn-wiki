@@ -294,18 +294,18 @@ OGP で表示する情報を設定しています。
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:type" content={type === 'wiki' ? 'article' : 'website'} />
 <meta property="og:site_name" content={siteTitle} />
-<meta property="og:locale" content={t('og.locale', locale)} />
+<meta property="og:locale" content={t('og.locale', ogLocale)} />
 ```
 - `og:title` : ページタイトル
 - `og:description` : ページ説明
 - `og:url` : ページ URL
-- `og: type` ページの種類（ウィキページなら `article` 、それ以外のページでは `website`）
+- `og:type` ページの種類（ウィキページなら `article` 、それ以外のページでは `website`）
 - `og:site_name` : サイト名
-- `og:locale` : ページの言語
+- `og:locale` : 本文の言語（フォールバック表示ではフォールバック元のロケール）
 
 #### OGP 多言語対応
 ```astro
-{alternateLinks.filter((l) => l.locale !== locale).map((l) => (
+{alternateLinks.filter((l) => l.locale !== ogLocale).map((l) => (
     <meta property="og:locale:alternate" content={t('og.locale', l.locale)} />
 ))}
 ```
@@ -341,13 +341,13 @@ OGP で表示する情報を設定しています。
 <meta property="og:image" content={ogImageUrl} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={title} />
+<meta property="og:image:alt" content={ogImageAlt} />
 <meta property="og:image:type" content="image/png" />
 ```
 - `og:image` : 画像の URL です。
 - `og:image:width` : 画像の幅です。
 - `og:image:height` : 画像の高さです。
-- `og:image:alt` : 画像の代替テキストです。ページタイトルを設定します。
+- `og:image:alt` : 画像の代替テキストです。ウィキページはページタイトル、それ以外はサイト名を設定します。
 - `og:image:type` : 画像形式です。.png 形式が指定されています。
 
 #### Twitter Card
@@ -357,7 +357,7 @@ X（Twitter）で共有した場合に表示される情報です。
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={pageDescription} />
 <meta name="twitter:image" content={ogImageUrl} />
-<meta name="twitter:image:alt" content={title} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
 ```
 
 ### Google Fonts
@@ -369,7 +369,7 @@ Google Fonts用のURLです。
 ```
 
 ### テーマ初期化スクリプト
-
+テーマ設定を初期化する処理です。インラインで処理します。
 ```astro
 <script is:inline>
     (function() {
@@ -384,6 +384,10 @@ Google Fonts用のURLです。
     })();
 </script>
 ```
+1. localStorage から `theme` に保存されたテーマ設定のデータを取得します。localStorage の使えない環境でも処理が停止しないように `try...catch` を使います。
+2. 保存されたテーマがあれば `data-theme` に設定します。
+3. 保存されたテーマがなければ OS やブラウザでダークモードが設定されているか確認します。
+4. ユーザーの設定に従ったテーマを `data-them` に設定します。
 
 ### 言語初期化スクリプト
 

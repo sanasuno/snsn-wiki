@@ -1,0 +1,47 @@
+---
+/**
+ * @layouts/RedirectPage.astro
+ * OGP 情報を持つリダイレクトページ
+ * クローラーは meta refresh を辿らないことがあるため、転送元にも OGP を出力する
+ */
+import { t, type Locale } from '@lib/i18n';
+import { getLocaleBaseUrl, getWikiBaseUrl } from '@lib/path';
+
+interface Props {
+    locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const targetPath = getWikiBaseUrl(locale);
+const targetUrl = new URL(targetPath, Astro.url).href;
+const imageUrl = new URL(`${getLocaleBaseUrl(locale)}og/index.png`, Astro.url).href;
+const siteTitle = t('site.title', locale);
+const siteDescription = t('site.description', locale);
+---
+<!DOCTYPE html>
+<html lang={locale}>
+    <head prefix="og: https://ogp.me/ns#">
+        <meta charset="utf-8">
+        <title>{siteTitle}</title>
+        <meta http-equiv="refresh" content={`0;url=${targetPath}`}>
+        <meta name="robots" content="noindex">
+        <link rel="canonical" href={targetUrl}>
+        <meta name="description" content={siteDescription}>
+        <meta property="og:title" content={siteTitle}>
+        <meta property="og:description" content={siteDescription}>
+        <meta property="og:url" content={targetUrl}>
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content={siteTitle}>
+        <meta property="og:locale" content={t('og.locale', locale)}>
+        <meta property="og:image" content={imageUrl}>
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content={siteTitle}>
+        <meta property="og:image:type" content="image/png">
+        <meta name="twitter:card" content="summary_large_image">
+    </head>
+    <body>
+        <a href={targetPath}>{siteTitle}</a>
+    </body>
+</html>
