@@ -26,7 +26,7 @@ export function removeTrailingSlash(path: string): string {
 ```
 
 ## ensureTrailingSlash()
-パス末尾にスラッシュがない場合、スラッシュを付与して返す関数でたに付与せず、す。既に末尾にスラッシュがある場合はそのまま返します。
+パス末尾にスラッシュがない場合、スラッシュを付与して返す関数です。既に末尾にスラッシュがある場合はそのまま返します。
 ```ts
 export function ensureTrailingSlash(path: string): string {
     return path.endsWith('/') ? path : `${path}/`;

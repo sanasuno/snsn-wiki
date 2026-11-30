@@ -10,9 +10,15 @@ updated: 2026-11-28
 `@layouts/MainLayout.astro` は、レイアウトの全体構造を記述するファイルです。主に `<head>` 部分を記述し、 `<body>` 部分の要素は個別のレイアウトコンポーネントに切り出します。
 
 ## フロントマター
-必要なレイアウトコンポーネントや CSS をフロントマター内に記述してインポートします。
 
-### レイアウトコンポーネント
+### インポート
+必要な機能やコンポーネントを読み込みます。
+```ts
+import { defaultLocale } from '@i18n/i18n.config';
+import { t, type Locale } from '@lib/i18n';
+import { getBaseUrl, getLocaleBaseUrl, getWikiBaseUrl, getCurrentPath, removeTrailingSlash } from '@lib/path';
+```
+別ファイルで定義された変数や関数です。
 
 ```ts
 import Header from '@layouts/Header.astro';
@@ -22,16 +28,14 @@ import Footer from '@layouts/Footer.astro';
 import Toc from '@layouts/Toc.astro';
 import MiniGraph from '@layouts/MiniGraph.astro';
 ```
-
-### Font Awesome
-`Font Awesome` の CSS です。
+レイアウトコンポーネントです。
 
 ```ts
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+import '@fortawesome/fontawesome-free/css/solid.min.css';
+import '@fortawesome/fontawesome-free/css/regular.min.css';
 ```
-
-### CSS
-各レイアウトコンポーネント用の CSS です。
+Font Awwesome の CSS です。
 
 ```ts
 import '@styles/theme.css';
@@ -44,123 +48,324 @@ import '@styles/subpanel.css';
 import '@styles/footer.css';
 import '@styles/custom.css';
 ```
+役割ごとに分割した CSS です。
 
-## \<head\>
-### 文字コード
-文字コードを設定します。
-
-```astro
-<meta charset="utf-8">
-```
-
-### 表示領域
-表示領域を設定します。表示領域を画面幅に合わせ、初期ズーム倍率を 1.0 倍に設定し、セーフエリアに対応します。
-
-```astro
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-```
-
-### タイトルと説明
-ページのタイトルと説明を記述します。
-- タイトルは個別ページのタイトルとサイトタイトルを併記します。
-- 説明は個別ページにあればそれを、なければサイト全体の説明を使用します。
-- サイト全体のタイトル及び説明はロケール依存です。
-
-```astro
----
+### Props
+`MainLayout` で利用できるデータの仕様の定義です。
+```ts
 interface Props {
     title: string;
     description?: string;
     locale?: Locale;
+    alternateLinks?: { locale: Locale; href: string }[];
+    type: 'wiki' | 'category' | 'tag' | 'other';
+    isFallback?: boolean;
+    fallbackLocale?: Locale;
+    switchLinks?: { locale: Locale; href: string }[];
+    canonicalHref?: string;
+    tags?: string[];
+    date?: Date;
+    updated?: Date;
+    id?: string;
+    isSubpage?: boolean;
+    headings?: { depth: number; slug: string; text: string }[];
+    showSubpanel?: boolean;
+    noindex?: boolean;
 }
-const { title, description, locale = defaultLocale } = Astro.props;
+```
+- `title` : ページタイトル（必須項目）
+- `description` : ページ説明（任意）
+- `locale` : ロケール（任意）
+- `alternateLinks` : 他言語版ページへのリンク（任意、ロケールとリンクのセット）
+- `type` : ページの種類（`wiki` `category` `tag` `other` の4種類）
+- `isFallback` : 代替言語で表示しているかどうか
+- `fallbackLocale` : 実際のページ内容のロケール
+- `switchLinks` : 言語切り替え用リンク（任意、ロケールとリンクのセット）
+- `canonicalHref` : 正規 URL
+- `tags` : タグ
+- `date` : 公開日
+- `updated` : 更新日
+- `id` : ページ ID
+- `isSubpage` : サブページかどうか
+- `headings` 見出し情報
+- `showSubpanel` : サブパネルを表示するかどうか
+- `noindex` : 検索エンジンにインデックスさせないかどうか
+
+### Astro.props
+`Astro.props` から必要な情報を取り出します。デフォルト値はここで設定します。
+```ts
+const {
+    title,
+    description,
+    locale = defaultLocale,
+    alternateLinks = [],
+    type,
+    isFallback = false,
+    fallbackLocale,
+    switchLinks,
+    canonicalHref,
+    tags = [],
+    date,
+    updated,
+    id,
+    isSubpage = false,
+    headings = [],
+    showSubpanel = true,
+    noindex = false,
+} = Astro.props;
+```
+
+### URL 生成
+まず、各種ベース URL を生成します。
+```ts
+const baseUrl = getBaseUrl();
+const localeBaseUrl = getLocaleBaseUrl(locale);
+const wikiBaseUrl = getWikiBaseUrl(locale);
+```
+- `baseUrl` : ベース URL
+- `localeBaseUrl` : ロケールつきベース URL
+- `wikiBaseUrl` : ウィキページ用ベース URL
+
+続いて、現在のページのパスを取得します。
+```ts
+const currentPath = getCurrentPath(Astro.url);
+```
+
+#### canonicalUrl
+ページの正規 URL です。
+```ts
+const canonicalUrl = new URL(canonicalHref ?? currentPath, Astro.url).href;
+```
+`canonicalHref` が指定されていればそれを、指定がなければ `currentPath` を使用し、絶対 URl を生成します。
+
+#### OGP 用スラッグ
+OGP で使用するための URL を生成します。
+
+##### ogSlug
+OGP 画像のスラッグです。
+```ts
+const ogSlug = currentPath.startsWith(wikiBaseUrl)
+    ? removeTrailingSlash(`${currentPath.slice(localeBaseUrl.length)}`)
+    : 'index';
+```
+ウィキページの場合はそのスラッグを、ウィキページ以外のページでは `index` を使用します。
+
+##### ogImageUrl
+```ts
+const ogImageUrl = new URL(`${localeBaseUrl}og/${ogSlug}.png`, Astro.url).href;
+```
+OGP 画像の絶対 URL です。`localeBaseUrl` と `ogSlug` を組み合わせて生成します。
+
+#### defaultAlternateLink
+他言語版へのリンクの中からデフォルトロケールのものを探します。
+```ts
+const defaultAlternateLink = alternateLinks.find(link => link.locale === defaultLocale);
+```
+
+### タイトルと説明
+#### siteTitle
+サイトのタイトルです。
+```ts
 const siteTitle = t('site.title', locale);
+```
+
+#### siteDescription
+サイトの説明です。
+```ts
 const siteDescription = t('site.description', locale);
+```
+
+#### pageTitle
+ページのタイトルです。`siteTitle` も併記します。
+```ts
 const pageTitle = `${title} | ${siteTitle}`;
+```
+
+#### pageDescription
+ページの説明です。未設定の場合は `siteDescription` を使用します。
+```ts
 const pageDescription = description ?? siteDescription;
----
+```
+
+### 表示判定
+#### hasToc
+目次の表示判定です。
+```ts
+const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 4);
+```
+見出しが `h2` `h3` `h4` のいずれかであれば表示します。
+
+#### hasSubpanel
+サブパネルの表示判定です。
+```ts
+const hasSubpanel = showSubpanel && hasToc;
+```
+`showSubpanel` と `hasToc` の両方が `true` の場合のみ表示します。
+
+## HTML head
+ページのメタ情報を設定します。
+```astro
+<!DOCTYPE html>
+<html lang={locale} data-lang={locale}>
+```
+HTML5 を宣言し、ページの言語を指定します。`data-lang` で HTML にデータ属性として言語を追加しています。
+
+### メタ情報
+基本的なメタ情報を設定します。
+```astro
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+```
+- `charset` : 文字コードを UTF-8 にしています。
+- `viewport` : 表示領域を画面幅に合わせ、初期ズーム倍率を 1.0 倍に設定し、セーフエリアへの対応を宣言しています。
+- `color-scheme` : ライト・ダークテーマへの対応を宣言しています。
+
+### タイトルと説明
+```astro
 <title>{pageTitle}</title>
 <meta name="description" content={pageDescription} />
 ```
+- `title` : ブラウザのタブ・検索結果に表示されるタイトル
+- `description` : 検索結果などに表示されるページ説明
 
 ### ジェネレーター
-ジェネレーターを記述します。
-
+サイト生成に使用したソフトウェアの情報です。
 ```astro
 <meta name="generator" content="snsn-wiki" />
 ```
 
 ### ファビコン
-`ico` 形式と `svg` 形式の2種類で記述します。
-- `svg` 形式が優先的に表示されます。
-- `svg` 形式が利用できない環境では `ico` 形式が表示されます。
-
 ```astro
 <link rel="icon" href={new URL(`${baseUrl}favicon.ico`, Astro.url).href} sizes="48x48" />
 <link rel="icon" href={new URL(`${baseUrl}favicon.svg`, Astro.url).href} type="image/svg+xml" />
 ```
+`ico` 形式と `svg` 形式の2種類を用意しています。`svg` 形式が優先的に表示され、`svg` 形式が利用できない環境では `ico` 形式が表示されます。
 
 ### サイトマップ
-`sitemap` インテグレーションを使用して生成されたサイトマップへのリンクを記述します。
-
+サイトマップの URL を記述します。
 ```astro
 <link rel="sitemap" href={new URL(`${baseUrl}sitemap-index.xml`, Astro.url).href} />
 ```
 
-### カノニカルURL
-カノニカルURLを記述します。
-
+### 正規 URL
+ページの正規 URL を記述します。
 ```astro
----
-const currentPath = getCurrentPath(Astro.url);
-const canonicalUrl = new URL(currentPath, Astro.url).href;
----
 <link rel="canonical" href={canonicalUrl} />
 ```
 
-### 代替リンク
-代替リンクを記述します。デフォルトロケールのリンクをフォールバックとして指定します。
+### 他言語版へのリンク
+他言語版のページが存在する場合、そのリンクを示します。
 
 ```astro
----
-const defaultAlternateLink = alternateLinks.find(link => link.locale === defaultLocale);
----
-{defaultAlternateLink && <link rel="alternate" href={new URL(defaultAlternateLink.href, Astro.url).href} hreflang="x-default" />}
-{alternateLinks.map(link => <link rel="alternate" href={new URL(link.href, Astro.url).href} hreflang={link.locale} />)}
+{defaultAlternateLink && (
+    <link
+        rel="alternate"
+        href={new URL(defaultAlternateLink.href, Astro.url).href}
+        hreflang="x-default"
+    />
+)}
 ```
+デフォルトロケールに存在する場合、それを標準ページとし、`hreflang="x-default"` で示します。
+
+```astro
+{alternateLinks.map(link => (
+    <link
+        rel="alternate"
+        href={new URL(link.href, Astro.url).href}
+        hreflang={link.locale}
+    />
+))}
+```
+他言語版のページから `link` 要素の配列を生成します。
+
+### noindex
+検索エンジンへのインデックス登録を制御します。
+```astro
+{noindex && <meta name="robots" content="noindex" />}
+```
+`noindex` が `true` の場合、インデックスに登録しません。
 
 ### OGP
-
+OGP で表示する情報を設定しています。
 ```astro
----
-const ogSlug = currentPath.startsWith(wikiBaseUrl)
-    ? removeTrailingSlash(`${currentPath.slice(localeBaseUrl.length)}`)
-    : 'index';
-const ogImageUrl = new URL(`${localeBaseUrl}og/${ogSlug}.png`, Astro.url).href;
----
 <meta property="og:title" content={title} />
 <meta property="og:description" content={pageDescription} />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:type" content={type === 'wiki' ? 'article' : 'website'} />
 <meta property="og:site_name" content={siteTitle} />
 <meta property="og:locale" content={t('og.locale', locale)} />
+```
+- `og:title` : ページタイトル
+- `og:description` : ページ説明
+- `og:url` : ページ URL
+- `og: type` ページの種類（ウィキページなら `article` 、それ以外のページでは `website`）
+- `og:site_name` : サイト名
+- `og:locale` : ページの言語
+
+#### OGP 多言語対応
+```astro
+{alternateLinks.filter((l) => l.locale !== locale).map((l) => (
+    <meta property="og:locale:alternate" content={t('og.locale', l.locale)} />
+))}
+```
+他言語のページへのリンクを抽出し、それぞれの言語をメタ情報として出力します。
+
+#### OGP ウィキページ情報
+ウィキページの場合のみ、ページに設定されている情報を出力します。
+
+```astro
+{type === 'wiki' && date && (
+    <meta property="article:published_time" content={date.toISOString()} />
+)}
+```
+ページの公開日時です。
+
+```astro
+{type === 'wiki' && updated && (
+    <meta property="article:modified_time" content={updated.toISOString()} />
+)}
+```
+ページの更新日時です。
+
+```astro
+{type === 'wiki' && tags.map((tag) => (
+    <meta property="article:tag" content={tag} />
+))}
+```
+ページにつけられたタグ情報です。
+
+#### OGP 画像
+ページ共有時に表示される画像の設定です。
+```astro
 <meta property="og:image" content={ogImageUrl} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title} />
+<meta property="og:image:type" content="image/png" />
+```
+- `og:image` : 画像の URL です。
+- `og:image:width` : 画像の幅です。
+- `og:image:height` : 画像の高さです。
+- `og:image:alt` : 画像の代替テキストです。ページタイトルを設定します。
+- `og:image:type` : 画像形式です。.png 形式が指定されています。
+
+#### Twitter Card
+X（Twitter）で共有した場合に表示される情報です。
+```astro
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={pageDescription} />
 <meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={title} />
 ```
 
 ### Google Fonts
-Google Fonts用のURLを記述します。
-
+Google Fonts用のURLです。
 ```astro
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Noto+Serif:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Noto+Serif+JP:wght@200..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
 ```
 
 ### テーマ初期化スクリプト
