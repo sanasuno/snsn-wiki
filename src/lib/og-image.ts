@@ -2,15 +2,20 @@
  * @lib/og-image.ts
  * OGP画像生成用スクリプト
  */
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import satori, { type FontWeight } from "satori";
-import { Resvg } from "@resvg/resvg-js";
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import satori, { type FontWeight } from 'satori';
+import { Resvg } from '@resvg/resvg-js';
 
 // フォントを配置するディレクトリの設定
 const FONT_DIR = path.resolve(process.cwd(), 'src/assets/fonts');
 
-let fontsCache: { name: string; data: Buffer; weight: FontWeight; style: 'normal' }[] | null = null;
+let fontsCache: {
+    name: string;
+    data: Buffer;
+    weight: FontWeight;
+    style: 'normal'
+}[] | null = null;
 
 /**
  * フォントを読み込む
@@ -29,8 +34,8 @@ function loadFonts() {
 
 /**
  * OGP画像生成用のパラメータ
- * @param title タイトル
- * @param description 説明文
+ * @param title ページタイトル
+ * @param description ページ説明
  * @param category カテゴリ
  * @param siteName サイト名
  */
@@ -41,7 +46,7 @@ interface OgImageParams {
     siteName: string;
 }
 
-// 同梱フォントで描画できない絵文字（豆腐になる文字）
+// 同梱フォントで描画できない文字（絵文字など）
 const UNSUPPORTED_GLYPHS = /[\u{1F000}-\u{1FAFF}\p{Emoji_Presentation}\u{200D}\u{FE0F}]/gu;
 
 /**
@@ -52,16 +57,7 @@ const UNSUPPORTED_GLYPHS = /[\u{1F000}-\u{1FAFF}\p{Emoji_Presentation}\u{200D}\u
 const sanitize = (text: string) => text.replace(UNSUPPORTED_GLYPHS, '').trim();
 
 const ogCache = new Map<string, Promise<Buffer>>();
-export function renderOgImage(params: OgImageParams): Promise<Buffer> {
-    const key = JSON.stringify(params);
-    let hit = ogCache.get(key);
-    if (!hit) {
-        hit = renderOgImageUncached(params);
-        hit.catch(() => ogCache.delete(key));
-        ogCache.set(key, hit);
-    }
-    return hit;
-}
+
 
 /**
  * OGP画像をレンダリングする関数
@@ -172,4 +168,15 @@ async function renderOgImageUncached({ title, description, category, siteName }:
         font: { loadSystemFonts: false },
     });
     return resvg.render().asPng();
+}
+
+export function renderOgImage(params: OgImageParams): Promise<Buffer> {
+    const key = JSON.stringify(params);
+    let hit = ogCache.get(key);
+    if (!hit) {
+        hit = renderOgImageUncached(params);
+        hit.catch(() => ogCache.delete(key));
+        ogCache.set(key, hit);
+    }
+    return hit;
 }

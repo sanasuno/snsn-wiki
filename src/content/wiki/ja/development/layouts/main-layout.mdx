@@ -375,7 +375,7 @@ Google Fonts用のURLです。
     (function() {
         let savedTheme = null;
         try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
-        if (savedTheme) {
+        if (savedTheme === 'light' || savedTheme === 'dark') {
             document.documentElement.setAttribute('data-theme', savedTheme);
         } else {
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -385,12 +385,12 @@ Google Fonts用のURLです。
 </script>
 ```
 1. localStorage から `theme` に保存されたテーマ設定のデータを取得します。localStorage の使えない環境でも処理が停止しないように `try...catch` を使います。
-2. 保存されたテーマがあれば `data-theme` に設定します。
+2. `light` または `dark` が保存されていれば `data-theme` に設定します。
 3. 保存されたテーマがなければ OS やブラウザでダークモードが設定されているか確認します。
 4. ユーザーの設定に従ったテーマを `data-theme` に設定します。
 
 ### 言語初期化スクリプト
-
+[[languageSwitch.ts]] で定義された `initI18n` を呼び出し、言語設定を初期化します。
 ```astro
 <script>
     import { initI18n } from '@scripts/languageSwitch';
@@ -398,54 +398,60 @@ Google Fonts用のURLです。
 </script>
 ```
 
-## \<body\>
+## HTML body
 レイアウトコンポーネントを配置します。
 
 ```astro
-    <body>
-        <Header
+<body>
+    <Header
+        locale={locale}
+        links={switchLinks ?? alternateLinks}
+    />
+    <div class={`layout${hasSubpanel ? '' : ' no-subpanel'}`}>
+        <Sidebar
             locale={locale}
         />
-        <div class={`layout${showSubpanel ? '' : ' no-subpanel'}`}>
-            <Sidebar
-                locale={locale}
-            />
-            <MainContent
-                title={title}
-                locale={locale}
-                type={type}
-                tags={tags}
-                date={date}
-                updated={updated}
-                id={id}
-                isSubpage={isSubpage}
-                isFallback={isFallback}
-                fallbackLocale={fallbackLocale}
-            >
-                <slot />
-            </MainContent>
-            {showSubpanel && (
-                <>
-                    <aside class="subpanel" id="subpanel">
-                        <Toc
-                            locale={locale}
-                            headings={headings}
-                        />
-                        <MiniGraph
-                            locale={locale}
-                        />
-                    </aside>
-                    <button type="button" class="subpanel-drawer-button" id="subpanel-drawer-button" aria-label={t('subpanel.open', locale)} aria-controls="subpanel" aria-expanded="false">
-                        <i class="fas fa-list-ul" aria-hidden="true"></i>
-                    </button>
-                </>
-            )}
-        </div>
-        <Footer
+        <MainContent
+            title={title}
             locale={locale}
-        />
-        <script>
-            import '@scripts/main';
-        </script>
-    </body>
+            type={type}
+            tags={tags}
+            date={date}
+            updated={updated}
+            id={id}
+            isSubpage={isSubpage}
+            isFallback={isFallback}
+            fallbackLocale={fallbackLocale}
+        >
+            <slot />
+        </MainContent>
+        {hasSubpanel && (
+            <>
+                <aside class="subpanel" id="subpanel">
+                    <Toc
+                        locale={locale}
+                        headings={headings}
+                    />
+                    <MiniGraph
+                        locale={locale}
+                    />
+                </aside>
+                <button type="button" class="subpanel-drawer-button" id="subpanel-drawer-button"
+                    aria-label={t('subpanel.open', locale)}
+                    data-label-open={t('subpanel.open', locale)}
+                    data-label-close={t('subpanel.close', locale)}
+                    aria-controls="subpanel"
+                    aria-expanded="false">
+                    <i class="fas fa-list-ul" aria-hidden="true"></i>
+                </button>
+            </>
+        )}
+    </div>
+    <Footer
+        locale={locale}
+    />
+    <script>
+        import '@scripts/main';
+    </script>
+</body>
 ```
