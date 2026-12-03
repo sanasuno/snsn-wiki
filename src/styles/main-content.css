@@ -422,21 +422,6 @@ code {
     color: var(--color-accent-text);
 }
 
-.article-content .listpage-title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4em;
-    margin: 0;
-    padding: 0;
-    border-bottom: none;
-    font-size: 1.5rem;
-}
-
-.category-separator {
-    color: var(--color-text-muted);
-}
-
 .listpage-counter {
     margin: 0 0 8px;    
 }

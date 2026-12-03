@@ -24,7 +24,7 @@ interface ParsedFrontmatter {
 
 let _cache: SlugMapCache | null = null;
 
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 const cachePath = path.resolve(process.cwd(), 'node_modules/.cache/snsn-wiki-slugmap.json');
 
 const wikiDir = path.resolve(process.cwd(), 'src/content/wiki');
@@ -115,16 +115,17 @@ export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, m
         const baseName = entry.name.replace(/\.(md|mdx)$/, '');
         const baseSlug = normalizeSlugLike([...dirs, baseName].join('/'));
 
-        if (baseName !== 'index') register(map, slugify(baseName), baseSlug);
         try {
             const { meta } = parseNormalizedFrontmatter(fs.readFileSync(fullPath, 'utf-8'));
+            if (meta.draft === true) continue;
+            if (baseName !== 'index') register(map, slugify(baseName), baseSlug);
             if (typeof meta.title === 'string') register(map, slugify(meta.title), baseSlug);
             if (Array.isArray(meta.aliases)) {
                 for (const a of meta.aliases) {
                     if (typeof a === 'string') register(map, slugify(a), baseSlug);
                 }
             }
-            if (meta.draft !== true) slugs.add(`${locale}/${baseSlug}`);
+            slugs.add(`${locale}/${baseSlug}`);
         } catch (error) {
             console.error(`Error reading file ${fullPath}:`, error);
         }

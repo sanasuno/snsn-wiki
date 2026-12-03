@@ -23,7 +23,7 @@ const { locale } = Astro.props as Props;
 
 const alternateLinks = locales.map((loc) => ({
     locale: loc,
-    href: getRelativeLocaleUrl(loc, '/404'),
+    href: getRelativeLocaleUrl(loc, '404'),
 }));
 ---
 <MainLayout

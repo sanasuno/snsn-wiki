@@ -5,25 +5,6 @@
 import { setLocalStorage } from '@scripts/localStorage';
 
 /**
- * 現在のページのロケールを返す関数
- */
-function currentLocale(): string {
-    return document.documentElement.dataset.lang ?? document.documentElement.lang;
-}
-
-
-let i18nInitialized = false;
-
-/**
- * 現在のロケールを LocalStorage に保存する関数
- */
-export function initI18n(): void {
-    if (i18nInitialized) return;
-    i18nInitialized = true;
-    setLocalStorage('locale', currentLocale());
-}
-
-/**
  * 言語スイッチャーのイベントを設定する関数
  */
 export function languageSwitch(): void {

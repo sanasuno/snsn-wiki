@@ -21,7 +21,6 @@ Markdown / MDX で記述されたドキュメントを解析し、ウィキリ�
 ├── public/                     # 静的アセット（ファビコン、ビルドされた検索インデックス等）
 ├── src/
 │   ├── components/             # 拡張コンポーネント
-│   │   └── mdx/                # MDXで利用するカスタムコンポーネント（Note, Tabsなど）
 │   ├── content/                # コンテンツフォルダ
 │   │   └── wiki/               # Wikiのコンテンツデータ（ja, en などのロケール別）
 │   ├── data/                   # 静的設定データ（ナビボックス、定義済ツールチップ等）
@@ -33,7 +32,7 @@ Markdown / MDX で記述されたドキュメントを解析し、ウィキリ�
 │   ├── styles/                 # グローバルCSS、テーマデザイン定義
 │   └── types/                  # TypeScript用の型定義
 ├── package.json
-├── tsconfig.json               # パスエイリアス設定（@components, @templates 等）
+├── tsconfig.json               # パスエイリアス設定（@components 等）
 └── astro.config.ts             # Astro全体の統合設定
 ```
 

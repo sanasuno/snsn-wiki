@@ -7,6 +7,7 @@ import { sidebarToggle, sidebarSections, revealCurrentLink } from '@scripts/side
 import { languageSwitch } from '@scripts/languageSwitch';
 import { setUpToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
+import { localizeFallbackLinks } from '@scripts/fallbackLinks';
 
 themeToggle();
 sidebarToggle();
@@ -15,3 +16,4 @@ revealCurrentLink();
 languageSwitch();
 setUpToc();
 setupSubpanelDrawer();
+localizeFallbackLinks();

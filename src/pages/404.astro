@@ -9,16 +9,21 @@ import { defaultLocale } from "@i18n/i18n.config";
 import { removeTrailingSlash } from "@lib/path";
 const baseUrl = removeTrailingSlash(import.meta.env.BASE_URL);
 ---
-<meta name="robots" content="noindex">
-<noscript>
-    <a href={`${baseUrl}/${defaultLocale}/404`}>
-        404
-    </a>
-</noscript>
-<script is:inline define:vars={{ locales, defaultLocale, baseUrl }}>
-    // パスから言語を判定してリダイレクトする
-    const baseSegments = baseUrl.split('/').filter(Boolean).length;
-    const locale = window.location.pathname.split('/').filter(Boolean)[baseSegments];
-    const targetLocale = locales.includes(locale) ? locale: defaultLocale;
-    window.location.replace(`${baseUrl}/${targetLocale}/404/`);
-</script>
+<!doctype html>
+<html lang={defaultLocale}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>404</title>
+    <script is:inline define:vars={{ locales, defaultLocale, baseUrl }}>
+        const baseSegments = baseUrl.split('/').filter(Boolean).length;
+        const locale = window.location.pathname.split('/').filter(Boolean)[baseSegments];
+        const targetLocale = locales.includes(locale) ? locale : defaultLocale;
+        window.location.replace(`${baseUrl}/${targetLocale}/404/`);
+    </script>
+</head>
+<body>
+    <noscript><a href={`${baseUrl}/${defaultLocale}/404/`}>404</a></noscript>
+</body>
+</html>
