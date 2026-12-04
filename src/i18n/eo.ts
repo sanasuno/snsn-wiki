@@ -42,6 +42,7 @@ export const eo = {
     'subpanel.close': 'Fermi enhavtabelon',
 
     'graph.mini.title': 'Grafiko',
+    'graph.loading': 'Ŝargado...',
 
     'toc.title': 'Enhavtabelo',
     
