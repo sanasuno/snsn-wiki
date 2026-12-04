@@ -43,6 +43,7 @@ export const en = {
     'graph.loading': 'loading',
     'graph.mini.title': 'Graph',
     'graph.mini.empty': 'No data to display',
+    'graph.mini.error': 'Failed to load graph',
 
     'toc.title': 'Table of Contents',
     

@@ -44,6 +44,7 @@ export const eo = {
     'graph.loading': 'Ŝargado...',
     'graph.mini.title': 'Grafiko',
     'graph.mini.empty': 'Neniu datumo por montri',
+    'graph.mini.error': 'Ne eblis ŝargi la grafikon',
 
     'toc.title': 'Enhavtabelo',
     

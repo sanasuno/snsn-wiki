@@ -4,34 +4,35 @@
  * ミニグラフコンポーネント
  */
 import { t, type Locale } from '@lib/i18n';
-import { getLocaleBaseUrl, getCurrentPath } from '@/lib/path';
+import { getLocaleBaseUrl, getNormalizedSlug } from '@lib/path';
+
 interface Props {
     locale: Locale;
+    pageId: string;
 }
-const { locale } = Astro.props;
-const localeBaseUrl = getLocaleBaseUrl(locale);
-const currentPath = getCurrentPath(Astro.url);
+
+const { locale, pageId } = Astro.props;
+const apiUrl = `${getLocaleBaseUrl(locale)}api/graph.json`;
 ---
 <section class="minigraph">
     <!-- グラフヘッダー -->
-    <div class="minigraph-header">
-        <span class="minigraph-title">
-            <i class="fas fa-diagram-project"></i>
-            {t('graph.mini.title', locale)}
-        </span>
-        <a href={`${localeBaseUrl}graph`} class="minigraph-link">
-            <i class="fas fa-arrow-up-right-from-square"></i>
-        </a>
+    <div class="minigraph-title">
+        <i class="fas fa-diagram-project" aria-hidden="true"></i>
+        {t('graph.mini.title', locale)}
     </div>
     <!-- グラフコンテナ -->
-    <div class="minigraph-container" data-locale={locale} data-current-path={currentPath} data-is-dark={isDark}>
+    <div class="minigraph-container" id="minigraph-container"
+        data-api-url={apiUrl}
+        data-slug={getNormalizedSlug(pageId)}
+        data-empty-text={t('graph.mini.empty', locale)}
+        data-error-text={t('graph.mini.error', locale)}>
         <canvas id="minigraph-canvas" role="img" aria-label={t('graph.mini.title', locale)}></canvas>
-        <div id="minigraph-loading">
-            <i class="fas fa-spinner fa-spin"></i>
+        <div class="minigraph-status" id="minigraph-status">
+            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
             {t('graph.loading', locale)}
         </div>
     </div>
 </section>
 <script>
-    import'@scripts/minigraph';
+    import '@scripts/minigraph';
 </script>

@@ -106,7 +106,8 @@ const ogPrefix = type === 'wiki'
     : 'og: https://ogp.me/ns#';
 
 const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 4);
-const hasSubpanel = showSubpanel && hasToc;
+const graphPageId = type === 'wiki' ? id : undefined;
+const hasSubpanel = showSubpanel && (hasToc || graphPageId !== undefined);
 ---
 <!DOCTYPE html>
 <html lang={locale} data-lang={locale}>
@@ -216,9 +217,12 @@ const hasSubpanel = showSubpanel && hasToc;
                             locale={locale}
                             headings={headings}
                         />
-                        <Minigraph
-                            locale={locale}
-                        />
+                        {graphPageId !== undefined && (
+                            <Minigraph
+                                locale={locale}
+                                pageId={graphPageId}
+                            />
+                        )}
                     </aside>
                     <button type="button" class="subpanel-drawer-button" id="subpanel-drawer-button"
                         aria-label={t('subpanel.open', locale)}

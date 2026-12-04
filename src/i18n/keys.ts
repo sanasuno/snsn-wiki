@@ -41,6 +41,7 @@ export const structuralKeys = [
     'graph.loading',
     'graph.mini.title',
     'graph.mini.empty',
+    'graph.mini.error',
 
     'toc.title',
     

@@ -47,6 +47,7 @@ export const ja = {
     'graph.loading': '読み込み中',
     'graph.mini.title': 'グラフ',
     'graph.mini.empty': '表示するデータがありません',
+    'graph.mini.error': 'グラフを読み込めませんでした',
 
     'toc.title': '目次',
     

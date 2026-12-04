@@ -3,262 +3,173 @@
  * ミニグラフ表示スクリプト
  */
 import * as d3 from 'd3';
-import { t, type Locale } from '@lib/i18n';
-import { getLocaleBaseUrl, getNormalizedSlug } from '@lib/path';
 import { getGraphColor } from '@graph/graph.color';
+import type { GraphData, GraphNode } from '@pages/[locale]/api/graph.json';
 
-interface Node {
-    id: string;
-    x?: number;
-    y?: number;
-    label: string;
-    exists?: boolean;
-}
+type Node = GraphNode & d3.SimulationNodeDatum;
+type Link = d3.SimulationLinkDatum<Node>;
 
-const container = document.getElementById('minigraph-container');
-const locale = container?.dataset.locale as Locale;
-const currentPath = container?.dataset.currentPath;
-const isDark = container?.dataset.isDark === 'true';
+const radius = (isCurrent: boolean) => (isCurrent ? 10 : 7);
 
-const canvas = document.getElementById('minigraph-canvas') as HTMLCanvasElement;
-const loading = document.getElementById('minigraph-loading');
+const LABEL_FONT = '12px sans-serif';
 
-const localeBaseUrl = getLocaleBaseUrl(locale);
-const graphApiUrl = `${localeBaseUrl}api/graph`;
-
-// グラフデータのキャッシュ
-const graphDataCache = new Map<string, any>();
-
-/**
- * グラフデータを取得する関数
- * @param path グラフデータのパス
- * @returns グラフデータ
- */
-function fetchGraphData(path: string): any {
-    if (graphDataCache.has(path)) {
-        return graphDataCache.get(path);
+/** 現在のページと隣接ページだけの部分グラフを作る */
+function getNeighborhood(data: GraphData, slug: string) {
+    const ids = new Set([slug]);
+    for (const { source, target } of data.links) {
+        if (source === slug) ids.add(target);
+        if (target === slug) ids.add(source);
     }
-    const promise = fetch(path).then(response => {
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-        return response.json();
-    }).catch(error => {
-        graphDataCache.delete(path);
-        console.error('Failed to fetch graph data:', error);
-        return null;
-    });
-    graphDataCache.set(path, promise);
-    return promise;
+    // d3 が書き換えるのでコピーを渡す
+    const nodes: Node[] = data.nodes.filter((n) => ids.has(n.id)).map((n) => ({ ...n }));
+    const links: Link[] = data.links
+        .filter((l) => ids.has(l.source) && ids.has(l.target))
+        .map((l) => ({ ...l }));
+    return { nodes, links };
 }
 
 async function renderMinigraph() {
-    if (!container || !canvas || !loading) return;
-    if (!(canvas instanceof HTMLCanvasElement)) return;
-    const ctx = canvas.getContext('2d')!;
+    const container = document.getElementById('minigraph-container');
+    const canvas = document.getElementById('minigraph-canvas');
+    const status = document.getElementById('minigraph-status');
+    if (!container || !(canvas instanceof HTMLCanvasElement) || !status) return;
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let graphData;
+    // slug はトップページで '' になるので、真偽値で判定しない
+    const { apiUrl, slug, emptyText = '', errorText = '' } = container.dataset;
+    if (apiUrl === undefined || slug === undefined) return;
+
+    const showStatus = (text: string) => {
+        canvas.hidden = true;
+        status.textContent = text;
+    };
+
+    let data: GraphData;
     try {
-        graphData = await fetchGraphData(graphApiUrl);
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        data = await response.json();
     } catch (error) {
         console.error('Failed to fetch graph data:', error);
+        showStatus(errorText);
         return;
     }
 
-    const { nodes, links } = graphData;
-    const currentSlug = getNormalizedSlug(currentPath || '');
-
-    const neighborSlugs = new Set([currentSlug]);
-    for (const link of links) {
-        if (link.source === currentSlug) {
-            neighborSlugs.add(link.target);
-        }
-        if (link.target === currentSlug) {
-            neighborSlugs.add(link.source);
-        }
-    }
-
-    const neighborNodes = nodes
-        .filter((node: Node) => neighborSlugs.has(node.id))
-        .map((node: Node) => ({
-            ...node,
-            exists: neighborSlugs.has(node.id)
-        }));
-    const neighborNodeSet = new Set(neighborNodes.map((node: Node) => node.id));
-    const neighborLinks = links
-        .filter((link: any) => {
-            return neighborNodeSet.has(link.source) && neighborNodeSet.has(link.target);
-        })
-        .map((link: any) => ({
-            ...link,
-            exists: neighborNodeSet.has(link.source) && neighborNodeSet.has(link.target)
-        }));
-    if (loading) loading.style.display = 'none';
-
-    if (neighborNodes.length === 0) {
-        container.innerHTML = `
-            <div class="minigraph-empty">
-                <i class="fas fa-link-slash"></i>
-                ${t('graph.mini.empty', locale)}
-            </div>`;
+    const { nodes, links } = getNeighborhood(data, slug);
+    if (nodes.length === 0) {
+        showStatus(emptyText);
         return;
     }
-    
-    const rect = container.getBoundingClientRect();
-    const setSize = () => {
-        canvas.width = Math.round(rect.width);
-        canvas.height = Math.round(rect.height);
-    };
-    setSize();
+    status.hidden = true;
 
-    const resizeObserver = new ResizeObserver(() => {
-        setSize();
-    });
-    resizeObserver.observe(container);
+    let width = 0;
+    let height = 0;
+    let transform = d3.zoomIdentity;
+    let hovered: Node | undefined;
+    let userMoved = false;
 
-    const themeObserver = new MutationObserver(() => {
-        drawGraph();
-    });
-    themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class']
-    });
+    function draw() {
+        const color = getGraphColor(document.documentElement.dataset.theme === 'dark');
+        const dpr = window.devicePixelRatio || 1;
+        ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx!.clearRect(0, 0, width, height);
+        ctx!.translate(transform.x, transform.y);
+        ctx!.scale(transform.k, transform.k);
 
-    document.addEventListener('astro:before-swap', () => {
-        resizeObserver.disconnect();
-        themeObserver.disconnect();
-    }, { once: true });
+        ctx!.strokeStyle = color.link;
+        ctx!.lineWidth = 1;
+        for (const link of links) {
+            const source = link.source as Node;
+            const target = link.target as Node;
+            ctx!.beginPath();
+            ctx!.moveTo(source.x!, source.y!);
+            ctx!.lineTo(target.x!, target.y!);
+            ctx!.stroke();
+        }
 
-    const R = (n: any) => n.id === currentSlug ? 10 : 7;
+        ctx!.font = LABEL_FONT;
+        ctx!.textAlign = 'center';
+        ctx!.textBaseline = 'top';
+        for (const node of nodes) {
+            const isCurrent = node.id === slug;
+            const r = radius(isCurrent);
+            ctx!.beginPath();
+            ctx!.arc(node.x!, node.y!, r + (node === hovered ? 2 : 0), 0, 2 * Math.PI);
+            ctx!.fillStyle = isCurrent ? color.nodeCurrent : color.node;
+            ctx!.fill();
+            ctx!.fillStyle = color.text;
+            ctx!.fillText(node.label, node.x!, node.y! + r + 4);
+        }
+    }
 
-    let sim = d3.forceSimulation<Node>(nodes)
-        .force('link', d3.forceLink<Node, d3.SimulationLinkDatum<Node>>(links).id((d: any) => d.id).distance(60).strength(0.6))
-        .force('charge', d3.forceManyBody().strength(-120))
-        .force('center', d3.forceCenter(canvas.width / 2, canvas.height / 2))
-        .force('collision', d3.forceCollide(d => R(d) + 6))
-        .on('tick', drawGraph);
-
-    let tf = d3.zoomIdentity;
     const zoom = d3.zoom<HTMLCanvasElement, unknown>()
         .scaleExtent([0.1, 4])
-        .on('zoom', (e) => {
-            tf = e.transform;
-            drawGraph();
+        .on('zoom', (e: d3.D3ZoomEvent<HTMLCanvasElement, unknown>) => {
+            if (e.sourceEvent) userMoved = true;
+            transform = e.transform;
+            draw();
         });
-    d3.select(canvas).call(zoom);
+    const selection = d3.select(canvas).call(zoom);
 
-    const fitView = () => {
-        const xs = neighborNodes.map((n: any) => n.x).filter((x: any) => !isNaN(x));
-        const ys = neighborNodes.map((n: any) => n.y).filter((y: any) => !isNaN(y));
-        if (xs.length === 0 || ys.length === 0) return;
-        
-        const xMin = Math.min(...xs), xMax = Math.max(...xs);
-        const yMin = Math.min(...ys), yMax = Math.max(...ys);
-        const cx = (xMin + xMax) / 2, cy = (yMin + yMax) / 2;
-        const w = xMax - xMin, h = yMax - yMin;
-        const padding = 32;
-        const scale = Math.min(canvas.width / (w + padding), canvas.height / (h + padding), 2);
-        d3.select(canvas).call(
+    /** ユーザーが操作するまで、全ノードが収まるように合わせる */
+    function fitView() {
+        if (userMoved || width === 0 || height === 0) return draw();
+        // ラベルも含めた外接矩形を求める
+        ctx!.font = LABEL_FONT;
+        const half = (n: Node) => Math.max(ctx!.measureText(n.label).width / 2, radius(n.id === slug));
+        const xMin = d3.min(nodes, (n) => n.x! - half(n))!;
+        const xMax = d3.max(nodes, (n) => n.x! + half(n))!;
+        const yMin = d3.min(nodes, (n) => n.y! - radius(n.id === slug))!;
+        const yMax = d3.max(nodes, (n) => n.y! + radius(n.id === slug) + 18)!;
+        const padding = 24;
+        const scale = Math.min(width / (xMax - xMin + padding), height / (yMax - yMin + padding), 1.5);
+        selection.call(
             zoom.transform,
             d3.zoomIdentity
-                .translate(canvas.width / 2, canvas.height / 2)
+                .translate(width / 2, height / 2)
                 .scale(scale)
-                .translate(-cx, -cy)
+                .translate(-(xMin + xMax) / 2, -(yMin + yMax) / 2),
         );
-    };
-    sim.on('end', fitView);
-    
-    let hoveredNode: Node | null = null;
-
-
-    function drawGraph() {
-        const color = getGraphColor(isDark);
-        const width = canvas.width;
-        const height = canvas.height;
-        ctx?.clearRect(0, 0, width, height);
-        ctx?.save();
-        ctx?.translate(tf.x, tf.y);
-        ctx?.scale(tf.k, tf.k);
-        
-        links.forEach((link: any) => {
-            const source = link.source;
-            const target = link.target;
-            ctx.beginPath();
-            ctx.moveTo(source.x, source.y);
-            ctx.lineTo(target.x, target.y);
-            ctx.strokeStyle = color.link;
-            ctx.stroke();
-        });
-        ctx.globalAlpha = 1;
-
-        nodes.forEach((node: any) => {
-            if (!node || !node.x || !node.y) return;
-            const r = R(node);
-            const hi = hoveredNode?.id === node.id;
-            const cur = node.id === currentSlug;
-            const missing = node.exists === false;
-            const col = cur
-                ? color.nodeCurrent
-                : (missing ? color.nodeMissing : color.node);
-            
-            ctx.beginPath();
-            ctx.arc(node.x, node.y, r + (hi ? 2 : 0), 0, 2 * Math.PI);
-            ctx.fillStyle = col;
-            ctx.fill();
-            ctx.strokeStyle = cur ? color.nodeCurrent : missing ? color.nodeMissing : color.node;
-            ctx.lineWidth = cur ? 2 : 1.5;
-            if (missing) ctx.setLineDash([5, 5]);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            const fs = Math.max(10, Math.min(16, r * 1.8));
-            ctx.font = `${fs}px sans-serif`;
-            ctx.fillStyle = color.text;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(node.label, node.x, node.y + r + 6);
-        });
-
-        ctx.restore();
     }
 
-    const hit = ((px: number, py: number) => {
-        const [wx, wy] = tf.invert([px, py]);
-        return nodes.find((n: any) => {
-            if (!n || !n.x || !n.y) return false;
-            const r = R(n);
-            const dx = wx - n.x;
-            const dy = wy - n.y;
-            return dx * dx + dy * dy <= r * r;
-        });
+    d3.forceSimulation<Node>(nodes)
+        .force('link', d3.forceLink<Node, Link>(links).id((d) => d.id).distance(60).strength(0.6))
+        .force('charge', d3.forceManyBody().strength(-120))
+        .force('center', d3.forceCenter(0, 0))
+        .force('collision', d3.forceCollide<Node>((d) => radius(d.id === slug) + 6))
+        .on('tick', fitView);
+
+    new ResizeObserver(() => {
+        ({ clientWidth: width, clientHeight: height } = container);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        fitView();
+    }).observe(container);
+
+    new MutationObserver(draw).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
     });
 
-    canvas.addEventListener('mousemove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        const node = hit(px, py);
-        if (node) {
-            canvas.style.cursor = 'pointer';
-        } else {
-            canvas.style.cursor = 'default';
-        }
-    });
-    canvas.addEventListener('mouseleave', () => {
-        hoveredNode = null;
-        canvas.style.cursor = 'default';
-    });
+    const hit = (e: MouseEvent) => {
+        const [x, y] = transform.invert(d3.pointer(e, canvas));
+        return nodes.find((n) => Math.hypot(x - n.x!, y - n.y!) <= radius(n.id === slug));
+    };
+    const setHovered = (node: Node | undefined) => {
+        canvas.style.cursor = node ? 'pointer' : 'default';
+        if (node === hovered) return;
+        hovered = node;
+        draw();
+    };
+
+    canvas.addEventListener('mousemove', (e) => setHovered(hit(e)));
+    canvas.addEventListener('mouseleave', () => setHovered(undefined));
     canvas.addEventListener('click', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        const node = hit(px, py);
-        if (node && node.exists !== false) {
-            window.location.href = node.url;
-        }
+        const node = hit(e);
+        if (node) window.location.href = node.url;
     });
-
 }
 
 renderMinigraph().catch(console.error);
