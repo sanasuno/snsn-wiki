@@ -41,8 +41,9 @@ export const eo = {
     'subpanel.open': 'Malfermi enhavtabelon',
     'subpanel.close': 'Fermi enhavtabelon',
 
-    'graph.mini.title': 'Grafiko',
     'graph.loading': 'Ŝargado...',
+    'graph.mini.title': 'Grafiko',
+    'graph.mini.empty': 'Neniu datumo por montri',
 
     'toc.title': 'Enhavtabelo',
     

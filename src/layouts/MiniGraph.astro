@@ -4,33 +4,34 @@
  * ミニグラフコンポーネント
  */
 import { t, type Locale } from '@lib/i18n';
-import { getLocaleBaseUrl } from '@/lib/path';
+import { getLocaleBaseUrl, getCurrentPath } from '@/lib/path';
 interface Props {
     locale: Locale;
 }
 const { locale } = Astro.props;
 const localeBaseUrl = getLocaleBaseUrl(locale);
+const currentPath = getCurrentPath(Astro.url);
 ---
-<section class="mini-graph">
+<section class="minigraph">
     <!-- グラフヘッダー -->
-    <div class="mini-graph-header">
-        <span class="mini-graph-title">
+    <div class="minigraph-header">
+        <span class="minigraph-title">
             <i class="fas fa-diagram-project"></i>
             {t('graph.mini.title', locale)}
         </span>
-        <a href={`${localeBaseUrl}graph`} class="mini-graph-link">
+        <a href={`${localeBaseUrl}graph`} class="minigraph-link">
             <i class="fas fa-arrow-up-right-from-square"></i>
         </a>
     </div>
     <!-- グラフコンテナ -->
-    <div class="mini-graph-container">
-        <canvas id="mini-graph-canvas" role="img" aria-label={t('graph.mini.title', locale)}></canvas>
-        <div id="mini-graph-loading">
+    <div class="minigraph-container" data-locale={locale} data-current-path={currentPath} data-is-dark={isDark}>
+        <canvas id="minigraph-canvas" role="img" aria-label={t('graph.mini.title', locale)}></canvas>
+        <div id="minigraph-loading">
             <i class="fas fa-spinner fa-spin"></i>
             {t('graph.loading', locale)}
         </div>
     </div>
 </section>
 <script>
-    import '@scripts/graph/minigraph'
+    import'@scripts/minigraph';
 </script>

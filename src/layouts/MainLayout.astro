@@ -12,7 +12,7 @@ import Sidebar from '@layouts/Sidebar.astro';
 import MainContent from '@layouts/MainContent.astro';
 import Footer from '@layouts/Footer.astro';
 import Toc from '@layouts/Toc.astro';
-import MiniGraph from '@layouts/MiniGraph.astro';
+import Minigraph from '@layouts/Minigraph.astro';
 
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import '@fortawesome/fontawesome-free/css/solid.min.css';
@@ -216,7 +216,7 @@ const hasSubpanel = showSubpanel && hasToc;
                             locale={locale}
                             headings={headings}
                         />
-                        <MiniGraph
+                        <Minigraph
                             locale={locale}
                         />
                     </aside>

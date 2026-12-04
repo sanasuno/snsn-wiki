@@ -40,8 +40,9 @@ export const en = {
     'subpanel.open': 'Open table of contents',
     'subpanel.close': 'Close table of contents',
 
-    'graph.mini.title': 'Graph',
     'graph.loading': 'loading',
+    'graph.mini.title': 'Graph',
+    'graph.mini.empty': 'No data to display',
 
     'toc.title': 'Table of Contents',
     

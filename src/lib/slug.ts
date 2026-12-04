@@ -161,6 +161,10 @@ export function resetCache(): void {
     _lastCheck = 0;
 }
 
+/**
+ * キャッシュをビルドする関数
+ * @returns キャッシュ
+ */
 export function buildCache(): SlugMapCache {
     if (_cache && Date.now() - _lastCheck < 1000) return _cache;
     _lastCheck = Date.now();
