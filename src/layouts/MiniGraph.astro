@@ -24,9 +24,13 @@ const localeBaseUrl = getLocaleBaseUrl(locale);
     </div>
     <!-- グラフコンテナ -->
     <div class="mini-graph-container">
+        <canvas id="mini-graph-canvas" role="img" aria-label={t('graph.mini.title', locale)}></canvas>
         <div id="mini-graph-loading">
             <i class="fas fa-spinner fa-spin"></i>
             {t('graph.loading', locale)}
         </div>
     </div>
 </section>
+<script>
+    import '@scripts/graph/minigraph'
+</script>

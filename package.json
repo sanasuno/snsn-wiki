@@ -21,6 +21,7 @@
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.0",
+    "d3": "^7.9.2",
     "github-slugger": "^2.0.0",
     "postcss-custom-media": "^12.0.3",
     "postcss-preset-env": "^11.6.1",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/d3": "^7.4.3",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22.0.0",
     "postcss": "^8.5.31",
