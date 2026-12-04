@@ -161,7 +161,7 @@ const parentLabel = type === 'wiki'
             </div>
         )}
     </header>
-    <article class="article-content" lang={isFallback ? fallbackLocale : locale}>
+    <article class={type === 'category' || type === 'tag' ? 'listpage-body' : 'article-content'} lang={isFallback ? fallbackLocale : locale}>
         <slot />
         {tags.length > 0 && (
             <div class="page-tags">

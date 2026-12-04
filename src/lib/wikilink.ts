@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { slug as githubSlug } from 'github-slugger';
 import { translations, defaultLocale } from '../i18n/i18n.config';
 import { buildCache, resolveSlug } from './slug';
+import { normalizeSlugLike } from './slug-core';
 
 const locales = Object.keys(translations);
 const isLocale = (v: string | undefined): v is string => !!v && locales.includes(v);
@@ -24,8 +25,11 @@ function stripCodeSpans(code: string): string {
 
 /** リンク先を解決する。存在判定は全ロケール（fallback ページが生成されるため） */
 function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs: Set<string>) {
-    const slug = resolveSlug(pageName, slugMap);
-    const exists = locales.some((l) => slugs.has(`${l}/${slug}`));
+    const has = (s: string) => locales.some((l) => slugs.has(`${l}/${s}`));
+    // 実パスの完全一致を、ファイル名・タイトル・alias より優先する
+    const direct = normalizeSlugLike(pageName);
+    const slug = direct && has(direct) ? direct : resolveSlug(pageName, slugMap);
+    const exists = has(slug);
     return { slug, exists };
 }
 

@@ -38,6 +38,9 @@ export const structuralKeys = [
     'subpanel.open',
     'subpanel.close',
 
+    'graph.mini.title',
+    'graph.loading',
+
     'toc.title',
     
     'homepage.title',

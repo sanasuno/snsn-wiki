@@ -44,6 +44,9 @@ export const ja = {
     'subpanel.open': '目次を開く',
     'subpanel.close': '目次を閉じる',
 
+    'graph.mini.title': 'グラフ',
+    'graph.loading': '読み込み中',
+
     'toc.title': '目次',
     
     'homepage.title': 'ホーム',

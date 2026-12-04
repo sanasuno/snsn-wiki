@@ -31,7 +31,7 @@ import sitemap from '@astrojs/sitemap';
 ## site
 サイトのオリジンを決定する変数です。
 ```ts
-const rawUrl = process.env.SITE_URL ?? siteConfig.url;
+const rawUrl = process.env.SITE_URL || siteConfig.url;
 let site: string;
 try {
     site = new URL(rawUrl).toString().replace(/\/+$/, '');
@@ -57,7 +57,7 @@ if (new URL(site).hostname === 'example.com' && process.argv.includes('build')) 
 ## base
 サイトのベースパスを決定する変数です。サイトがドメイン直下ではなく、特定のディレクトリ以下に配置される場合のパスです。
 ```ts
-const rawBase = process.env.BASE_PATH ?? siteConfig.basePath
+const rawBase = process.env.BASE_PATH || siteConfig.basePath
 if (!rawBase.startsWith('/')) {
     throw new Error(
         '[site.config] basePath must start with "/"'

@@ -3,9 +3,30 @@
  * @layouts/MiniGraph.astro
  * ミニグラフコンポーネント
  */
-import type { Locale } from '@lib/i18n';
+import { t, type Locale } from '@lib/i18n';
+import { getLocaleBaseUrl } from '@/lib/path';
 interface Props {
     locale: Locale;
 }
 const { locale } = Astro.props;
+const localeBaseUrl = getLocaleBaseUrl(locale);
 ---
+<section class="mini-graph">
+    <!-- グラフヘッダー -->
+    <div class="mini-graph-header">
+        <span class="mini-graph-title">
+            <i class="fas fa-diagram-project"></i>
+            {t('graph.mini.title', locale)}
+        </span>
+        <a href={`${localeBaseUrl}graph`} class="mini-graph-link">
+            <i class="fas fa-arrow-up-right-from-square"></i>
+        </a>
+    </div>
+    <!-- グラフコンテナ -->
+    <div class="mini-graph-container">
+        <div id="mini-graph-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            {t('graph.loading', locale)}
+        </div>
+    </div>
+</section>

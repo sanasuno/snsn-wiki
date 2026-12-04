@@ -3,12 +3,13 @@
  * Astroの設定ファイル
  */
 import { defineConfig } from 'astro/config';
+import type { HookParameters } from 'astro';
 
 import { siteConfig } from './src/site.config';
 import { translations, defaultLocale } from './src/i18n/i18n.config';
 
 import { remarkWikiLinks } from './src/lib/wikilink';
-import { buildCache } from './src/lib/slug';
+import { buildCache, resetCache } from './src/lib/slug';
 
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
@@ -16,7 +17,7 @@ import sitemap from '@astrojs/sitemap';
 
 // ---- siteConfig.url の検証と正規化 ----
 // 環境変数または設定ファイルから生のURLを取得
-const rawUrl = process.env.SITE_URL ?? siteConfig.url;
+const rawUrl = process.env.SITE_URL || siteConfig.url;
 let site: string;
 try {
     // URLとして検証し、末尾のスラッシュを除去して正規化
@@ -33,7 +34,7 @@ if (new URL(site).hostname === 'example.com' && process.argv.includes('build')) 
 }
 
 // ---- siteConfig.basePath の検証と正規化 ----
-const rawBase = process.env.BASE_PATH ?? siteConfig.basePath
+const rawBase = process.env.BASE_PATH || siteConfig.basePath
 if (!rawBase.startsWith('/')) {
     throw new Error(
         '[site.config] basePath must start with "/"'
@@ -55,6 +56,22 @@ const relativePath = (page: string) => {
     return pathname
         .slice(base === '/' ? 1 : base.length + 1)
         .replace(/^\/|\/$/g, '');
+};
+
+// WikiLink の解決結果は他ファイルに依存するため、dev では wiki の変更時にモジュールを無効化する
+const wikiLinkReload = {
+    name: 'wikilink-reload',
+    hooks: {
+        'astro:server:setup': ({ server }: HookParameters<'astro:server:setup'>) => {
+            const onChange = (file: string) => {
+                if (!/src[\\/]content[\\/]wiki[\\/].+\.mdx?$/.test(file)) return;
+                resetCache();
+                for (const env of Object.values(server.environments)) env.moduleGraph.invalidateAll();
+                server.ws.send({ type: 'full-reload' });
+            };
+            server.watcher.on('add', onChange).on('change', onChange).on('unlink', onChange);
+        },
+    },
 };
 
 // https://astro.build/config
@@ -81,6 +98,7 @@ export default defineConfig({
     },
     integrations: [
         mdx(),
+        wikiLinkReload,
         sitemap({
             filter: (page) => {
                 const path = relativePath(page);

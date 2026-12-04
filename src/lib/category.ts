@@ -3,6 +3,7 @@
  * カテゴリ関連のユーティリティ関数
  */
 import { t, isTranslationKey, type Locale } from '@lib/i18n';
+import { slugify } from '@lib/slug-core';
 
 /**
  * ページIDからカテゴリ配列を取得する関数
@@ -11,7 +12,7 @@ import { t, isTranslationKey, type Locale } from '@lib/i18n';
  * @returns カテゴリ配列
  */
 export function getCategoryArray(pageId: string, isSubpage: boolean = false): string[] {
-    const parts = pageId.split('/').slice(1, isSubpage ? -2 : -1);
+    const parts = pageId.split('/').slice(1, isSubpage ? -2 : -1).map(slugify);
     return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
 }
 

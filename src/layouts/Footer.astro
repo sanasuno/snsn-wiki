@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
     <div class="site-footer-links">
         {footerNavItems.map((item) => (
             <a href={getLocalePathUrl(locale, item.path)}>
-                <i class={`fas ${item.icon}`} aria-hidden="true"></i>
+                <i class={item.icon} aria-hidden="true"></i>
                 {t(item.i18nKey, locale)}
             </a>
         ))}

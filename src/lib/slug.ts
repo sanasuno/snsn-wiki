@@ -155,6 +155,12 @@ function listWikiFiles(dir: string, prefix=''): string[] {
 
 let _lastCheck = 0;
 
+/** 次の buildCache() で必ず再走査させる（dev サーバー用） */
+export function resetCache(): void {
+    _cache = null;
+    _lastCheck = 0;
+}
+
 export function buildCache(): SlugMapCache {
     if (_cache && Date.now() - _lastCheck < 1000) return _cache;
     _lastCheck = Date.now();

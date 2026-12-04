@@ -463,8 +463,8 @@ a.listpage-section-title:hover {
     text-decoration: underline;
 }
 
-a.listpage-section-title h3 {
-    margin: 0;
+.listpage-section-title h2 {
+    font-size: 1.25rem;
 }
 
 .listpage-section-count {
@@ -499,6 +499,7 @@ li.listpage-item {
 .listpage-item-content {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 4px;
 }

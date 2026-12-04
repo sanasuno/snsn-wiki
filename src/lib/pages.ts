@@ -3,6 +3,7 @@
  * ページ関連のユーティリティ関数
  */
 
+import { existsSync } from 'node:fs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { defaultLocale } from '@i18n/i18n.config';
 import { locales, type Locale } from '@lib/i18n';
@@ -42,6 +43,14 @@ export async function resolveWikiPages(): Promise<ResolvedWikiPage[]> {
 
     const pagesBySlugLocale = new Map<string, Partial<Record<Locale, CollectionEntry<'wiki'>>>>();
     const normalizedIdOwners = new Map<string, Set<string>>();
+
+    for (const { filePath } of wikiPages) {
+        if (!filePath) continue;
+        const sibling = filePath.endsWith('.mdx') ? filePath.slice(0, -1) : `${filePath}x`;
+        if (existsSync(sibling)) {
+            throw new Error(`[wiki routing] Both .md and .mdx exist: ${filePath}, ${sibling}`);
+        }
+    }
 
     for (const page of wikiPages) {
         const locale = getLocale(page.id);

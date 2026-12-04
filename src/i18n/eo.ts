@@ -41,6 +41,8 @@ export const eo = {
     'subpanel.open': 'Malfermi enhavtabelon',
     'subpanel.close': 'Fermi enhavtabelon',
 
+    'graph.mini.title': 'Grafiko',
+
     'toc.title': 'Enhavtabelo',
     
     'homepage.title': 'Hejmo',

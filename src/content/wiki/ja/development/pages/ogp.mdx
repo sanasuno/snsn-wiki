@@ -49,7 +49,7 @@ const wikiPaths = resolvedPages.map(({ locale, slug, page }) => {
 ### ウィキページ以外用 OGP 画像
 ウィキページ以外のページでは、ロケールごとに共通の OGP 画像を使用します。
 ```ts
-const fallbackPaths = locales.map((locale) => ({
+const indexPaths = locales.map((locale) => ({
     params: {
         locale,
         slug: 'index',
@@ -67,13 +67,12 @@ const fallbackPaths = locales.map((locale) => ({
 
 ### ルートの結合と返却
 ```ts
-return [...wikiPaths, ...fallbackPaths];
+return [...wikiPaths, ...indexPaths];
 ```
 両方のルートを結合して返します。
 
 ## GET
 実際に HTTP リクエストを受け取った際の処理です。
-
 ```ts
 export const GET: APIRoute = async ({ props }) => {
     const { title, description, category, siteName } = props as { title: string; description?: string; category?: string; siteName: string; };
@@ -83,3 +82,6 @@ export const GET: APIRoute = async ({ props }) => {
     });
 };
 ```
+1. `props` を取り出します。型アサーションもつけておきます。
+2. `renderOgImage()` で PNG 画像を生成します。
+3. HTTP レスポンスのヘッダーに、PNG 画像形式であることを伝えます。

@@ -26,7 +26,7 @@ export const getStaticPaths = (async () => {
         };
     });
 
-    const fallbackPaths = locales.map((locale) => ({
+    const indexPaths = locales.map((locale) => ({
         params: {
             locale,
             slug: 'index',
@@ -38,7 +38,7 @@ export const getStaticPaths = (async () => {
             siteName: t('site.title', locale),
         },
     }));
-    return [...wikiPaths, ...fallbackPaths];
+    return [...wikiPaths, ...indexPaths];
 }) satisfies GetStaticPaths;
 
 /**
