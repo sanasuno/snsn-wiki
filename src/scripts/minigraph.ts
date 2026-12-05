@@ -12,6 +12,10 @@ type Link = d3.SimulationLinkDatum<Node>;
 const radius = (isCurrent: boolean) => (isCurrent ? 10 : 7);
 
 const LABEL_FONT = '12px sans-serif';
+/** これを超えるノード数では、現在ページとホバー中のノードだけラベルを出す */
+const LABEL_LIMIT = 12;
+/** ヒット判定の最小半径（画面上の px） */
+const MIN_HIT = 12;
 
 /** 現在のページと隣接ページだけの部分グラフを作る */
 function getNeighborhood(data: GraphData, slug: string) {
@@ -57,11 +61,23 @@ async function renderMinigraph() {
     }
 
     const { nodes, links } = getNeighborhood(data, slug);
-    if (nodes.length === 0) {
+    if (nodes.length <= 1) {
         showStatus(emptyText);
         return;
     }
     status.hidden = true;
+
+    // canvas 内のノードはキーボードや読み上げで辿れないので、同じリンクを DOM にも置く
+    const list = document.createElement('ul');
+    list.className = 'minigraph-links';
+    for (const node of nodes) {
+        if (node.id === slug) continue;
+        const a = document.createElement('a');
+        a.href = node.url;
+        a.textContent = node.label;
+        list.appendChild(document.createElement('li')).appendChild(a);
+    }
+    container.after(list);
 
     let width = 0;
     let height = 0;
@@ -91,13 +107,16 @@ async function renderMinigraph() {
         ctx!.font = LABEL_FONT;
         ctx!.textAlign = 'center';
         ctx!.textBaseline = 'top';
-        for (const node of nodes) {
+        // ホバー中のノードは最後に描いて手前に出す
+        const ordered = hovered ? [...nodes.filter((n) => n !== hovered), hovered] : nodes;
+        for (const node of ordered) {
             const isCurrent = node.id === slug;
             const r = radius(isCurrent);
             ctx!.beginPath();
             ctx!.arc(node.x!, node.y!, r + (node === hovered ? 2 : 0), 0, 2 * Math.PI);
             ctx!.fillStyle = isCurrent ? color.nodeCurrent : color.node;
             ctx!.fill();
+            if (nodes.length > LABEL_LIMIT && !isCurrent && node !== hovered) continue;
             ctx!.fillStyle = color.text;
             ctx!.fillText(node.label, node.x!, node.y! + r + 4);
         }
@@ -105,6 +124,10 @@ async function renderMinigraph() {
 
     const zoom = d3.zoom<HTMLCanvasElement, unknown>()
         .scaleExtent([0.1, 4])
+        .clickDistance(4)
+        // 修飾キーなしのホイールはサブパネルのスクロールに渡す（ピンチは ctrlKey 付きで届く）
+        .filter((e: MouseEvent) =>
+            e.type === 'wheel' ? e.ctrlKey || e.metaKey : !e.ctrlKey && !e.button)
         .on('zoom', (e: d3.D3ZoomEvent<HTMLCanvasElement, unknown>) => {
             if (e.sourceEvent) userMoved = true;
             transform = e.transform;
@@ -155,7 +178,11 @@ async function renderMinigraph() {
 
     const hit = (e: MouseEvent) => {
         const [x, y] = transform.invert(d3.pointer(e, canvas));
-        return nodes.find((n) => Math.hypot(x - n.x!, y - n.y!) <= radius(n.id === slug));
+        const distance = (n: Node) => Math.hypot(x - n.x!, y - n.y!);
+        const nearest = d3.least(nodes, distance);
+        if (!nearest) return undefined;
+        const limit = Math.max(radius(nearest.id === slug), MIN_HIT / transform.k);
+        return distance(nearest) <= limit ? nearest : undefined;
     };
     const setHovered = (node: Node | undefined) => {
         canvas.style.cursor = node ? 'pointer' : 'default';
@@ -168,7 +195,9 @@ async function renderMinigraph() {
     canvas.addEventListener('mouseleave', () => setHovered(undefined));
     canvas.addEventListener('click', (e) => {
         const node = hit(e);
-        if (node) window.location.href = node.url;
+        if (!node) return;
+        if (e.ctrlKey || e.metaKey) window.open(node.url, '_blank', 'noopener');
+        else window.location.href = node.url;
     });
 }
 

@@ -162,3 +162,17 @@
 .minigraph-status[hidden] {
     display: none;
 }
+
+/* キーボードフォーカスが入ったときだけ表示する */
+.minigraph-links:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.minigraph-links {
+    font-size: 0.8rem;
+}

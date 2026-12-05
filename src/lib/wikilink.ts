@@ -3,8 +3,8 @@
  * ウィキリンク処理用プラグイン
  * ※ astro.config.ts から読み込まれるため、エイリアスおよびエイリアスを使う './i18n' は import 禁止
  */
-import type { PhrasingContent } from 'mdast';
-import type { MdastPluginDefinition } from 'satteri';
+import type { Nodes, PhrasingContent } from 'mdast';
+import { markdownToMdast, mdxToMdast, type MdastPluginDefinition } from 'satteri';
 import { fileURLToPath } from 'node:url';
 import { slug as githubSlug } from 'github-slugger';
 import { translations, defaultLocale } from '../i18n/i18n.config';
@@ -15,13 +15,6 @@ const locales = Object.keys(translations);
 const isLocale = (v: string | undefined): v is string => !!v && locales.includes(v);
 
 const wikilinkPattern = '\\[\\[([^\\]|#]+)(?:#([^\\]|]*))?(?:\\|([^\\]]*))?\\]\\]';
-
-/** コードブロック・インラインコードの中身を除去する */
-function stripCodeSpans(code: string): string {
-    return code
-        .replace(/(```|~~~)[\s\S]*?\1/g, '')
-        .replace(/`[^`\n]+`/g, '');
-}
 
 /** リンク先を解決する。存在判定は全ロケール（fallback ページが生成されるため） */
 function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs: Set<string>) {
@@ -35,18 +28,22 @@ function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs:
 
 /**
  * 本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を返す（MiniGraph 用）
+ * 描画側（remarkWikiLinks）と同じ AST を走査し、同じテキストノードだけを対象にする
  */
-export function extractWikiLinks(body: string, slugSet?: Set<string>, slugMap?: Record<string, string>): string[] {
-    const cache = buildCache();
-    const map = slugMap ?? cache.map;
-    const slugs = slugSet ?? cache.slugs;
+export function extractWikiLinks(body: string, isMdx: boolean, slugs: Set<string>, slugMap: Record<string, string>): string[] {
     const found = new Set<string>();
     const pattern = new RegExp(wikilinkPattern, 'g');
-    let m: RegExpExecArray | null;
-    while ((m = pattern.exec(stripCodeSpans(body))) !== null) {
-        const { slug, exists } = resolveTarget(m[1].trim(), map, slugs);
-        if (exists) found.add(slug);
-    }
+    const visit = (node: Nodes) => {
+        if (node.type === 'link' || node.type === 'linkReference') return;
+        if (node.type === 'text') {
+            for (const m of node.value.matchAll(pattern)) {
+                const { slug, exists } = resolveTarget(m[1].trim(), slugMap, slugs);
+                if (exists) found.add(slug);
+            }
+        }
+        if ('children' in node) (node.children as Nodes[]).forEach(visit);
+    };
+    visit((isMdx ? mdxToMdast : markdownToMdast)(body) as Nodes);
     return [...found];
 }
 
