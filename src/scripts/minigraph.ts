@@ -4,7 +4,7 @@
  */
 import * as d3 from 'd3';
 import { getGraphColor } from '@graph/graph.color';
-import type { GraphData, GraphNode } from '@pages/[locale]/api/graph.json';
+import type { GraphData, GraphNode } from '@graph/graph.types';
 
 type Node = GraphNode & d3.SimulationNodeDatum;
 type Link = d3.SimulationLinkDatum<Node>;

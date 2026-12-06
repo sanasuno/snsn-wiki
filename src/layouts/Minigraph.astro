@@ -1,6 +1,6 @@
 ---
 /**
- * @layouts/MiniGraph.astro
+ * @layouts/Minigraph.astro
  * ミニグラフコンポーネント
  */
 import { t, type Locale } from '@lib/i18n';
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { locale, pageId } = Astro.props;
-const apiUrl = `${getLocaleBaseUrl(locale)}api/graph.json`;
+const apiUrl = `${getLocaleBaseUrl(locale)}api/graph/${pageId ? `${pageId}/`.replace(/\/$/, '') : 'index'}.json`;
 ---
 <section class="minigraph">
     <!-- グラフヘッダー -->

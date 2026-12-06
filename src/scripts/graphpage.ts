@@ -5,15 +5,15 @@
 import * as d3 from 'd3';
 import { getGraphColor } from '@graph/graph.color';
 import { getLocalStorage, setLocalStorage } from '@scripts/localStorage';
-import type { GraphData, GraphNode } from '@pages/[locale]/api/graph.json';
+import type { GraphData, GraphNode } from '@graph/graph.types';
 
 type Node = GraphNode & d3.SimulationNodeDatum;
 type Link = d3.SimulationLinkDatum<Node>;
-type ColorMode = 'simple' | 'tag';
+type ColorMode = 'simple' | 'category';
 type DragSubject = { x: number; y: number; node: Node };
 
 const STORAGE_KEY = 'snsn-graph-colormode';
-const TAG_COLORS = [
+const CATEGORY_COLORS = [
     '#6366f1', '#3b82f6', '#8b5cf6', '#06b6d4',
     '#10b981', '#f59e0b', '#ef4444', '#ec4899',
     '#84cc16', '#f97316', '#14b8a6', '#a855f7',
@@ -69,7 +69,8 @@ async function main() {
     const links: Link[] = data.links.map((l) => ({ ...l }));
 
     // ---- 状態 ----
-    let colorMode: ColorMode = getLocalStorage(STORAGE_KEY) === 'tag' ? 'tag' : 'simple';
+    const saved = getLocalStorage(STORAGE_KEY);
+    let colorMode: ColorMode = saved === 'category' || saved === 'tag' ? 'category' : 'simple';
     let transform = d3.zoomIdentity;
     let hovered: Node | undefined;
     let userMoved = false;
@@ -77,7 +78,7 @@ async function main() {
     let height = 0;
 
     const groups = [...new Set(nodes.map(groupOf))].sort();
-    const groupColor = new Map(groups.map((g, i) => [g, TAG_COLORS[i % TAG_COLORS.length]]));
+    const groupColor = new Map(groups.map((g, i) => [g, CATEGORY_COLORS[i % CATEGORY_COLORS.length]]));
 
     // ---- 描画 ----
     const draw = () => {
@@ -114,7 +115,7 @@ async function main() {
             const r = radius(n);
             ctx.beginPath();
             ctx.arc(n.x, n.y, r + (hi ? 3 : 0), 0, Math.PI * 2);
-            ctx.fillStyle = colorMode === 'tag' ? (groupColor.get(groupOf(n)) ?? C.node) : C.node;
+            ctx.fillStyle = colorMode === 'category' ? (groupColor.get(groupOf(n)) ?? C.node) : C.node;
             ctx.fill();
             ctx.strokeStyle = C.nodeStroke;
             ctx.lineWidth = 1.5;
@@ -129,11 +130,11 @@ async function main() {
 
     const syncLegend = () => {
         if (legend) {
-            legend.style.background = colorMode === 'tag'
+            legend.style.background = colorMode === 'category'
                 ? 'linear-gradient(135deg,#6366f1,#ec4899)'
                 : getGraphColor(isDark()).node;
         }
-        colorBtn?.setAttribute('aria-pressed', String(colorMode === 'tag'));
+        colorBtn?.setAttribute('aria-pressed', String(colorMode === 'category'));
     };
 
     // ---- 座標・ヒット判定 ----
@@ -165,6 +166,7 @@ async function main() {
             draw();
         });
     const selection = d3.select(canvas).call(zoom);
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const fitView = () => {
         if (width === 0 || height === 0) return;
@@ -172,7 +174,7 @@ async function main() {
         const [y0, y1] = d3.extent(nodes, (n) => n.y) as [number, number];
         const pad = 60;
         const k = Math.min((width - pad * 2) / (x1 - x0 || 1), (height - pad * 2) / (y1 - y0 || 1), 2);
-        selection.transition().duration(700).call(
+        selection.transition().duration(reduceMotion ? 0 : 700).call(
             zoom.transform,
             d3.zoomIdentity
                 .translate(width / 2, height / 2)
@@ -185,10 +187,18 @@ async function main() {
     const sim = d3.forceSimulation<Node>(nodes)
         .force('link', d3.forceLink<Node, Link>(links).id((d) => d.id).distance(90).strength(0.4))
         .force('charge', d3.forceManyBody<Node>().strength((d) => -180 - d.linkCount * 8))
-        .force('center', d3.forceCenter(0, 0))
+        .force('x', d3.forceX<Node>(0).strength(0.04))
+        .force('y', d3.forceY<Node>(0).strength(0.04))
         .force('collision', d3.forceCollide<Node>((d) => radius(d) + 8))
         .on('tick', draw)
         .on('end', () => { if (!userMoved) fitView(); });
+    selection.call(zoom.transform, d3.zoomIdentity.translate(width / 2, height / 2));
+
+    if (reduceMotion) {
+        sim.stop();
+        sim.tick(300);
+        fitView();
+    }
 
     // ---- ドラッグ（container を canvas にして画面座標で扱う）----
     d3.select(canvas).call(
@@ -261,7 +271,7 @@ async function main() {
         fitView();
     });
     colorBtn?.addEventListener('click', () => {
-        colorMode = colorMode === 'simple' ? 'tag' : 'simple';
+        colorMode = colorMode === 'simple' ? 'category' : 'simple';
         setLocalStorage(STORAGE_KEY, colorMode);
         syncLegend();
         draw();

@@ -9,30 +9,12 @@ import { buildCache } from '@lib/slug';
 import { getCategory } from '@lib/category';
 import { getNormalizedSlug, getWikiUrl } from '@lib/path';
 import { extractWikiLinks } from '@lib/wikilink';
+import type { GraphData, GraphNode, GraphLink } from '@graph/graph.types';
 
 export async function getStaticPaths() {
     return locales.map((locale) => ({
         params: { locale },
     }));
-}
-
-export interface GraphNode {
-    id: string; // ロケール無しの正規化スラッグ（トップは ''）
-    url: string;
-    label: string;
-    tags: string[];
-    category: string;
-    linkCount: number; // 被リンク数
-}
-
-export interface GraphLink {
-    source: string;
-    target: string;
-}
-
-export interface GraphData {
-    nodes: GraphNode[];
-    links: GraphLink[];
 }
 
 async function buildGraphData(locale: Locale): Promise<GraphData> {
