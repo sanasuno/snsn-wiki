@@ -5,7 +5,7 @@ order: 3
 aliases: [astro.config.ts]
 tags: [開発, 設定]
 date: 2026-10-20
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 `astro.config.ts` はサイト設定を管理するファイルです。非常に重要なファイルのため、ユーザーの編集対象は別ファイルに分離します。
 - [[site.config.ts]] : サイトの基本設定を管理するファイル
@@ -43,8 +43,8 @@ try {
 }
 ```
 1. 正規化前の生の URL を `rawUrl` として取得します。環境変数 `SITE_URL` が設定されていればそちらを、設定されていなければ <code>[[site.config.ts#url|siteConfig.url]]</code> を使用します。
-2. `rawUrl` が URL として正しい形式になっているかどうかを `new URL()` で検証します。
-3. `new URL()` で得られた URL を文字列形式に戻し、末尾の `/` をすべて削除します。
+2. `rawUrl` が URL として正しい形式になっているかどうかを `new URL()` で URL に変換して検証します。
+3. 変換された URL を文字列形式に戻し、末尾の `/` をすべて削除します。
 4. エラーが発生した場合はビルドを停止し、エラーをスローします。
 
 ```ts
@@ -52,7 +52,7 @@ if (new URL(site).hostname === 'example.com' && process.argv.includes('build')) 
     console.warn('[site.config] url is still "example.com". canonical / OGP / sitemap will be wrong.');
 }
 ```
-ビルド時にホスト名が `example.com` のままになっていた場合、警告します（ビルド自体は停止しません）。
+ビルド時にホスト名が `example.com` のままになっていた場合、警告を表示します（ビルド自体は停止しません）。
 
 ## base
 サイトのベースパスを決定する変数です。サイトがドメイン直下ではなく、特定のディレクトリ以下に配置される場合のパスです。
@@ -77,7 +77,7 @@ const locales = Object.keys(translations);
 <code>[[i18n.config.ts#translations|translations]]</code> オブジェクトのキーを取り出します。
 
 ## relativePath
-ベースパスを基準にした相対パスとしての、ページのパスです。サイトマップの対象ページ判定に使用します。
+ページのパスを、ベースパスを基準にした相対パスに変換する関数です。サイトマップの対象ページ判定に使用します。
 ```ts
 const relativePath = (page: string) => {
     const pathname = new URL(page).pathname;
@@ -91,9 +91,35 @@ const relativePath = (page: string) => {
 };
 ```
 1. `new URL().pathname` で URL からパスネームを取得します。
-2. ベースパスに応じた `prefix` を作成します。
+2. ベースパスの範囲内かどうかを判定する `prefix` を作成します。
 3. 対象ページがベースパスの範囲内にあるか確認します。範囲外の場合はエラーをスローします。
-4. ベースパス部分を削除し、先頭と末尾の `/` を取り除いたものを相対パスとして取得します。
+4. パスネームからベースパス部分を削除し、先頭と末尾の `/` を取り除いたものを相対パスとして取得します。
+
+## wikiLinkReload
+WikiLink の解決結果は他ファイルに依存するため、dev では wiki の変更時にモジュールを無効化するための設定です。
+```ts
+const wikiLinkReload = {
+    name: 'wikilink-reload',
+    hooks: {
+        'astro:server:setup': ({ server }: HookParameters<'astro:server:setup'>) => {
+            const onChange = (file: string) => {
+                if (!/src[\\/]content[\\/]wiki[\\/].+\.mdx?$/.test(file)) return;
+                resetCache();
+                for (const env of Object.values(server.environments)) env.moduleGraph.invalidateAll();
+                server.ws.send({ type: 'full-reload' });
+            };
+            server.watcher.on('add', onChange).on('change', onChange).on('unlink', onChange);
+        },
+    },
+};
+```
+1. `astro:server:setup` フックを使用してサーバーのセットアップ時にイベントリスナーを登録します。
+2. `onChange` 関数は、wiki ファイルの追加・変更・削除時に実行されます。
+3. ファイルパスが `src/content/wiki/` ディレクトリ以下の `.mdx` ファイルである場合にのみ処理を実行します。
+4. `resetCache()` を呼び出してキャッシュをリセットします。
+5. `server.environments` の各環境のモジュールグラフを無効化します。
+6. `server.ws.send({ type: 'full-reload' })` を呼び出してブラウザをリロードします。
+7. `server.watcher.on()` を使用して、ファイルの追加・変更・削除イベントをリッスンします。
 
 ## defineConfig
 Astro に渡す設定を定義します。
@@ -111,11 +137,11 @@ base,
 ```
 
 ### trailingSlash
-URL の末尾に付ける `/` の設定です。
+URL の末尾に `/` をつけるかどうかの設定です。
 ```ts
 trailingSlash: 'always',
 ```
-- `always` を指定すると、すべてのページの URL の末尾に `/` を付加します。
+- `always` を指定すると、すべてのページの URL の末尾に `/` を付与します。
 
 ### markdown
 Markdown の解析・変換方法の設定です。
@@ -138,7 +164,7 @@ shikiConfig: {
     themes: { light: 'github-light', dark: 'github-dark' },
 },
 ```
-- ライトモードに `github-light`、ダークモードに `github-dark` を指定しています。
+- ライトモードに `github-light` 、ダークモードに `github-dark` を指定しています。
 
 ### i18n
 国際化機能の設定です。
@@ -157,13 +183,13 @@ defaultLocale,
 ```
 
 #### prefixDefaultLocale
-デフォルトロケールの URL での言語コードの取り扱いの設定です。
+URL でのデフォルトロケールの言語コードの取り扱いの設定です。
 ```ts
 routing: {
     prefixDefaultLocale: true
 }
 ```
-- `true` を指定すると、デフォルトロケールの URL でも `/ja/` のような言語コードが付加されます。
+- `true` を指定すると、デフォルトロケールの URL でも `/ja/` のような言語コードが付与されます。
 
 ### integrations
 インテグレーションの設定を行います。

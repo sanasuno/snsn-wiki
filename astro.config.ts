@@ -20,7 +20,7 @@ import sitemap from '@astrojs/sitemap';
 const rawUrl = process.env.SITE_URL || siteConfig.url;
 let site: string;
 try {
-    // URLとして検証し、末尾のスラッシュを除去して正規化
+    // URLとして検証し、末尾のスラッシュを除去
     site = new URL(rawUrl).toString().replace(/\/+$/, '');
 } catch (error) {
     throw new Error(
