@@ -44,6 +44,9 @@ export const en = {
     'graph.mini.title': 'Graph',
     'graph.mini.empty': 'No data to display',
     'graph.mini.error': 'Failed to load graph',
+    'graph.legend.page': 'Page',
+    'graph.legend.current': 'Current',
+    'graph.legend.missing': 'Missing',
 
     'toc.title': 'Table of Contents',
     

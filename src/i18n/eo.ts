@@ -45,6 +45,9 @@ export const eo = {
     'graph.mini.title': 'Grafiko',
     'graph.mini.empty': 'Neniu datumo por montri',
     'graph.mini.error': 'Ne eblis ŝargi la grafikon',
+    'graph.legend.page': 'Paĝo',
+    'graph.legend.current': 'Nuna',
+    'graph.legend.missing': 'Mankanta',
 
     'toc.title': 'Enhavtabelo',
     

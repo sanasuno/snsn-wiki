@@ -48,6 +48,9 @@ export const ja = {
     'graph.mini.title': 'グラフ',
     'graph.mini.empty': '表示するデータがありません',
     'graph.mini.error': 'グラフを読み込めませんでした',
+    'graph.legend.page': 'ページ',
+    'graph.legend.current': '現在',
+    'graph.legend.missing': '欠落',
 
     'toc.title': '目次',
     
