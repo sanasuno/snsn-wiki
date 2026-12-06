@@ -44,7 +44,15 @@ export const ja = {
     'subpanel.open': '目次を開く',
     'subpanel.close': '目次を閉じる',
 
+    'graph.title': 'グラフ',
+    'graph.description': 'グラフページです。',
     'graph.loading': '読み込み中',
+    'graph.empty': '表示するデータがありません',
+    'graph.error': 'グラフを読み込めませんでした',
+    'graph.control.zoomIn': 'ズームイン',
+    'graph.control.zoomOut': 'ズームアウト',
+    'graph.control.fit': 'フィット',
+    'graph.control.color': 'カラーモード',
     'graph.mini.title': 'グラフ',
     'graph.mini.empty': '表示するデータがありません',
     'graph.mini.error': 'グラフを読み込めませんでした',
@@ -67,8 +75,6 @@ export const ja = {
 
     'tagpage.title': 'タグ',
     'tagpage.description': 'タグページです。',
-    'graph.title': 'グラフ',
-    'graph.description': 'グラフページです。',
     
     ...jaCustom
 } satisfies Record<TranslationKey, string>;

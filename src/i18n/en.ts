@@ -40,7 +40,15 @@ export const en = {
     'subpanel.open': 'Open table of contents',
     'subpanel.close': 'Close table of contents',
 
+    'graph.title': 'Graph',
+    'graph.description': 'Graph page',
     'graph.loading': 'loading',
+    'graph.empty': 'No data to display',
+    'graph.error': 'Failed to load graph',
+    'graph.control.zoomIn': 'Zoom in',
+    'graph.control.zoomOut': 'Zoom out',
+    'graph.control.fit': 'Fit',
+    'graph.control.color': 'Color mode',
     'graph.mini.title': 'Graph',
     'graph.mini.empty': 'No data to display',
     'graph.mini.error': 'Failed to load graph',
@@ -63,9 +71,6 @@ export const en = {
 
     'tagpage.title': 'Tag',
     'tagpage.description': 'Tag page',
-    
-    'graph.title': 'Graph',
-    'graph.description': 'Graph page',
 
     '404.title': '404',
     '404.description': 'Page not found',

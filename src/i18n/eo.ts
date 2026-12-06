@@ -41,7 +41,15 @@ export const eo = {
     'subpanel.open': 'Malfermi enhavtabelon',
     'subpanel.close': 'Fermi enhavtabelon',
 
+    'graph.title': 'Grafiko',
+    'graph.description': 'Grafika paĝo',
     'graph.loading': 'Ŝargado...',
+    'graph.empty': 'Neniu datumo por montri',
+    'graph.error': 'Ne eblis ŝargi la grafikon',
+    'graph.control.zoomIn': 'Zomi',
+    'graph.control.zoomOut': 'Malzomi',
+    'graph.control.fit': 'Adapti',
+    'graph.control.color': 'Kolora reĝimo',
     'graph.mini.title': 'Grafiko',
     'graph.mini.empty': 'Neniu datumo por montri',
     'graph.mini.error': 'Ne eblis ŝargi la grafikon',
@@ -64,9 +72,6 @@ export const eo = {
 
     'tagpage.title': 'Etikedo',
     'tagpage.description': 'Etikeda paĝo',
-    
-    'graph.title': 'Grafiko',
-    'graph.description': 'Grafika paĝo',
 
     '404.title': '404',
     '404.description': 'Paĝo ne trovita',

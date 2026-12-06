@@ -38,7 +38,15 @@ export const structuralKeys = [
     'subpanel.open',
     'subpanel.close',
 
+    'graph.title',
+    'graph.description',
     'graph.loading',
+    'graph.empty',
+    'graph.error',
+    'graph.control.zoomIn',
+    'graph.control.zoomOut',
+    'graph.control.fit',
+    'graph.control.color',
     'graph.mini.title',
     'graph.mini.empty',
     'graph.mini.error',
@@ -62,8 +70,6 @@ export const structuralKeys = [
     'tagpage.title',
     'tagpage.description',
 
-    'graph.title',
-    'graph.description',
 
     '404.title',
     '404.description',
