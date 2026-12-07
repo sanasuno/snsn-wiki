@@ -1,0 +1,21 @@
+---
+title: サブパネルスクリプト
+description: サブパネル操作スクリプトの開発メモです。
+order: 3
+aliases: [subpanel.ts]
+tags: [レイアウト]
+date: 2026-12-07
+---
+`@scripts/subpanel.ts` は、狭い画面でサブパネルをドロワーとして開閉するスクリプトです。[[メインスクリプト]] から呼ばれます。
+
+## setupSubpanelDrawer()
+サブパネルのドロワーを設定する関数です。
+
+```ts
+export function setupSubpanelDrawer()
+```
+
+- ドロワーボタンでサブパネルの `open` クラスを切り替え、`aria-expanded` と `aria-label`（開く/閉じる）を同期します。
+- 開いたときは `drawer:open` カスタムイベント（detail: `subpanel`）を発行します。サイドバー側も同じイベントで排他制御します。
+- サブパネル外のクリック、サブパネル内リンクのクリック、`Escape` キーで閉じます。`Escape` で閉じた場合はボタンにフォーカスを戻します。
+- 画面幅がブレークポイント（CSS 変数 `--subpanel-breakpoint`）以上になったら自動で閉じます。ブレークポイントは [[PostCSS]] のトークンから生成されます。

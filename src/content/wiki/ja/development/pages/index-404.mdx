@@ -1,0 +1,27 @@
+---
+title: トップと404
+description: トップページのリダイレクトと404ページの開発メモです。
+order: 8
+tags: [ルーティング]
+date: 2026-12-07
+---
+トップページと 404 ページは、通常のレイアウトを使わずに生成されます。
+
+## トップページ
+- `./src/pages/index.astro` : [[リダイレクトページ]] を `usePreference` 付きで表示します。保存されたロケールがあればそのロケールのウィキトップへ、なければデフォルトロケールへ転送します。
+- `./src/pages/[locale]/index.astro` : [[リダイレクトページ]] で、そのロケールのウィキトップ（`/<locale>/wiki/`）へ転送します。
+
+## 404 ページ
+- `./src/pages/404.astro` : URL のパスからロケールを判定し、ロケール別 404（`/<locale>/404/`）へ転送します。判定できない場合はデフォルトロケールを使います。
+- `./src/pages/[locale]/404.astro` : ロケール別の 404 ページ本体です。
+
+## robots.txt
+`./src/pages/robots.txt.ts` は、全クローラーを許可し、サイトマップの URL を案内します。
+
+```ts
+export const GET: APIRoute = ({ site }) =>
+    new Response(
+        `User-agent: *\nAllow: /\n\nSitemap: ${new URL(`${getBaseUrl()}sitemap-index.xml`, site)}\n`,
+        { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+    );
+```

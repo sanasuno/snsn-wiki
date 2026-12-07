@@ -1,0 +1,21 @@
+---
+title: ヘッダー CSS
+description: ヘッダー用 CSS の開発メモです。
+order: 5
+tags: [レイアウト, CSS]
+date: 2026-12-07
+---
+`@styles/header.css` は、[[ヘッダー]] のスタイルを記述するファイルです。
+
+## 主なセレクタ
+- `.site-header` : ヘッダー本体。`position: sticky` でスクロールに追従します。
+- `.header-site-title` : サイトタイトル。長い場合は省略表示します。
+- `.header-nav` / `.header-nav-link` : ヘッダーナビゲーション。現在ページのリンクは `active` クラスで強調します。
+- `.sidebar-toggle` : サイドバー切り替えボタン。`--sidebar-collapsed`（[[PostCSS]]）でのみ表示します。
+- `.theme-toggle` : テーマ切り替えボタン。テーマに応じて太陽/月のアイコンを切り替えます。
+- `.language-switcher` / `.language-switcher-list` / `.language-switcher-arrow` : 言語切り替えのセレクトボックスと矢印アイコン。
+
+## レスポンシブ
+- `--header-compact`（[[PostCSS]]）ではナビゲーションのラベルを隠し、アイコンのみ表示します。
+- `--sidebar-collapsed` ではヘッダーナビゲーション自体を隠し、サイドバー切り替えボタンを表示します。
+- フォーカス表示は `:focus-visible` で統一しています。

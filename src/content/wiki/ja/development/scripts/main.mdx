@@ -4,6 +4,7 @@ description: メインスクリプトの開発メモです。
 order: 1
 tags: [レイアウト]
 date: 2026-10-26
+updated: 2026-12-07
 ---
 `@scripts/main.ts` は、メインレイアウトで読み込むスクリプトをまとめたファイルです。
 
@@ -13,6 +14,7 @@ import { sidebarToggle, sidebarSections, revealCurrentLink } from '@scripts/side
 import { languageSwitch } from '@scripts/languageSwitch';
 import { setUpToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
+import { localizeFallbackLinks } from '@scripts/fallbackLinks';
 
 themeToggle();
 sidebarToggle();
@@ -21,4 +23,11 @@ revealCurrentLink();
 languageSwitch();
 setUpToc();
 setupSubpanelDrawer();
+localizeFallbackLinks();
 ```
+
+- `themeToggle()` / `languageSwitch()` : テーマ切り替えと言語切り替え（[[ヘッダー]]）
+- `sidebarToggle()` / `sidebarSections()` / `revealCurrentLink()` : サイドバー操作（[[サイドバー]]）
+- `setUpToc()` : 目次の現在位置ハイライト（[[目次スクリプト]]）
+- `setupSubpanelDrawer()` : サブパネルのドロワー（[[サブパネルスクリプト]]）
+- `localizeFallbackLinks()` : フォールバック表示時のリンク書き換え（[[フォールバックリンクスクリプト]]）

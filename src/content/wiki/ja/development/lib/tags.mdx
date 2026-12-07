@@ -1,0 +1,22 @@
+---
+title: タグライブラリ
+description: タグ関連のライブラリの開発メモです。
+order: 9
+aliases: [tags.ts]
+tags: [タグ]
+date: 2026-12-07
+---
+`@lib/tags.ts` は、タグ関連のユーティリティ関数を提供するライブラリです。
+- タグ自体の正規化・検証は [[content.config.ts]] のスキーマ側で行います。
+
+## getTagMap()
+ロケール向けに一意化したページから、タグ→ページ配列の Map を作る関数です。
+
+```ts
+export function getTagMap(pages: WikiPage[], locale: Locale): Map<string, WikiPage[]>
+```
+
+1. <code>[[pages.ts#getUniquePagesByLocale|getUniquePagesByLocale()]]</code> で、指定ロケールを優先して同じスラッグのページを1つに絞ります。
+2. 各ページの `tags` を走査し、タグごとにページを集約します。
+
+タグ一覧ページとタグ別ページ（[[タグページ]]）で使います。

@@ -5,7 +5,7 @@ order: 2
 aliases: [path.ts]
 tags: [パス, ルーティング]
 date: 2026-10-23
-updated: 2026-11-27
+updated: 2026-12-07
 ---
 `@lib/path.ts` は、パス関連のライブラリです。
 
@@ -142,7 +142,7 @@ export function getCurrentPath(url: URL): string {
 ```
 
 ## decodePath()
-エンコードされた URL パスをデコードする関数です。デコードに失敗した場合は、元のパスを返します。末尾の `/` も確保されます。
+エンコードされた URL パスをデコードする関数です。デコードに失敗した場合はエラーをスローします。末尾の `/` も確保されます。
 ```ts
 export function decodePath(path: string): string {
     try {

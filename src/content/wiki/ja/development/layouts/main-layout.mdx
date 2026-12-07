@@ -2,10 +2,10 @@
 title: メインレイアウト
 description: メインレイアウトの開発メモです。
 order: 1
-aliases: [MainLayout.astro]
+aliases: [MainLayout.astro, MainLayout]
 tags: [レイアウト]
 date: 2026-10-20
-updated: 2026-11-28
+updated: 2026-12-07
 ---
 `@layouts/MainLayout.astro` は、レイアウトの全体構造を記述するファイルです。主に `<head>` 部分を記述し、 `<body>` 部分の要素は個別のレイアウトコンポーネントに切り出します。
 
@@ -26,7 +26,7 @@ import Sidebar from '@layouts/Sidebar.astro';
 import MainContent from '@layouts/MainContent.astro';
 import Footer from '@layouts/Footer.astro';
 import Toc from '@layouts/Toc.astro';
-import MiniGraph from '@layouts/MiniGraph.astro';
+import Minigraph from '@layouts/Minigraph.astro';
 ```
 レイアウトコンポーネントです。
 
@@ -195,12 +195,19 @@ const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 4);
 ```
 見出しが `h2` `h3` `h4` のいずれかであれば表示します。
 
+#### graphPageId
+ミニグラフの対象ページ ID です。
+```ts
+const graphPageId = type === 'wiki' ? id : undefined;
+```
+ウィキページの場合のみページ ID を設定します。[[ミニグラフ]] の表示判定と近傍グラフの取得に使います。
+
 #### hasSubpanel
 サブパネルの表示判定です。
 ```ts
-const hasSubpanel = showSubpanel && hasToc;
+const hasSubpanel = showSubpanel && (hasToc || graphPageId !== undefined);
 ```
-`showSubpanel` と `hasToc` の両方が `true` の場合のみ表示します。
+`showSubpanel` が `true` で、目次があるかウィキページである場合に表示します。
 
 ## HTML head
 ページのメタ情報を設定します。
@@ -423,9 +430,12 @@ Google Fonts用のURLです。
                         locale={locale}
                         headings={headings}
                     />
-                    <MiniGraph
-                        locale={locale}
-                    />
+                    {graphPageId !== undefined && (
+                        <Minigraph
+                            locale={locale}
+                            pageId={graphPageId}
+                        />
+                    )}
                 </aside>
                 <button type="button" class="subpanel-drawer-button" id="subpanel-drawer-button"
                     aria-label={t('subpanel.open', locale)}

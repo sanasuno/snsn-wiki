@@ -4,6 +4,7 @@ description: CSS Grid を用いたレイアウトの CSS を開発メモです�
 order: 4
 tags: [CSS, レイアウト]
 date: 2026-11-02
+updated: 2026-12-07
 ---
 `layout.css` は、CSS Grid を用いたレイアウトの CSS を記述するファイルです。
 - `PostCSS` を用いて、画面幅に応じたカラム表示の切り替えを行います。
@@ -31,10 +32,10 @@ date: 2026-11-02
 }
 ```
 
-- サブパネルが折り畳まれていない場合は、メインコンテンツのパディングを広くします。
+- サブパネルなしのレイアウトで wide パディングが収まらない幅では、メインコンテンツのパディングを medium に切り替えます。
 
 ```css
-@media (--no-subpanel-collapsed) {
+@media (--nosub-narrow) {
     .layout:where(.no-subpanel) {
         --content-padding: var(--content-padding-medium);
     }

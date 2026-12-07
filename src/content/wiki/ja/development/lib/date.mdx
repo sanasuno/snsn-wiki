@@ -1,0 +1,26 @@
+---
+title: 日付ライブラリ
+description: 日付関連のライブラリの開発メモです。
+order: 10
+aliases: [date.ts]
+tags: [開発]
+date: 2026-12-07
+---
+`@lib/date.ts` は、日付関連のユーティリティ関数を提供するライブラリです。
+
+## formatDate()
+日付をロケールに応じた文字列に変換する関数です。
+
+```ts
+export function formatDate(date: Date, locale: Locale = defaultLocale): string {
+    return date.toLocaleDateString(t('lang.locale', locale), {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+    });
+}
+```
+
+- 表示ロケールは翻訳キー `lang.locale`（例: `ja-JP`）で決まります。
+- フロントマターの日付は UTC の日付として扱うため、`timeZone: 'UTC'` を指定してタイムゾーンによる日付のずれを防ぎます。

@@ -4,6 +4,7 @@ description: PostCSS を用いた部分の開発メモです。
 order: 1
 tags: [CSS, レイアウト]
 date: 2026-10-30
+updated: 2026-12-07
 ---
 `PostCSS` を導入することで、自由にカスタムメディアを設定し、レイアウトの各部位の幅を自由にカスタマイズできます。
 
@@ -81,14 +82,14 @@ const noSubpanelAt =
 ```cjs
 root.prepend(
     new AtRule({ name: 'custom-media', params: `--subpanel-collapsed (width < ${px(subpanelAt)})` }),
-    new AtRule({ name: 'custom-media', params: `--no-subpanel-collapsed (width < ${px(noSubpanelAt)})`}),
+    new AtRule({ name: 'custom-media', params: `--nosub-narrow (width < ${px(noSubpanelAt)})`}),
     new AtRule({ name: 'custom-media', params: `--sidebar-collapsed (width <= ${px(tokens.mobileBreakpoint)})` }),
     new AtRule({ name: 'custom-media', params: `--header-compact (width <= ${px(tokens.headerLabelBreakpoint)})` })
 );
 ```
 
 - `--subpanel-collapsed` : サブパネルが折りたたまれていることを示すカスタムメディアです。
-- `--no-subpanel-collapsed` : サブパネルが折りたたまれていないことを示すカスタムメディアです。
+- `--nosub-narrow` : サブパネルなしのレイアウトで wide パディングが収まらない幅であることを示すカスタムメディアです。
 - `--sidebar-collapsed` : サイドバーが折りたたまれていることを示すカスタムメディアです。
 - `--header-compact` : ヘッダーナビゲーションのラベルが折りたたまれていることを示すカスタムメディアです。
 
@@ -96,7 +97,7 @@ root.prepend(
 `theme.css` に `:root` の寸法変数を注入します。
 
 ```cjs
-if (/theme\.css$/.test(root.source?.input.file ?? '')) {
+if (/src[\\/]styles[\\/]theme\.css$/.test(root.source?.input.file ?? '')) {
     const decls = {
         '--content-max-width': px(tokens.contentMaxWidth),
         '--sidebar-width': px(tokens.sidebarWidth),

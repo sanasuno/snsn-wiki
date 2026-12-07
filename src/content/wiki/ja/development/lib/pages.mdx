@@ -5,9 +5,9 @@ order: 3
 aliases: [pages.ts]
 tags: [ルーティング]
 date: 2026-10-23
-updated: 2026-11-20
+updated: 2026-12-07
 ---
-`@lib/page.ts` は、ページルーティング関連のライブラリです。
+`@lib/pages.ts` は、ページルーティング関連のライブラリです。
 
 ## インポート
 ```ts
@@ -27,6 +27,7 @@ export interface ResolvedWikiPage {
     page: CollectionEntry<'wiki'>;
     isFallback: boolean;
     fallbackLocale: Locale;
+    availableLocales: Locale[];
 }
 ```
 - `locale` : ページのロケール
@@ -34,6 +35,7 @@ export interface ResolvedWikiPage {
 - `page` : ページデータ
 - `isFallback` : フォールバックページかどうか
 - `fallbackLocale` : フォールバックページのロケール
+- `availableLocales` : 記事が実在するロケールの一覧
 
 ## 公開済み記事の取得とキャッシュ
 `wiki` コレクションから下書きを除いた記事を取得し、本番環境では取得結果をキャッシュします。

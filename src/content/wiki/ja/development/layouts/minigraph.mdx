@@ -1,0 +1,35 @@
+---
+title: ミニグラフ
+description: ミニグラフコンポーネントの開発メモです。
+order: 6
+aliases: [Minigraph.astro]
+tags: [レイアウト, グラフ]
+date: 2026-12-07
+---
+`@layouts/Minigraph.astro` は、サブパネルに現在のページの近傍グラフを表示するコンポーネントです。描画は [[ミニグラフスクリプト]] が担当します。
+
+## Props
+```ts
+interface Props {
+    locale: Locale;
+    pageId: string;
+}
+```
+
+- `locale` : ページのロケール
+- `pageId` : 現在のページ ID
+
+## データ受け渡し
+ページ ID から正規化スラッグを求め、近傍グラフ JSON の URL を組み立てます。
+
+```ts
+const slug = getNormalizedSlug(pageId);
+const apiUrl = `${getLocaleBaseUrl(locale)}api/graph/${slug || 'index'}.json`;
+```
+
+- ウィキトップページのスラッグは空文字のため、`index` を使います（[[グラフAPI]]）。
+- コンテナ要素の `data-*` 属性で、API URL・現在のスラッグ・空/エラー時の表示文をスクリプトに渡します。
+- `canvas` には `role="img"` と `aria-label` を付け、読み込み中はスピナーを表示します。
+
+## 表示条件
+[[MainLayout.astro]] は、ウィキページで目次がある場合（サブパネル表示時）にミニグラフを表示します。

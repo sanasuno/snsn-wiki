@@ -1,0 +1,18 @@
+---
+title: サイドバー CSS
+description: サイドバー用 CSS の開発メモです。
+order: 6
+tags: [CSS, レイアウト]
+date: 2026-12-07
+---
+`@styles/sidebar.css` は、[[サイドバー]] のスタイルを記述するファイルです。
+
+## 主なセレクタ
+- `.sidebar` : サイドバー本体。モバイル幅ではドロワーとして画面外に配置し、`open` クラスで表示します。
+- `.sidebar-nav` : ナビゲーション全体
+- `.sidebar-section` / `.sidebar-section-title` : セクションとその見出し（折りたたみボタン）
+- `.sidebar-chevron` : 折りたたみ状態を示すシェブロンアイコン
+
+## レスポンシブ
+- `--sidebar-collapsed`（[[PostCSS]] のカスタムメディア）でドロワー表示に切り替えます。
+- 現在ページのリンクは `aria-current="page"` で強調表示します。

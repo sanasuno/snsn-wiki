@@ -1,0 +1,33 @@
+---
+title: フッター
+description: フッターの開発メモです。
+order: 8
+aliases: [Footer.astro, footer.nav.ts]
+tags: [レイアウト]
+date: 2026-12-07
+---
+`@layouts/Footer.astro` は、フッターのレイアウトコンポーネントです。
+
+## フッターナビゲーション
+`@layouts/footer.nav.ts` に記述したアイテムをリンクとして配置します。
+
+```ts
+export type FooterNavItem = {
+    path: string;
+    i18nKey: TranslationKey;
+    icon: string;
+};
+```
+
+- 現在、アイテムは未設定です（プライバシー・利用規約の例がコメントアウトされています）。アイテムを追加すると、アイコン付きリンクが表示されます。
+
+## クレジット
+開始年は [[site.config.ts]] の `startYear` を使います。
+
+```astro
+<div class="site-footer-credit">
+    © {startYear === year ? startYear : `${startYear} - ${year}`} {t('site.title', locale)}.
+</div>
+```
+
+- 現在の年と同じ場合は開始年だけを、異なる場合は `開始年 - 現在の年` の形式で表示します。

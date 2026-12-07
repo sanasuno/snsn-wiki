@@ -1,0 +1,32 @@
+---
+title: グラフAPI
+description: グラフデータAPIの開発メモです。
+order: 7
+tags: [グラフ]
+date: 2026-12-07
+---
+グラフデータは、ビルド時に生成される静的 JSON として配信されます。データの生成は [[graph.data.ts]] が担当します。
+
+## 全体グラフ
+`./src/pages/[locale]/api/graph.json.ts` は、ロケール全体のグラフデータを返します。
+
+```ts
+export const getStaticPaths = () => locales.map((locale) => ({ params: { locale } }));
+```
+
+- `GET` は <code>[[graph.data.ts#getGraphData|getGraphData()]]</code> の結果を JSON で返します。
+- [[グラフページ]] が使用します。
+
+## 近傍グラフ
+`./src/pages/[locale]/api/graph/[...slug].json.ts` は、指定ページとその隣接ページ（リンク先・被リンク元）だけのグラフデータを返します。
+
+```ts
+params: { locale, slug: n.id || 'index' }
+```
+
+- ノードごとに、そのノードと辺でつながるノード集合を集めてパスを生成します。
+- ウィキトップページの id は空文字のため、スラッグには `index` を使います。`.json` サフィックス付きルートでは `undefined` を使うとパス生成が壊れるためです。
+- [[ミニグラフ]] が使用します。
+
+## レスポンス形式
+どちらも [[graph.types.ts]] の `GraphData` 形式（`nodes` と `links`）で、`Content-Type: application/json` で返します。

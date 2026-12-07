@@ -1,0 +1,23 @@
+---
+title: 一覧項目
+description: 一覧ページ用のページ項目コンポーネントの開発メモです。
+order: 9
+aliases: [ListPageItem.astro]
+tags: [レイアウト]
+date: 2026-12-07
+---
+`@layouts/ListPageItem.astro` は、カテゴリページやタグページの一覧で使うページ項目コンポーネントです。
+
+## Props
+```ts
+interface Props {
+    page: CollectionEntry<'wiki'>;
+    locale: Locale;
+}
+```
+
+## 表示内容
+- タイトル : ウィキページへのリンクとして表示します。
+- タグ : `#タグ名` 形式でタグページへのリンクを表示します。
+- 説明 : `description` がある場合に表示します。
+- 日付 : 更新日があれば更新日を、なければ作成日を表示します。アイコンは更新日で `fa-clock-rotate-left`、作成日で `fa-calendar-plus` を使い分け、日付は [[date.ts]] で整形します。

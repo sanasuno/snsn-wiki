@@ -4,6 +4,7 @@ description: サイドバーの開発記録です。
 order: 3
 tags: [開発記録]
 date: 2026-10-20
+updated: 2026-12-07
 ---
 `@layouts/Sidebar.astro` は、サイドバーのレイアウトコンポーネントです。
 
@@ -63,6 +64,8 @@ export const sidebarNavItems: SidebarNavSection[] = [
         items: [
             { path: '/wiki', i18nKey: 'sidebar.home', icon: 'fas fa-house', exact: true },
             { path: '/category', i18nKey: 'sidebar.category', icon: 'fas fa-folder' },
+            { path: '/tag', i18nKey: 'sidebar.tag', icon: 'fas fa-tags' },
+            { path: '/graph', i18nKey: 'sidebar.graph', icon: 'fas fa-diagram-project' }
         ]
     },
     {
@@ -201,3 +204,9 @@ if (autoAddUnknownCategories) {
     }
 }
 ```
+
+## サイドバー操作スクリプト
+開閉・折りたたみ・現在ページへのスクロールは `@scripts/sidebar.ts` が担当します（[[メインスクリプト]] から呼ばれます）。
+- `sidebarToggle()` : モバイル用ドロワーの開閉。`drawer:open` イベントでサブパネルと排他制御します（[[ヘッダー]]）。
+- `sidebarSections()` : セクション見出しボタンで折りたたみを切り替え、`aria-expanded` を同期します。
+- `revealCurrentLink()` : 現在ページのリンクが表示領域外にある場合、サイドバーをスクロールして中央に表示します。

@@ -1,0 +1,20 @@
+---
+title: カテゴリページ
+description: カテゴリページのルーティングの開発メモです。
+order: 4
+tags: [カテゴリ, ルーティング]
+date: 2026-12-07
+---
+`./src/pages/[locale]/category/[...category].astro` は、カテゴリ別の一覧ページを表示するファイルです。カテゴリはページの配置パスから導出されます（[[カテゴリ]]）。
+
+## getStaticPaths()
+公開済みページからカテゴリ一覧を集め、ロケール×カテゴリ（ルートカテゴリ含む）のパスを生成します。
+
+- カテゴリが空文字列の場合は `category: undefined` とし、カテゴリトップ（`/<locale>/category/`）を表現します。
+- カテゴリの階層は <code>[[category.ts#getCategoryArray|getCategoryArray()]]</code> で展開し、途中の階層カテゴリにもページを生成します。
+
+## 表示内容
+- 対象カテゴリ配下のページを [[一覧項目]] で一覧表示します。判定は <code>[[category.ts#matchCategory|matchCategory()]]</code> を使います。
+- 直下の子カテゴリへのリンクを <code>[[category.ts#getChildCategory|getChildCategory()]]</code> で集めて表示します。
+- ページは対象ロケールを優先して一意化します（<code>[[pages.ts#getUniquePagesByLocale|getUniquePagesByLocale()]]</code>）。
+- 他言語版リンクは、同じカテゴリが存在するロケールについて生成します。

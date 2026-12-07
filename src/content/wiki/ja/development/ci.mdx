@@ -1,0 +1,32 @@
+---
+title: CIとデプロイ
+description: CIとデプロイ設定の開発メモです。
+order: 6
+tags: [開発, 設定]
+date: 2026-12-07
+---
+CI は GitHub Actions（`.github/workflows/ci.yml`）で実行されます。
+
+## CI
+- トリガー : `main` ブランチへの push と pull request
+- 権限 : `contents: read`
+- 同時実行制御 : 同じ ref の実行は後発でキャンセルします（`cancel-in-progress`）
+
+### verify ジョブ
+Node.js 22 で次を実行します。
+
+```sh
+npm ci
+npm run check
+npm run build
+```
+
+- `npm run check`（`astro check`）は型チェックです。ルーティング衝突や親ページ欠落、`getStaticPaths` の不整合はビルドでのみ検出されるため、コミット前に両方を通します。
+- Node.js のバージョン要件は `package.json` の `engines`（`>=22.23.4`）です。
+
+## デプロイ設定
+ビルド時の環境変数でサイト設定を上書きできます（[[astro.config.ts]]）。
+- `SITE_URL` : サイトの絶対 URL（未設定時は [[site.config.ts]] の `url`）
+- `BASE_PATH` : ベースパス（未設定時は [[site.config.ts]] の `basePath`）
+
+`url` が `example.com` のままビルドすると警告が出ます。本番では `SITE_URL` を設定するか `site.config.ts` を変更してください。canonical・OGP・サイトマップはこの値に依存します。

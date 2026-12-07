@@ -1,0 +1,57 @@
+---
+title: ウィキリンク
+description: ウィキリンク処理の開発メモです。
+order: 7
+aliases: [wikilink.ts]
+tags: [ウィキページ, スラッグ]
+date: 2026-12-07
+---
+`@lib/wikilink.ts` は、本文中のウィキリンク記法を HTML リンクに変換する Sätteri mdast プラグインと、グラフ生成用のリンク抽出を提供するライブラリです。
+- [[astro.config.ts]] から読み込まれるため、エイリアスおよびエイリアスを使う `./i18n` は import できません。`../i18n/i18n.config` を相対パスで読み込みます。
+
+## 記法
+次の3形式をサポートします。
+- `[[ページ名]]` : ページ名がそのまま表示テキストになります。
+- `[[ページ名|表示名]]` : 表示テキストを指定します。
+- `[[ページ名#見出し]]` / `[[ページ名#見出し|表示名]]` : ページ内の見出しアンカーへリンクします。アンカーは `github-slugger` で見出し ID と同じ形式に変換されます。
+
+## resolveTarget()
+リンク先のスラッグと存在判定を行う内部関数です。
+
+```ts
+function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs: Set<string>) {
+    const has = (s: string) => locales.some((l) => slugs.has(`${l}/${s}`));
+    // 実パスの完全一致を、ファイル名・タイトル・alias より優先する
+    const direct = normalizeSlugLike(pageName);
+    const slug = direct && has(direct) ? direct : resolveSlug(pageName, slugMap);
+    const exists = has(slug);
+    return { slug, exists };
+}
+```
+
+1. 存在判定は全ロケールに対して行います。対象ロケールに記事がなくてもフォールバックページが生成されるためです。
+2. ページ名を正規化した実パスが存在する場合は、それを最優先します。
+3. 実パスが存在しない場合は <code>[[slug.ts#resolveSlug|resolveSlug()]]</code> でファイル名・タイトル・alias から解決します。
+
+## remarkWikiLinks()
+ウィキリンクを HTML リンクに変換する mdast プラグインです。[[astro.config.ts]] の `markdown.processor` に登録されています。
+
+```ts
+export function remarkWikiLinks(options: { base?: string } = {}): MdastPluginDefinition
+```
+
+- テキストノードだけを対象にし、リンク要素の子テキストは変換しません（リンクのネスト防止）。
+- 現在のロケールは、処理中ファイルのパス（`src/content/wiki/<locale>/...`）から判定します。判定できない場合はデフォルトロケールを使います。
+- 生成する `href` は現在のロケールのままです。対象ロケールに記事がない場合はフォールバックページが表示されます。
+- 存在するページへのリンクには `wikilink` クラス、存在しないページへのリンクには `wikilink wikilink-missing` クラスと `data-page` 属性（解決後のスラッグ）を付けます。欠落リンクは [[テーマ CSS 変数]] の `--color-wikilink-missing` で色分けされます。
+
+## extractWikiLinks()
+本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を重複なしで返す関数です。グラフデータ生成（[[graph.data.ts]]）で使います。
+
+```ts
+export function extractWikiLinks(body: string, isMdx: boolean, slugs: Set<string>, slugMap: Record<string, string>): string[]
+```
+
+- 描画側（`remarkWikiLinks()`）と同じ AST を走査し、同じテキストノードだけを対象にします。これにより、グラフの辺と実際に描画されるリンクが一致します。
+- リンク要素の内部は走査しません。
+- 存在しないページへのリンクは含みません。

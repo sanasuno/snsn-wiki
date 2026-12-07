@@ -1,0 +1,52 @@
+---
+title: グラフデータ
+description: グラフデータ生成の開発メモです。
+order: 1
+aliases: [graph.data.ts, graph.types.ts]
+tags: [グラフ]
+date: 2026-12-07
+---
+`@graph/graph.data.ts` は、ウィキリンクからグラフデータ（ノードと辺）を生成するファイルです。型定義は `@graph/graph.types.ts` にあります。
+
+## 型定義
+
+```ts
+export interface GraphNode {
+    id: string; // ロケール無しの正規化スラッグ（トップは ''）
+    url: string;
+    label: string;
+    tags: string[];
+    category: string;
+    linkCount: number; // 被リンク数
+}
+
+export interface GraphLink {
+    source: string;
+    target: string;
+}
+
+export interface GraphData {
+    nodes: GraphNode[];
+    links: GraphLink[];
+}
+```
+
+- ノードの `id` はロケール無しの正規化スラッグです。ウィキトップページの id は空文字 `''` になります。
+- `linkCount` は被リンク数で、グラフ表示時のノード半径に使います。
+
+## buildGraphData()
+グラフデータを構築する内部関数です。
+
+1. 公開済みページを取得し、<code>[[pages.ts#getUniquePagesByLocale|getUniquePagesByLocale()]]</code> で対象ロケール向けに一意化します。
+2. 各ページをノードに変換します。`url` は対象ロケールの URL、`category` は <code>[[category.ts#getCategory|getCategory()]]</code> で導出します。
+3. 各ページ本文から <code>[[wikilink.ts#extractWikiLinks|extractWikiLinks()]]</code> でリンク先を抽出し、存在するページへのリンクだけを辺として登録します。自己リンクは除外し、被リンク数を数えます。
+
+## getGraphData()
+ロケール別のグラフデータを取得する関数です。[[グラフAPI]] で使います。
+
+```ts
+export function getGraphData(locale: Locale): Promise<GraphData>
+```
+
+- [[slug.ts]] のキャッシュ mtime をキーにメモリキャッシュします。ウィキファイルが変更されると再構築されます。
+- 生成処理の Promise 自体をキャッシュし、失敗した場合はキャッシュから取り除きます。

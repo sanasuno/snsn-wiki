@@ -1,0 +1,15 @@
+---
+title: サブパネル CSS
+description: サブパネル用 CSS の開発メモです。
+order: 8
+tags: [CSS, レイアウト]
+date: 2026-12-07
+---
+`@styles/subpanel.css` は、サブパネル（[[目次]] と [[ミニグラフ]]）のスタイルを記述するファイルです。
+
+## 主なセレクタ
+- `.subpanel` : サブパネル本体。`--subpanel-collapsed`（[[PostCSS]]）以下ではドロワーとして画面外に配置し、`open` クラスで表示します。
+- `.subpanel-drawer-button` : ドロワーを開くボタン。ドロワー表示時のみ表示します。
+- `.toc-title` / `.toc-nav` : 目次の見出しとリンクリスト。現在位置のリンクは `active` クラスで強調します（[[目次スクリプト]]）。
+- `.minigraph-title` / `.minigraph-container` / `.minigraph-status` : ミニグラフの見出し・描画領域・状態表示
+- `.minigraph-links` : キーボード・スクリーンリーダー向けのリンク一覧。通常は視覚的に隠し、フォーカス時に表示します。

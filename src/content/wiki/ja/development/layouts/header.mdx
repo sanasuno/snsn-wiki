@@ -4,7 +4,7 @@ description: ヘッダーの開発記録です。
 order: 2
 tags: [開発記録]
 date: 2026-10-20
-updated: 2026-11-06
+updated: 2026-12-07
 ---
 `@layouts/Header.astro` は、ヘッダーのレイアウトコンポーネントです。
 
@@ -194,16 +194,19 @@ document.addEventListener('click', (e) => {
 });
 ```
 
-画面幅が 768px を超えた場合、サイドバーを閉じ、切り替えボタンの状態も閉じた状態に更新します。
+画面幅がブレークポイントを超えた場合、サイドバーを閉じ、切り替えボタンの状態も閉じた状態に更新します。ブレークポイントは CSS 変数 `--mobile-breakpoint` から取得します（[[PostCSS]] のトークン由来）。
 
 ```ts
-window.matchMedia('(width <= 768px)').addEventListener('change', (e) => {
+const bp = getComputedStyle(document.documentElement).getPropertyValue('--mobile-breakpoint').trim() || '768px';
+window.matchMedia(`(width <= ${bp})`).addEventListener('change', (e) => {
     if (!e.matches) {
         sidebar.classList.remove('open');
         setSidebarToggleBtnState(sidebarToggleBtn, false);
     }
 });
 ```
+
+サイドバーを開いたときは `drawer:open` カスタムイベント（detail: `sidebar`）を発行し、サブパネル側と排他制御します。サブパネルが開いた場合はサイドバーを閉じます。
 
 ### サイドバー切り替え関数の呼び出し
 
@@ -272,6 +275,8 @@ export type HeaderNavItem = {
 export const headerNavItems: HeaderNavItem[] = [
     { path: '/wiki', i18nKey: 'header.nav.home', icon: 'fas fa-house', exact: true },
     { path: '/category', i18nKey: 'header.nav.category', icon: 'fas fa-folder' },
+    { path: '/tag', i18nKey: 'header.nav.tag', icon: 'fas fa-tags' },
+    { path: '/graph', i18nKey: 'header.nav.graph', icon: 'fas fa-diagram-project' }
 ]
 ```
 

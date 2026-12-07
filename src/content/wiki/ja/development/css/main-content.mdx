@@ -1,0 +1,20 @@
+---
+title: メインコンテンツ CSS
+description: メインコンテンツ用 CSS の開発メモです。
+order: 7
+tags: [CSS]
+date: 2026-12-07
+---
+`@styles/main-content.css` は、[[メインコンテンツ]] と本文のスタイルを記述するファイルです。CSS の中では最も大きいファイルです。
+
+## 主なセレクタ
+- `.main-content` : 本文領域
+- `.page-header` / `.page-title` : ページヘッダーとタイトル
+- `.breadcrumb` / `.breadcrumbs` : パンくずリスト
+- `.fallback-notice` : フォールバック表示の通知
+- `.article-content` : 記事本文。見出し・表・コードブロック・引用などの本文要素のスタイルを含みます。
+- `.wikilink` / `.wikilink-missing` : ウィキリンクと欠落リンク（色は [[テーマ CSS 変数]] の `--color-wikilink` / `--color-wikilink-missing`）
+- `.listpage-item` 以下 : [[一覧項目]] のスタイル
+
+## 本文幅
+本文の最大幅とパディングは [[PostCSS]] のトークン（`--content-max-width`、`--content-padding`）で制御します。

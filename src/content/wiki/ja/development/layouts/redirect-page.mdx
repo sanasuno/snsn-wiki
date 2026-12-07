@@ -2,6 +2,30 @@
 title: リダイレクトページ
 description: リダイレクトページの開発メモです。
 order: 7
+aliases: [RedirectPage.astro]
 tags: [レイアウト]
 date: 2026-12-02
+updated: 2026-12-07
 ---
+`@layouts/RedirectPage.astro` は、OGP 情報を持つリダイレクトページのレイアウトコンポーネントです。トップページ（[[トップと404]]）で使います。
+- クローラーは meta refresh を辿らないことがあるため、転送元ページ自体にも OGP 情報を出力します。
+
+## Props
+```ts
+interface Props {
+    locale: Locale;
+    usePreference?: boolean;
+}
+```
+
+- `locale` : 転送先ロケール
+- `usePreference` : 保存されたロケールを優先するかどうか（ルートのトップページでのみ `true`）
+
+## 転送方法
+- `<meta http-equiv="refresh">` で対象ロケールのウィキトップへ転送します。
+- `usePreference` が `true` の場合は、インラインスクリプトで localStorage の保存ロケールを先に判定し、`location.replace()` で転送します。保存ロケールが不正な場合は `locale` の転送先を使います。
+
+## メタ情報
+- `robots` は `noindex` とし、canonical は転送先 URL を指します。
+- OGP（タイトル・説明・画像など）と Twitter Card を転送先ページのものとして出力します。OGP 画像は `og/index.png`（[[OGP画像]]）を使います。
+- 本文には転送先へのリンクを置きます。

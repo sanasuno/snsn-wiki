@@ -4,7 +4,12 @@ description: Astroの環境構築の開発記録です。
 order: 1
 tags: [環境構築]
 date: 2026-10-20
+updated: 2026-12-07
 ---
+## 前提
+- Node.js `>=22.23.4`（`package.json` の `engines`）
+- 依存関係のインストールは `npm ci`（lockfile 固定）または `npm install` で行います。
+
 ## Astro インストール
 以下のコマンドで Astro をインストールします。
 
@@ -18,44 +23,54 @@ npm create astro@latest
 
 ```
 ./
+├─ .github/workflows/ci.yml
 ├─ .gitignore
+├─ AGENTS.md
 ├─ astro.config.ts
 ├─ LICENSE
 ├─ package-lock.json
 ├─ package.json
+├─ postcss.config.cjs
 ├─ tsconfig.json
 ├─ public/
 │   ├─ favicon.ico
 │   └─ favicon.svg
 └─ src/
     ├─ assets/
-    ├─ components/
+    │   └─ fonts/
     ├─ content/
     │   └─ wiki/
     │       ├─ ja/
     │       │   └─ development/
-    │       │       ├─ 00.mdx
-    │       │       ├─ 01.mdx
     │       │       └─ ...
-    │       └─ en/
+    │       ├─ en/
     │       └─ eo/
-    ├─ data/
+    ├─ content.config.ts
+    ├─ graph/
     ├─ i18n/
     ├─ layouts/
+    ├─ layout.tokens.json
     ├─ lib/
     ├─ pages/
+    │   ├─ index.astro
+    │   ├─ 404.astro
+    │   ├─ robots.txt.ts
     │   └─ [locale]/
-    │       └─ index.astro
-    │       └─ 404.astro
-    │       └─ og/
-    │           └─ [...slug].png.ts
-    │       └─ wiki/
-    │           └─ [...slug].astro
+    │       ├─ index.astro
+    │       ├─ 404.astro
+    │       ├─ wiki/[...slug].astro
+    │       ├─ category/[...category].astro
+    │       ├─ tag/index.astro, [tag].astro
+    │       ├─ graph/index.astro
+    │       ├─ og/[...slug].png.ts
+    │       └─ api/graph.json.ts, graph/[...slug].json.ts
     ├─ scripts/
-    ├─ styles/
-    └─ types/
+    ├─ site.config.ts
+    └─ styles/
 
 ```
+
+ルートの一覧は [[ルート一覧]] を参照してください。
 
 ## ライセンス
 snsn-wiki は MIT ライセンスなので、`./LICENSE` に MIT ライセンスの全文を記述します。
@@ -121,3 +136,12 @@ npm install @astrojs/markdown-satteri
 npm install d3
 npm install --save-dev @types/d3
 ```
+
+### 型チェック
+`astro check`（`npm run check`）と TypeScript です。
+
+```sh
+npm install --save-dev @astrojs/check typescript postcss
+```
+
+- `postcss` は `postcss.config.cjs` の実行に必要です（[[PostCSS]]）。

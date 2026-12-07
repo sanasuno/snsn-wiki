@@ -1,0 +1,35 @@
+---
+title: ルート一覧
+description: サイト全体のルーティングの開発メモです。
+order: 3
+tags: [ルーティング]
+date: 2026-12-07
+---
+サイトが生成するルートの一覧です。すべてのページはロケールプレフィックス付きで生成されます（デフォルトロケールも `/ja/` のように付きます）。
+
+## ページルート
+
+| ルート | ファイル | 説明 |
+|---|---|---|
+| `/` | `src/pages/index.astro` | [[リダイレクトページ]]（保存ロケール優先） |
+| `/<locale>/` | `src/pages/[locale]/index.astro` | [[リダイレクトページ]] |
+| `/<locale>/wiki/<slug>/` | `src/pages/[locale]/wiki/[...slug].astro` | [[ウィキページ]] |
+| `/<locale>/category/<category>/` | `src/pages/[locale]/category/[...category].astro` | [[カテゴリページ]] |
+| `/<locale>/tag/` | `src/pages/[locale]/tag/index.astro` | [[タグページ]]（一覧） |
+| `/<locale>/tag/<tag>/` | `src/pages/[locale]/tag/[tag].astro` | [[タグページ]]（タグ別） |
+| `/<locale>/graph/` | `src/pages/[locale]/graph/index.astro` | [[グラフページ]] |
+| `/404/` | `src/pages/404.astro` | ロケール別 404 への振り分け |
+| `/<locale>/404/` | `src/pages/[locale]/404.astro` | 404 ページ |
+
+## エンドポイント
+
+| ルート | ファイル | 説明 |
+|---|---|---|
+| `/<locale>/og/<slug>.png` | `src/pages/[locale]/og/[...slug].png.ts` | [[OGP画像]] |
+| `/<locale>/api/graph.json` | `src/pages/[locale]/api/graph.json.ts` | [[グラフAPI]]（全体） |
+| `/<locale>/api/graph/<slug>.json` | `src/pages/[locale]/api/graph/[...slug].json.ts` | [[グラフAPI]]（近傍） |
+| `/robots.txt` | `src/pages/robots.txt.ts` | robots.txt |
+| `/sitemap-index.xml` | `@astrojs/sitemap` | サイトマップ |
+
+- ウィキページは全ロケール分が生成されます。対象ロケールに記事がない場合はフォールバック表示になります（[[ウィキページ]]）。
+- サイトマップには、実在するウィキページと、カテゴリ・タグ・グラフ等のページが含まれます。フォールバックページと 404 は除外されます（[[astro.config.ts]]）。

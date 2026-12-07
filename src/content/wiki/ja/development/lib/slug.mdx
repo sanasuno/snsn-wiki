@@ -1,0 +1,68 @@
+---
+title: スラッグマップ
+description: スラッグマップとキャッシュの開発メモです。
+order: 8
+aliases: [slug.ts]
+tags: [スラッグ]
+date: 2026-12-07
+---
+`@lib/slug.ts` は、ウィキファイルの走査と、リンク解決用スラッグマップの構築・キャッシュを行うライブラリです。正規化そのものは [[slug-core.ts]] が担当します。
+- `node_modules/.cache/snsn-wiki-slugmap.json` にディスクキャッシュを保存します（`CACHE_VERSION = 3`）。
+
+## SlugMapCache
+キャッシュの型です。
+
+```ts
+interface SlugMapCache {
+    map: SlugMap;
+    slugs: Set<string>;
+    mtime: number;
+    fileListKey: string;
+}
+```
+
+- `map` : リンク解決用キー（ファイル名・タイトル・alias をスラッグ化したもの）から正規化スラッグへの対応表
+- `slugs` : `<locale>/<slug>` 形式の実在スラッグ集合（存在判定用）
+- `mtime` : ウィキファイル群の最新更新時刻
+- `fileListKey` : ファイル一覧から作るキー（ファイルの増減検出用）
+
+## scanWikiFiles()
+ウィキディレクトリを再帰走査し、スラッグマップとスラッグ集合を構築する関数です。
+
+```ts
+export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, map: SlugMap): void
+```
+
+- `.md` / `.mdx` ファイルだけを対象にします。下書き（`draft: true`）は登録しません。
+- キーとして登録するのは、ファイル名（`index` を除く）、フロントマターの `title`、各 `aliases` を [[slug-core.ts#slugify|slugify()]] したものです。
+- 同じキーに複数のスラッグが競合した場合は警告を出し、階層の浅いスラッグを優先します。
+
+## buildCache()
+スラッグマップのキャッシュを取得する関数です。ウィキリンク変換、サイトマップのフィルタ、グラフデータ生成で使います。
+
+```ts
+export function buildCache(): SlugMapCache
+```
+
+- メモリキャッシュとディスクキャッシュの両方を使います。ウィキファイルの最新 mtime とファイル一覧キーが一致する間は再走査しません。
+- 走査は最大で1秒に1回までに制限されます。
+
+## resetCache()
+次の `buildCache()` で必ず再走査させる関数です。dev サーバーでウィキファイルが変更されたときに [[astro.config.ts]] の `wikiLinkReload` から呼ばれます。
+
+```ts
+export function resetCache(): void
+```
+
+## resolveSlug()
+テキストからスラッグを解決する関数です。
+
+```ts
+export function resolveSlug(text: string, map: SlugMap): string {
+    const key = slugify(text);
+    return Object.hasOwn(map, key) ? map[key] : normalizeSlugLike(text);
+}
+```
+
+1. テキストをスラッグ化してマップを引きます。
+2. マップにあればそのスラッグを、なければテキスト自体を正規化したものを返します（存在しないページへのリンクとして扱われます）。

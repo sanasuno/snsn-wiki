@@ -1,0 +1,29 @@
+---
+title: 目次
+description: 目次コンポーネントの開発メモです。
+order: 5
+aliases: [Toc.astro]
+tags: [レイアウト]
+date: 2026-12-07
+---
+`@layouts/Toc.astro` は、サブパネルに表示する目次コンポーネントです。
+
+## Props
+```ts
+interface Props {
+    headings: Array<{
+        depth: number;
+        slug: string;
+        text: string;
+    }>;
+    locale: Locale;
+}
+```
+
+- `headings` : `render()` で取得した見出し情報
+- `locale` : ページのロケール
+
+## 表示
+- 深さ2〜4（`h2`〜`h4`）の見出しだけを対象にし、深さに応じたインデントクラス（`depth-2` など）を付けます。
+- 各見出しへのアンカーリンクをリスト表示します。現在位置のハイライトは [[目次スクリプト]] が行います。
+- 目次を表示するかどうか（対象見出しがあるか）は [[MainLayout.astro]] 側で判定します。
