@@ -4,12 +4,148 @@ description: サブパネル用 CSS の開発メモです。
 order: 8
 tags: [CSS, レイアウト]
 date: 2026-12-07
+updated: 2026-12-07
 ---
 `@styles/subpanel.css` は、サブパネル（[[目次]] と [[ミニグラフ]]）のスタイルを記述するファイルです。
 
-## 主なセレクタ
-- `.subpanel` : サブパネル本体。`--subpanel-collapsed`（[[PostCSS]]）以下ではドロワーとして画面外に配置し、`open` クラスで表示します。
-- `.subpanel-drawer-button` : ドロワーを開くボタン。ドロワー表示時のみ表示します。
-- `.toc-title` / `.toc-nav` : 目次の見出しとリンクリスト。現在位置のリンクは `active` クラスで強調します（[[目次スクリプト]]）。
-- `.minigraph-title` / `.minigraph-container` / `.minigraph-status` : ミニグラフの見出し・描画領域・状態表示
-- `.minigraph-links` : キーボード・スクリーンリーダー向けのリンク一覧。通常は視覚的に隠し、フォーカス時に表示します。
+## サブパネル本体
+```css
+.subpanel {
+    grid-area: sub;
+    position: sticky;
+    align-self: start;
+    top: var(--header-height);
+    height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    padding: 10px 16px 24px;
+    border-left: 1px solid var(--color-border);
+    scrollbar-width: thin;
+}
+
+@media (--subpanel-collapsed) {
+    .subpanel {
+        position: fixed;
+        inset: var(--header-height) 0 0 auto;
+        width: min(var(--subpanel-width), 90vw);
+        background-color: var(--color-bg);
+        border-left: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
+        z-index: var(--z-drawer);
+        padding: 20px 16px;
+        overflow-y: auto;
+        transform: translateX(100%);
+        transition: transform 150ms ease, visibility 150ms ease;
+        scrollbar-width: thin;
+    }
+
+    .subpanel.open {
+        transform: translateX(0);
+    }
+
+    .subpanel:not(.open) {
+        visibility: hidden;
+    }
+}
+```
+- グリッドの `sub` 領域に配置し、ヘッダーの下に固定して独立スクロールさせます。
+- `--subpanel-collapsed`（[[PostCSS]]）以下ではドロワーとして画面右外に配置し、`open` クラスでスライドインさせます。閉じている間は `visibility: hidden` でフォーカス対象から外します。開閉は [[サブパネルスクリプト]] が制御します。
+
+## ドロワーボタン
+```css
+.subpanel-drawer-button {
+    display: none;
+}
+
+@media (--subpanel-collapsed) {
+    .subpanel-drawer-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        bottom: calc(24px + env(safe-area-inset-bottom));
+        right: calc(20px + env(safe-area-inset-right));
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: var(--color-bg-accent);
+        color: var(--color-accent);
+        border: none;
+        cursor: pointer;
+        box-shadow: var(--shadow-lg);
+        z-index: var(--z-drawer-button);
+        transition: background-color 150ms ease, transform 150ms ease;
+    }
+}
+```
+- ドロワー表示時のみ、画面右下に円形ボタンを表示します。位置はセーフエリアを考慮します。ホバーで少し拡大します。
+
+## 目次
+```css
+.toc-nav a {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    border-left: 2px solid transparent;
+    transition: var(--transition);
+    line-height: 1.4;
+}
+
+.toc-nav a.active {
+    border-left-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-weight: 500;
+}
+
+.toc-nav li.depth-3 a {
+    padding-left: 20px;
+    font-size: 0.75rem;
+}
+
+.toc-nav li.depth-4 a {
+    padding-left: 32px;
+    font-size: 0.75rem;
+}
+```
+- 現在位置のリンクは `active` クラスで左線と色を強調します（[[目次スクリプト]]）。深さ3・4はインデントを深くし、文字を小さくします。
+- `.toc-title` は大文字・字間広めの見出し表示です。目次リストの下には区切り線を入れます。
+
+## ミニグラフ
+```css
+.minigraph-container {
+    position: relative;
+    height: 220px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.minigraph-status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+
+.minigraph-status[hidden] {
+    display: none;
+}
+
+/* キーボードフォーカスが入ったときだけ表示する */
+.minigraph-links:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+```
+- 描画領域は高さ220pxで、ステータス（読み込み中・空・エラー）は全面に重ねて中央表示します。
+- キーボード・スクリーンリーダー向けのリンク一覧（`.minigraph-links`）は、フォーカスが入ったときだけ表示し、それ以外は視覚的に隠します。

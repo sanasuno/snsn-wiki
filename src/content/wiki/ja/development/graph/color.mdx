@@ -5,6 +5,7 @@ order: 2
 aliases: [graph.color.ts]
 tags: [グラフ]
 date: 2026-12-07
+updated: 2026-12-07
 ---
 `@graph/graph.color.ts` は、グラフ描画に使う配色を定義するファイルです。
 
@@ -27,7 +28,6 @@ export function getGraphColor(isDark: boolean) {
     }
 }
 ```
-
 - `node` : 通常ノード
 - `nodeCurrent` : 現在のページのノード（ミニグラフ）
 - `nodeNeighbor` : 隣接ノード（ミニグラフ）
@@ -36,4 +36,7 @@ export function getGraphColor(isDark: boolean) {
 - `link` / `linkHighlight` : 辺と、ハイライト時の辺
 - `text` / `textMuted` : ラベル文字
 
-カテゴリ別カラーモード（[[グラフページ]]）では、ノード色はカテゴリごとの色で上書きされます。
+## 使われ方
+[[ミニグラフスクリプト]] と [[グラフページスクリプト]] が描画のたびに呼び出します。ダーク判定は `document.documentElement.dataset.theme === 'dark'` で行い、テーマが切り替わると `MutationObserver` で再描画されます。
+
+カテゴリ別カラーモード（[[グラフページスクリプト]]）では、ノード色はカテゴリごとの色で上書きされ、この配色は辺・縁取り・文字に使われます。

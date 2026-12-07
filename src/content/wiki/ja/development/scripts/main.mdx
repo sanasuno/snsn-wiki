@@ -26,8 +26,11 @@ setupSubpanelDrawer();
 localizeFallbackLinks();
 ```
 
-- `themeToggle()` / `languageSwitch()` : テーマ切り替えと言語切り替え（[[ヘッダー]]）
-- `sidebarToggle()` / `sidebarSections()` / `revealCurrentLink()` : サイドバー操作（[[サイドバー]]）
+- `themeToggle()` : テーマ切り替え（[[テーマスクリプト]]）
+- `sidebarToggle()` / `sidebarSections()` / `revealCurrentLink()` : サイドバー操作（[[サイドバースクリプト]]）
+- `languageSwitch()` : 言語切り替え（[[言語切り替えスクリプト]]）
 - `setUpToc()` : 目次の現在位置ハイライト（[[目次スクリプト]]）
 - `setupSubpanelDrawer()` : サブパネルのドロワー（[[サブパネルスクリプト]]）
 - `localizeFallbackLinks()` : フォールバック表示時のリンク書き換え（[[フォールバックリンクスクリプト]]）
+
+各関数は対象要素が存在しないページでは何もしないため、全ページで一律に呼び出せます。ミニグラフとグラフページのスクリプトは、それぞれのコンポーネント・ページから個別に読み込まれます。

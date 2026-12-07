@@ -5,24 +5,103 @@ order: 4
 aliases: [MainContent.astro]
 tags: [レイアウト]
 date: 2026-12-07
+updated: 2026-12-07
 ---
 `@layouts/MainContent.astro` は、本文領域（タイトル・メタ情報・本文）を表示するレイアウトコンポーネントです。[[MainLayout.astro]] から使われます。
 
-## フォールバック通知
-フォールバック表示（対象ロケールに記事がなく別ロケールの記事を表示している状態）のとき、本文の前に通知を表示します。
-
-```astro
-<div class="fallback-notice" role="note">
-    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
-    <span>{t('fallback.notice', locale)}</span>
-</div>
+## インポート
+```ts
+import { t, type Locale } from '@lib/i18n';
+import { ensureTrailingSlash, removeTrailingSlash, getWikiBaseUrl, getWikiUrl, getNormalizedSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
+import { findPageBySlug } from '@lib/pages';
+import { getCategory, getCategoryArray, getTranslatedCategory, translateCategory } from '@lib/category';
+import { formatDate } from '@lib/date';
 ```
 
-## ページヘッダー
-- パンくずリスト : ホーム・カテゴリ階層・現在ページを表示します。カテゴリ階層は [[カテゴリ]] の導出結果を使い、各階層にアイコンを付けます。
-- タイトル : `h1` で表示します。フォールバック表示では `lang` 属性に実際の記事のロケールを設定します。
-- 親ページリンク : サブページ（`isSubpage`）のとき、親ページへの戻りリンクを表示します。親ページは [[pages.ts]] の検証で存在が保証されます。
-- メタ情報 : 作成日・更新日（[[date.ts]] で整形）とタグを表示します。
+## Props
+```ts
+interface Props {
+    title: string;
+    locale: Locale;
+    type: 'wiki' | 'category' | 'tag' | 'other';
+    tags?: string[];
+    date?: Date;
+    updated?: Date;
+    id?: string;
+    isSubpage?: boolean;
+    isFallback?: boolean;
+    fallbackLocale?: Locale;
+}
+```
+- `type` : ページ種別。パンくずやメタ情報の表示条件に使います。
+- `id` : ページ ID（ウィキページ）またはカテゴリパス（カテゴリページ）。
+- `isFallback` / `fallbackLocale` : フォールバック表示かどうかと、実際に表示している記事のロケール。
 
-## 本文
-`<slot />` で受け取った本文を表示します。フォールバック表示では本文要素にも実際の記事のロケールを `lang` 属性として設定し、本文中のウィキリンクは [[フォールバックリンクスクリプト]] が表示ロケール向けに書き換えます。
+## パンくずリスト
+```ts
+const isWikiRoot = type === 'wiki' && !!id && getNormalizedSlug(id) === '';
+
+const categoryCrumbs: Crumb[] = id
+    ? getCategoryArray(id, isSubpage).map((path) => ({
+        kind: 'category',
+        label: translateCategory(path, locale),
+        href: getCategoryUrl(locale, path),
+    }))
+    : [];
+
+const crumbs: Crumb[] = [
+    {
+        kind: 'home',
+        label: t('homepage.title', locale),
+        href: ensureTrailingSlash(wikiBaseUrl)
+    },
+    ...categoryCrumbs,
+    ...(isWikiRoot ? [] : [{ kind: 'page', label: title, href: '' } as Crumb]),
+];
+const crumbIcons = {
+    home: 'fas fa-house',
+    category: 'fas fa-folder',
+    page: 'far fa-file',
+}
+```
+1. カテゴリ階層は <code>[[category.ts#getCategoryArray|getCategoryArray()]]</code> で展開し、各階層をカテゴリページへのリンクにします。
+2. 先頭にホーム、末尾に現在ページ（リンクなし）を置きます。ウィキトップページでは現在ページの項目を出しません。
+3. 種別ごとにアイコンを付けます（ホーム: `fa-house`、カテゴリ: `fa-folder`、ページ: `fa-file`）。
+- パンくずリスト自体は `type === 'wiki'` のときだけ表示します。最後の項目には `aria-current="page"` を付け、項目間には `fa-chevron-right` の区切りを入れます。
+
+## 親ページリンク
+```ts
+const parentPage = (type === 'wiki' && isSubpage && id)
+    ? await findPageBySlug(getNormalizedSlug(id.split('/').slice(0, -1).join('/')), locale)
+    : undefined;
+const parts = removeTrailingSlash(currentPath).split('/');
+const parentHref = type === 'wiki'
+    ? (parentPage ? getWikiUrl(parentPage.id, locale) : '')
+    : ensureTrailingSlash(parts.slice(0, -1).join('/'));
+const parentLabel = type === 'wiki'
+    ? parentPage?.data.title
+    : type === 'category'
+        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('categorypage.title', locale)
+        : type === 'tag'
+            ? t('tagpage.title', locale)
+            : '';
+```
+1. ウィキページのサブページでは、親スラッグから <code>[[pages.ts#findPageBySlug|findPageBySlug()]]</code> で親ページを引き、そのタイトルをラベルにします。親ページの存在は [[pages.ts]] の検証で保証されます。
+2. カテゴリページでは親カテゴリ名（ルートカテゴリの場合はカテゴリ一覧のタイトル）、タグページではタグ一覧のタイトルをラベルにし、リンク先は現在パスの1階層上です。
+- `isSubpage` かつリンク先があるときだけ、`fa-arrow-left` 付きで表示します。
+
+## メタ情報と本文
+```astro
+<main class="main-content" id="main-content" tabindex="-1">
+    {isFallback && (
+        <div class="fallback-notice" role="note">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <span>{t('fallback.notice', locale)}</span>
+        </div>
+    )}
+```
+- フォールバック表示のとき、本文の前に通知を表示します。本文中のウィキリンクは [[フォールバックリンクスクリプト]] が表示ロケール向けに書き換えます。
+
+- タイトルは `h1` で表示します。フォールバック表示では `lang` 属性に実際の記事のロケール（`fallbackLocale`）を設定します。
+- メタ情報は、ウィキページではカテゴリ（カテゴリページへのリンク、未分類の場合は「未分類」表示）、作成日（`fa-calendar-plus`）と更新日（`fa-clock-rotate-left`）を表示します。日付は <code>[[date.ts#formatDate|formatDate()]]</code> で整形します。
+- 本文は `<slot />` で受け取ります。カテゴリ・タグページでは `listpage-body`、それ以外は `article-content` クラスを付けます。本文の末尾にはタグ（`#タグ名` 形式のリンク）を表示します。

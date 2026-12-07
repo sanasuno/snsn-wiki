@@ -1,23 +1,41 @@
 ---
 title: 目次スクリプト
 description: 目次操作スクリプトの開発メモです。
-order: 2
+order: 6
 aliases: [toc.ts]
 tags: [レイアウト]
 date: 2026-12-07
+updated: 2026-12-07
 ---
-`@scripts/toc.ts` は、目次の現在位置ハイライトを設定するスクリプトです。[[メインスクリプト]] から呼ばれます。
+`@scripts/toc.ts` は、目次の現在位置ハイライトを設定するスクリプトです。[[メインスクリプト]] から呼ばれます。目次自体の表示は [[目次]] コンポーネントが担当します。
 
 ## setUpToc()
-目次のハイライトを設定する関数です。
-
 ```ts
-export function setUpToc()
+export function setUpToc() {
+    const tocLinks = document.querySelectorAll('.toc-nav a');
+    if (tocLinks.length > 0) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const id = entry.target.id;
+                if (!id) return;
+                const link = document.querySelector(`.toc-nav a[href="#${CSS.escape(id)}"]`);
+                if (entry.isIntersecting) {
+                    tocLinks.forEach(l => l.classList.remove('active'));
+                    link?.classList.add('active');
+                }
+            });
+        },
+        { rootMargin: '-20% 0% -70% 0%' }
+    );
+    document.querySelectorAll('.main-content h2, .main-content h3, .main-content h4' ).forEach((heading) => {
+        observer.observe(heading);
+    });
+    }
+}
 ```
+1. 目次リンク（`.toc-nav a`）が存在しないページでは何もしません。
+2. `IntersectionObserver` で本文の `h2`〜`h4` 見出しを監視します。
+3. 監視範囲は `rootMargin: '-20% 0% -70% 0%'` で、画面上部付近（上から20%〜30%の帯）に入った見出しを現在位置とみなします。
+4. 現在位置の目次リンクに `active` クラスを付け、他からは外します。リンクの特定には `CSS.escape()` で見出し ID をエスケープします。
 
-- `IntersectionObserver` で本文の `h2`〜`h4` 見出しを監視します。
-- 監視範囲は `rootMargin: '-20% 0% -70% 0%'` で、画面上部付近に入った見出しを現在位置とみなします。
-- 現在位置の目次リンクに `active` クラスを付け、他からは外します。リンクの特定には `CSS.escape()` で見出し ID をエスケープします。
-- 目次リンクが存在しないページでは何もしません。
-
-目次自体の表示は [[目次]] コンポーネントが担当します。
+`active` クラスの見た目は [[サブパネル CSS]] で定義します。
