@@ -10,7 +10,7 @@ import { getNormalizedSlug, getWikiUrl } from '@lib/path';
 import { extractWikiLinks } from '@lib/wikilink';
 import type { GraphData, GraphNode, GraphLink } from '@graph/graph.types';
 
-const cache = new Map<Locale, Promise<GraphData>>();
+const cache = new Map<Locale, { key: number; data: Promise<GraphData> }>();
 
 
 async function buildGraphData(locale: Locale): Promise<GraphData> {
@@ -48,14 +48,17 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
 }
 
 export function getGraphData(locale: Locale): Promise<GraphData> {
-    if (!import.meta.env.PROD) return buildGraphData(locale);
-    let hit = cache.get(locale);
-    if (!hit) {
-        hit = buildGraphData(locale);
-        hit.catch(() => {
-            cache.delete(locale);
-        });
-        cache.set(locale, hit);
+    const { mtime } = buildCache();
+    const hit = cache.get(locale);
+    if (hit && hit.key === mtime) {
+        return hit.data;
     }
-    return hit;
+    const data = buildGraphData(locale);
+    data.catch(() => {
+        if (cache.get(locale)?.data === data) {
+            cache.delete(locale);
+        }
+    });
+    cache.set(locale, { key: mtime, data });
+    return data;
 }

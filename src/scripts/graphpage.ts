@@ -156,7 +156,7 @@ async function main() {
         .clickDistance(4)
         .filter((e: MouseEvent | TouchEvent) => {
             // ノード上のドラッグはパンにしない
-            if (e.type === 'mousedown' || e.type === 'touchstart') {
+            if (e.type === 'mousedown' || e.type === 'touchstart' || e.type === 'dblclick') {
                 if (hit(...local(e))) return false;
             }
             return (!e.ctrlKey || e.type === 'wheel') && !(e as MouseEvent).button;
@@ -174,7 +174,11 @@ async function main() {
         const [x0, x1] = d3.extent(nodes, (n) => n.x) as [number, number];
         const [y0, y1] = d3.extent(nodes, (n) => n.y) as [number, number];
         const pad = 60;
-        const k = Math.min(0.05, Math.min((width - pad * 2) / (x1 - x0 || 1), (height - pad * 2) / (y1 - y0 || 1), 2));
+        const fit = Math.min(
+            (width - pad * 2) / (x1 - x0 || 1),
+            (height - pad * 2) / (y1 - y0 || 1)
+        );
+        const k = Math.min(Math.max(fit, 0.05), 2);
         selection.transition().duration(reduceMotion ? 0 : 700).call(
             zoom.transform,
             d3.zoomIdentity
@@ -291,7 +295,6 @@ async function main() {
         syncLegend();
         draw();
     });
-    new ResizeObserver(() => { resize(); draw(); }).observe(container);
     new MutationObserver(() => { syncLegend(); draw(); }).observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['data-theme'],
