@@ -4,6 +4,7 @@
  */
 import type { APIRoute } from 'astro';
 import { locales } from '@lib/i18n';
+import { routeSlug } from '@lib/slug-core';
 import { getGraphData } from '@graph/graph.data';
 
 export async function getStaticPaths() {
@@ -17,7 +18,7 @@ export async function getStaticPaths() {
                 if (target === n.id) ids.add(source);
             }
             paths.push({
-                params: { locale, slug: n.id || 'index' },
+                params: { locale, slug: routeSlug(n.id, 'index') },
                 props: {
                     data: {
                         nodes: data.nodes.filter((x) => ids.has(x.id)),

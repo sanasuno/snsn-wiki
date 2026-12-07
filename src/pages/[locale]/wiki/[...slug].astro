@@ -7,6 +7,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import { locales, type Locale } from '@lib/i18n';
 import { resolveWikiPages } from '@lib/pages';
 import { getWikiBaseUrl, getWikiUrl, ensureTrailingSlash } from '@lib/path';
+import { optionalRouteSlug } from '@lib/slug-core';
 import MainLayout from '@layouts/MainLayout.astro';
 
 interface Props {
@@ -27,7 +28,7 @@ export async function getStaticPaths() {
     return resolvedPages.map(({ locale, slug, page, isFallback, fallbackLocale, availableLocales }) => ({
         params: {
             locale,
-            slug: slug === '' ? undefined : slug,
+            slug: optionalRouteSlug(slug),
         },
         props: { page, locale, slug, isFallback, fallbackLocale, availableLocales },
     }));

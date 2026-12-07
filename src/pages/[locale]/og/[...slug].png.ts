@@ -5,6 +5,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { resolveWikiPages } from '@lib/pages';
 import { getTranslatedCategory } from '@lib/category';
+import { prefixedRouteSlug } from '@lib/slug-core';
 import { renderOgImage } from '@lib/og-image';
 import { t, locales } from '@lib/i18n';
 
@@ -15,7 +16,7 @@ export const getStaticPaths = (async () => {
         return {
             params: {
                 locale,
-                slug: slug === '' ? 'wiki' : `wiki/${slug}`,
+                slug: prefixedRouteSlug('wiki', slug),
             },
             props: {
                 title: page.data.title,

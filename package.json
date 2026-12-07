@@ -12,7 +12,8 @@
     "build": "astro build --force",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --import ./tests/loader.mjs --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

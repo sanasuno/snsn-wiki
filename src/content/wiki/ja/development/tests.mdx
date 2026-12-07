@@ -1,0 +1,65 @@
+---
+title: テスト
+description: ユニットテストの開発メモです。
+order: 7
+tags: [開発, テスト]
+date: 2026-12-07
+updated: 2026-12-07
+---
+`tests/` は、Node.js 標準の `node:test` によるユニットテストです。テストフレームワークの追加依存はなく、Node.js 22 の型ストリップで TypeScript のテストファイルを直接実行します。対象は純関数に限ります。ファイル走査や Astro に依存する処理の不整合は、[[CIとデプロイ]] のビルドで検出します。
+
+## 実行
+```sh
+npm test
+```
+`package.json` のスクリプトは次のとおりです。
+```json
+"test": "node --import ./tests/loader.mjs --test \"tests/*.test.ts\""
+```
+1. `--import ./tests/loader.mjs` で、テスト実行前にローダーを登録します。
+2. `--test "tests/*.test.ts"` で `tests/` 以下のテストファイルをすべて実行します。
+
+## loader.mjs
+エイリアス解決フックを登録するだけのファイルです。
+```js
+import { register } from 'node:module';
+
+register('./hooks.mjs', import.meta.url);
+```
+- `node:module` の `register()` で `hooks.mjs` をモジュール解決フックとして登録します。
+
+## hooks.mjs
+tsconfig の paths エイリアス（`@lib/` など）と、拡張子なしの相対 import を `node --test` でも解決できるようにする最小フックです。
+```js
+const aliases = [
+    ['@lib/', 'lib'],
+    ['@i18n/', 'i18n'],
+    ['@graph/', 'graph'],
+    ['@/', ''],
+];
+
+function withTsExtension(file) {
+    if (existsSync(file)) return file;
+    if (existsSync(`${file}.ts`)) return `${file}.ts`;
+    return file;
+}
+```
+1. エイリアスの対応表は [[tsconfig.json]] の paths と同じ組み合わせです。`@lib/` は `src/lib/`、`@i18n/` は `src/i18n/`、`@graph/` は `src/graph/`、`@/` は `src/` に対応します。
+2. `withTsExtension()` は、拡張子なしで書かれた import 先に `.ts` を補います。
+3. `resolve()` は、エイリアスで始まる指定子を実ファイルへ解決し、それ以外の指定子は通常の解決に委ねます。相対 import で解決に失敗した場合は、`.ts` を補って再試行します。
+
+エイリアスを増やしたら、tsconfig とこの対応表の両方に足してください。
+
+## テストファイル
+| ファイル | 対象 | 件数 |
+|---|---|---|
+| `tests/slug-core.test.ts` | [[slug-core.ts]] のスラッグ正規化とルート用変換 | 8 |
+| `tests/category.test.ts` | [[category.ts]] のカテゴリ階層・翻訳 | 8 |
+| `tests/path.test.ts` | [[path.ts]] のロケール取得・スラッグ取得・末尾スラッシュ処理 | 6 |
+
+合計22件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。これは CI #38 のビルド失敗（トップページの空スラッグがサフィックス付きルートのパス生成を壊した）の再発防止です。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
+
+## テストの追加
+1. `tests/` に `*.test.ts` を置きます。import は通常のコードと同じエイリアス（`@lib/...`）が使えます。
+2. テストは `node:test` の `describe` / `it` と `node:assert/strict` で書きます。
+3. 対象は副作用のない純関数に限ります。ファイルシステムや Astro のコンテキストに依存する処理は、ビルド検証の担当です。
