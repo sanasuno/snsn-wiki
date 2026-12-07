@@ -2,8 +2,7 @@
  * @graph/graph.data.ts
  * グラフデータ設定
  */
-import type { APIRoute } from 'astro';
-import { locales, isLocale, type Locale } from '@lib/i18n';
+import type { Locale } from '@lib/i18n';
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
 import { buildCache } from '@lib/slug';
 import { getCategory } from '@lib/category';
@@ -11,17 +10,8 @@ import { getNormalizedSlug, getWikiUrl } from '@lib/path';
 import { extractWikiLinks } from '@lib/wikilink';
 import type { GraphData, GraphNode, GraphLink } from '@graph/graph.types';
 
-export async function getStaticPaths() {
-    return locales.map((locale) => ({
-        params: { locale },
-    }));
-}
-
 const cache = new Map<Locale, Promise<GraphData>>();
-export const getGraphData = (locale: Locale) =>
-    import.meta.env.PROD
-        ? cache.get(locale) ?? (cache.set(locale, buildGraphData(locale)), cache.get(locale)!)
-        : buildGraphData(locale);
+
 
 async function buildGraphData(locale: Locale): Promise<GraphData> {
     const pages = await getPublishedWikiPages();
@@ -55,4 +45,17 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
     }
 
     return { nodes: [...nodeMap.values()], links };
+}
+
+export function getGraphData(locale: Locale): Promise<GraphData> {
+    if (!import.meta.env.PROD) return buildGraphData(locale);
+    let hit = cache.get(locale);
+    if (!hit) {
+        hit = buildGraphData(locale);
+        hit.catch(() => {
+            cache.delete(locale);
+        });
+        cache.set(locale, hit);
+    }
+    return hit;
 }

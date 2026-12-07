@@ -17,7 +17,7 @@ export async function getStaticPaths() {
                 if (target === n.id) ids.add(source);
             }
             paths.push({
-                params: { locale, slug: n.id || undefined },
+                params: { locale, slug: n.id || 'index' },
                 props: {
                     data: {
                         nodes: data.nodes.filter((x) => ids.has(x.id)),

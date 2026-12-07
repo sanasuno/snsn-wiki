@@ -11,6 +11,8 @@ type Link = d3.SimulationLinkDatum<Node>;
 
 const radius = (isCurrent: boolean) => (isCurrent ? 10 : 7);
 
+const shortLabel = (s: string) => (s.length > 16 ? `${s.slice(0, 14)}…` : s);
+
 const LABEL_FONT = '12px sans-serif';
 /** これを超えるノード数では、現在ページとホバー中のノードだけラベルを出す */
 const LABEL_LIMIT = 12;
@@ -79,6 +81,8 @@ async function renderMinigraph() {
     }
     container.after(list);
 
+    list.setAttribute('aria-label', container.dataset.linksLabel ?? '');
+
     let width = 0;
     let height = 0;
     let transform = d3.zoomIdentity;
@@ -118,7 +122,7 @@ async function renderMinigraph() {
             ctx!.fill();
             if (nodes.length > LABEL_LIMIT && !isCurrent && node !== hovered) continue;
             ctx!.fillStyle = color.text;
-            ctx!.fillText(node.label, node.x!, node.y! + r + 4);
+            ctx!.fillText(shortLabel(node.label), node.x!, node.y! + r + 4);
         }
     }
 
@@ -126,8 +130,15 @@ async function renderMinigraph() {
         .scaleExtent([0.1, 4])
         .clickDistance(4)
         // 修飾キーなしのホイールはサブパネルのスクロールに渡す（ピンチは ctrlKey 付きで届く）
-        .filter((e: MouseEvent) =>
-            e.type === 'wheel' ? e.ctrlKey || e.metaKey : !e.ctrlKey && !e.button)
+        .filter((e: MouseEvent | TouchEvent) => {
+            if (e.type === 'wheel') {
+                return (e as MouseEvent).ctrlKey || (e as WheelEvent).metaKey;
+            }
+            if ('touches' in e) {
+                return e.touches.length >= 2;
+            }
+            return !e.ctrlKey && !e.button;
+        })
         .on('zoom', (e: d3.D3ZoomEvent<HTMLCanvasElement, unknown>) => {
             if (e.sourceEvent) userMoved = true;
             transform = e.transform;
@@ -140,7 +151,7 @@ async function renderMinigraph() {
         if (userMoved || width === 0 || height === 0) return draw();
         // ラベルも含めた外接矩形を求める
         ctx!.font = LABEL_FONT;
-        const half = (n: Node) => Math.max(ctx!.measureText(n.label).width / 2, radius(n.id === slug));
+        const half = (n: Node) => Math.max(ctx!.measureText(shortLabel(n.label)).width / 2, radius(n.id === slug));
         const xMin = d3.min(nodes, (n) => n.x! - half(n))!;
         const xMax = d3.max(nodes, (n) => n.x! + half(n))!;
         const yMin = d3.min(nodes, (n) => n.y! - radius(n.id === slug))!;

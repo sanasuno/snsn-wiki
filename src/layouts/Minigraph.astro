@@ -12,7 +12,8 @@ interface Props {
 }
 
 const { locale, pageId } = Astro.props;
-const apiUrl = `${getLocaleBaseUrl(locale)}api/graph/${pageId ? `${pageId}/`.replace(/\/$/, '') : 'index'}.json`;
+const slug = getNormalizedSlug(pageId);
+const apiUrl = `${getLocaleBaseUrl(locale)}api/graph/${slug || 'index'}.json`;
 ---
 <section class="minigraph">
     <!-- グラフヘッダー -->
@@ -23,7 +24,8 @@ const apiUrl = `${getLocaleBaseUrl(locale)}api/graph/${pageId ? `${pageId}/`.rep
     <!-- グラフコンテナ -->
     <div class="minigraph-container" id="minigraph-container"
         data-api-url={apiUrl}
-        data-slug={getNormalizedSlug(pageId)}
+        data-slug={slug}
+        data-links-label={t('graph.mini.title', locale)}
         data-empty-text={t('graph.mini.empty', locale)}
         data-error-text={t('graph.mini.error', locale)}>
         <canvas id="minigraph-canvas" role="img" aria-label={t('graph.mini.title', locale)}></canvas>

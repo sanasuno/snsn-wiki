@@ -153,6 +153,7 @@ async function main() {
     // ---- ズーム ----
     const zoom = d3.zoom<HTMLCanvasElement, unknown>()
         .scaleExtent([0.05, 5])
+        .clickDistance(4)
         .filter((e: MouseEvent | TouchEvent) => {
             // ノード上のドラッグはパンにしない
             if (e.type === 'mousedown' || e.type === 'touchstart') {
@@ -173,7 +174,7 @@ async function main() {
         const [x0, x1] = d3.extent(nodes, (n) => n.x) as [number, number];
         const [y0, y1] = d3.extent(nodes, (n) => n.y) as [number, number];
         const pad = 60;
-        const k = Math.min((width - pad * 2) / (x1 - x0 || 1), (height - pad * 2) / (y1 - y0 || 1), 2);
+        const k = Math.min(0.05, Math.min((width - pad * 2) / (x1 - x0 || 1), (height - pad * 2) / (y1 - y0 || 1), 2));
         selection.transition().duration(reduceMotion ? 0 : 700).call(
             zoom.transform,
             d3.zoomIdentity
@@ -182,6 +183,16 @@ async function main() {
                 .translate(-(x0 + x1) / 2, -(y0 + y1) / 2),
         );
     };
+
+    // ---- サイズ確定 ----
+    const resize = () => {
+        const dpr = window.devicePixelRatio || 1;
+        width = container.clientWidth;
+        height = container.clientHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+    };
+    resize();
 
     // ---- シミュレーション ----
     const sim = d3.forceSimulation<Node>(nodes)
@@ -194,6 +205,9 @@ async function main() {
         .on('end', () => { if (!userMoved) fitView(); });
     selection.call(zoom.transform, d3.zoomIdentity.translate(width / 2, height / 2));
 
+    // ---- リサイズ ----
+    new ResizeObserver(() => { resize(); draw(); }).observe(container);
+
     if (reduceMotion) {
         sim.stop();
         sim.tick(300);
@@ -204,6 +218,7 @@ async function main() {
     d3.select(canvas).call(
         d3.drag<HTMLCanvasElement, unknown, DragSubject | undefined>()
             .container(canvas)
+            .clickDistance(4)
             .subject((e) => {
                 const node = hit(e.x, e.y);
                 return node && { x: transform.applyX(node.x!), y: transform.applyY(node.y!), node };
@@ -239,8 +254,8 @@ async function main() {
         if (node && tooltip && ttTitle && ttTags) {
             ttTitle.textContent = node.label;
             ttTags.textContent = node.tags.map((tag) => `#${tag}`).join(' ');
-            tooltip.style.left = `${x + 14}px`;
-            tooltip.style.top = `${y - 10}px`;
+            tooltip.style.left = `${Math.min(x + 14, width - tooltip.offsetWidth - 8)}px`;
+            tooltip.style.top = `${Math.min(y - 10, height - tooltip.offsetHeight - 8)}px`;
             tooltip.classList.add('visible');
         } else {
             tooltip?.classList.remove('visible');
@@ -276,16 +291,6 @@ async function main() {
         syncLegend();
         draw();
     });
-
-    // ---- リサイズ・テーマ ----
-    const resize = () => {
-        const dpr = window.devicePixelRatio || 1;
-        width = container.clientWidth;
-        height = container.clientHeight;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-    };
-    resize();
     new ResizeObserver(() => { resize(); draw(); }).observe(container);
     new MutationObserver(() => { syncLegend(); draw(); }).observe(document.documentElement, {
         attributes: true,
