@@ -10,6 +10,7 @@ export const jaCustom = {
 
     'category.development': '開発',
     'category.development.css': 'CSS',
+    'category.development.graph': 'グラフ',
     'category.development.i18n': '国際化',
     'category.development.layouts': 'レイアウト',
     'category.development.lib': 'ライブラリ',

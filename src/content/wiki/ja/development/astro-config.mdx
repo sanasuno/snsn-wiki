@@ -96,7 +96,7 @@ const relativePath = (page: string) => {
 4. パスネームからベースパス部分を削除し、先頭と末尾の `/` を取り除いたものを相対パスとして取得します。
 
 ## wikiLinkReload
-WikiLink の解決結果は他ファイルに依存するため、dev では wiki の変更時にモジュールを無効化するための設定です。
+開発環境でのウィキページの変更時に、WikiLink の解決結果を含むモジュールを無効化するための設定です。
 ```ts
 const wikiLinkReload = {
     name: 'wikilink-reload',
@@ -114,9 +114,9 @@ const wikiLinkReload = {
 };
 ```
 1. `astro:server:setup` フックを使用してサーバーのセットアップ時にイベントリスナーを登録します。
-2. `onChange` 関数は、wiki ファイルの追加・変更・削除時に実行されます。
+2. ウィキファイルの追加・変更・削除時に `onChange` 関数が実行されます。
 3. ファイルパスが `src/content/wiki/` ディレクトリ以下の `.mdx` ファイルである場合にのみ処理を実行します。
-4. `resetCache()` を呼び出してキャッシュをリセットします。
+4. <code>[[slug.ts#resetCache|resetCache()]]</code> を呼び出してキャッシュをリセットします。
 5. `server.environments` の各環境のモジュールグラフを無効化します。
 6. `server.ws.send({ type: 'full-reload' })` を呼び出してブラウザをリロードします。
 7. `server.watcher.on()` を使用して、ファイルの追加・変更・削除イベントをリッスンします。

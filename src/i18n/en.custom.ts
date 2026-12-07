@@ -10,6 +10,7 @@ export const enCustom = {
     
     'category.development': 'Development',
     'category.development.css': 'CSS',
+    'category.development.graph': 'Graph',
     'category.development.i18n': 'Internationalization',
     'category.development.layouts': 'Layouts',
     'category.development.lib': 'Libraries',

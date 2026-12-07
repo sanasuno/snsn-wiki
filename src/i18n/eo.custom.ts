@@ -10,6 +10,7 @@ export const eoCustom = {
     
     'category.development': 'Programado',
     'category.development.css': 'CSS',
+    'category.development.graph': 'Grafiko',
     'category.development.i18n': 'Internacia',
     'category.development.layouts': 'Aranĝoj',
     'category.development.lib': 'Bibliotekoj',

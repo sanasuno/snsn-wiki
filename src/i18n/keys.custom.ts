@@ -9,6 +9,7 @@ export const customKeys = [
 
     'category.development',
     'category.development.css',
+    'category.development.graph',
     'category.development.i18n',
     'category.development.layouts',
     'category.development.lib',
