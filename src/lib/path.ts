@@ -62,6 +62,16 @@ export function getNormalizedSlug(pageId: string): string {
 }
 
 /**
+ * ページIDから親ページの正規化スラッグを取得する関数（トップは ''）
+ * 生のIDではなく正規化後に1階層上がることで、folder/index 形式にも対応する
+ * @param pageId ページID
+ * @returns 親ページのスラッグ
+ */
+export function getParentSlug(pageId: string): string {
+    return getNormalizedSlug(pageId).split('/').slice(0, -1).join('/');
+}
+
+/**
  * ベースURLを取得する関数
  * @returns ベースURL
  */

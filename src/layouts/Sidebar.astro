@@ -6,7 +6,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { sidebarNavItems, autoAddUnknownCategories, type SortMode } from '@layouts/sidebar.nav';
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
-import { getLocale, normalizeSlugLike, getNormalizedSlug, getWikiUrl, getCurrentPath, getLocalePathUrl, isPathActive, decodePath } from '@lib/path';
+import { getLocale, normalizeSlugLike, getNormalizedSlug, getParentSlug, getWikiUrl, getCurrentPath, getLocalePathUrl, isPathActive, decodePath, getCategoryUrl } from '@lib/path';
 import { getCategory, translateCategoryPath } from '@lib/category';
 import { t, type Locale } from '@lib/i18n';
 
@@ -71,8 +71,7 @@ const decodedCurrent = decodePath(currentPath);
 const currentPage = uniquePages.find((p) => decodePath(getWikiUrl(p.id, locale)) === decodedCurrent);
 const activeHrefs = new Set<string>([decodedCurrent]);
 if (currentPage?.data.isSubpage) {
-    const parentId = currentPage.id.split('/').slice(0, -1).join('/');
-    activeHrefs.add(decodePath(getWikiUrl(parentId, locale)));
+    activeHrefs.add(decodePath(getWikiUrl(`${locale}/${getParentSlug(currentPage.id)}`, locale)));
 }
 
 // ---- リンク生成 ----
@@ -144,11 +143,19 @@ if (autoAddUnknownCategories) {
     for (const [category, pages] of unknownCategories) {
         if (configuredCategories.has(category)) continue;
         const title = translateCategoryPath(category, locale);
+        const links = sortPages(pages, 'order').map(toPageLink);
+        const open = links.some((link) => link.current);
         sections.push({
             title,
             icon: 'fas fa-folder',
-            collapsed: false,
-            links: sortPages(pages, 'order').map(toPageLink),
+            collapsed: !open,
+            links: open ? links : [{
+                href: getCategoryUrl(locale, category),
+                label: `${pages.length} ${t('count.pages', locale)}`,
+                icon: 'fas fa-folder-open',
+                current: false,
+                external: false,
+            }],
         });
     }
 }

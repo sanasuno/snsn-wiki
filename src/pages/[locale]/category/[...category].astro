@@ -5,7 +5,7 @@
  */
 import { getCategoryArray, getCategory, translateCategory, matchCategory, getChildCategory } from '@lib/category';
 import { getCategoryUrl } from '@lib/path';
-import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import { getPublishedWikiPages, getUniquePagesByLocale, getCategoryId } from '@lib/pages';
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
 import { t, locales, type Locale } from '@lib/i18n';
@@ -14,7 +14,7 @@ export async function getStaticPaths() {
     const pages = await getPublishedWikiPages();
     const categorySet = new Set<string>(['']);
     for (const page of pages) {
-        const categoryArray = getCategoryArray(page.id, page.data.isSubpage);
+        const categoryArray = getCategoryArray(getCategoryId(page, pages));
         for (const category of categoryArray) {
             categorySet.add(category);
         }
@@ -48,17 +48,17 @@ const categoryArray = category === '' ? [] : category.split('/');
 
 const wikiPages = await getPublishedWikiPages();
 const inCategory = getUniquePagesByLocale(wikiPages, locale).filter((page) => {
-    const pageCategory = getCategory(page.id, page.data.isSubpage);
+    const pageCategory = getCategory(getCategoryId(page, wikiPages));
     return matchCategory(pageCategory, category);
 })
 const sortedPages = [...inCategory].sort((a, b) =>
     (a.data.order - b.data.order) || a.data.title.localeCompare(b.data.title, locale)
 );
-const directPages = sortedPages.filter((page) => getCategory(page.id, page.data.isSubpage) === category);
+const directPages = sortedPages.filter((page) => getCategory(getCategoryId(page, wikiPages)) === category);
 
 const pagesByChild = new Map<string, typeof sortedPages>();
 for (const page of sortedPages) {
-    const child = getChildCategory(getCategory(page.id, page.data.isSubpage), category);
+    const child = getChildCategory(getCategory(getCategoryId(page, wikiPages)), category);
     if (!child) continue;
     const list = pagesByChild.get(child) ?? [];
     list.push(page);

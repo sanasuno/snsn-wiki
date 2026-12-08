@@ -24,9 +24,6 @@ interface ParsedFrontmatter {
 
 let _cache: SlugMapCache | null = null;
 
-const CACHE_VERSION = 3;
-const cachePath = path.resolve(process.cwd(), 'node_modules/.cache/snsn-wiki-slugmap.json');
-
 const wikiDir = path.resolve(process.cwd(), 'src/content/wiki');
 
 /**
@@ -53,18 +50,6 @@ function getDirLatestMtime(dir: string): number {
         }
     }
     return latest;
-}
-
-/**
- * キャッシュファイルの最終更新時刻を取得する関数
- * @returns 最終更新時刻
- */
-function getCacheMtime(): number {
-    try {
-        return fs.statSync(cachePath).mtimeMs;
-    } catch (error) {
-        return 0;
-    }
 }
 
 const depth = (s:string) => s.split('/').length;
@@ -173,30 +158,12 @@ export function buildCache(): SlugMapCache {
     const fileListKey = listWikiFiles(wikiDir).join('|');
     if (_cache && _cache.mtime === wikiMtime && _cache.fileListKey === fileListKey) return _cache;
 
-    if (getCacheMtime() > wikiMtime && fs.existsSync(cachePath)) {
-        try {
-            const c = JSON.parse(fs.readFileSync(cachePath, 'utf-8'));
-            if (c.version === CACHE_VERSION && c.fileListKey === fileListKey) {
-                _cache = { map: c.map, slugs: new Set<string>(c.slugs), mtime: wikiMtime, fileListKey };
-                return _cache;
-            }
-        } catch (error) {
-            console.error('Error reading cache file:', error);
-        }
-    }
-
     const map: SlugMap = {};
     const slugs = new Set<string>();
     if (fs.existsSync(wikiDir)) {
         for (const d of fs.readdirSync(wikiDir, { withFileTypes: true })) {
             if (d.isDirectory()) scanWikiFiles(path.join(wikiDir, d.name), slugs, d.name, map);
         }
-    }
-    try {
-        fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-        fs.writeFileSync(cachePath, JSON.stringify({ version: CACHE_VERSION, map, slugs: [...slugs], fileListKey }));
-    } catch (error) {
-        console.error('[slugmap] Failed to write cache file:', error);
     }
     _cache = { map, slugs, mtime: wikiMtime, fileListKey };
     return _cache;

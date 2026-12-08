@@ -4,8 +4,8 @@
  * メインコンテンツレイアウト
  */
 import { t, type Locale } from '@lib/i18n';
-import { ensureTrailingSlash, removeTrailingSlash, getWikiBaseUrl, getWikiUrl, getNormalizedSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
-import { findPageBySlug } from '@lib/pages';
+import { ensureTrailingSlash, removeTrailingSlash, getWikiBaseUrl, getWikiUrl, getNormalizedSlug, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
+import { findPageBySlug, getPublishedWikiPages, getCategoryId } from '@lib/pages';
 import { getCategory, getCategoryArray, getTranslatedCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
 
@@ -45,8 +45,12 @@ type Crumb = {
 
 const isWikiRoot = type === 'wiki' && !!id && getNormalizedSlug(id) === '';
 
-const categoryCrumbs: Crumb[] = id
-    ? getCategoryArray(id, isSubpage).map((path) => ({
+const wikiPages = await getPublishedWikiPages();
+const self = type === 'wiki' ? wikiPages.find((p) => p.id === id) : undefined;
+const categoryId = self ? getCategoryId(self, wikiPages) : undefined;
+
+const categoryCrumbs: Crumb[] = categoryId
+    ? getCategoryArray(categoryId).map((path) => ({
         kind: 'category',
         label: translateCategory(path, locale),
         href: getCategoryUrl(locale, path),
@@ -70,9 +74,9 @@ const crumbIcons = {
 
 const currentPath = getCurrentPath(Astro.url);
 
-const categoryString = id ? getCategory(id, isSubpage) : '';
+const categoryString = categoryId ? getCategory(categoryId) : '';
 const parentPage = (type === 'wiki' && isSubpage && id)
-    ? await findPageBySlug(getNormalizedSlug(id.split('/').slice(0, -1).join('/')), locale)
+    ? await findPageBySlug(getParentSlug(id), locale)
     : undefined;
 const parts = removeTrailingSlash(currentPath).split('/');
 const parentHref = type === 'wiki'
@@ -137,7 +141,7 @@ const parentLabel = type === 'wiki'
                         <a href={getCategoryUrl(locale, categoryString)}>
                             {categoryString === ''
                                 ? t('meta.nocategory', locale)
-                                : getTranslatedCategory(id, locale, isSubpage)
+                                : getTranslatedCategory(categoryId!, locale)
                             }
                         </a>
                     </div>

@@ -14,6 +14,9 @@ const tag = z.string()
         'Tag must be non-empty and must not contain / \\ ? # % : * " < > | control chars, or be "." / ".."'
     );
 
+// 空欄（`date:`）は YAML では null。z.coerce.date() は null を 1970-01-01 にするため先に除く
+const optionalDate = z.preprocess((v) => v ?? undefined, z.coerce.date().optional());
+
 const wiki = defineCollection({
     loader: glob({
         base: './src/content/wiki',
@@ -26,8 +29,8 @@ const wiki = defineCollection({
         order: z.number().default(99999999),
         aliases: z.array(z.string()).default([]),
         tags: z.array(tag).default([]).transform((tags) => [...new Set(tags)]),
-        date: z.coerce.date().optional(),
-        updated: z.coerce.date().optional(),
+        date: optionalDate,
+        updated: optionalDate,
         draft: z.boolean().default(false),
         showSubpanel: z.boolean().default(true),
         isSubpage: z.boolean().default(false),

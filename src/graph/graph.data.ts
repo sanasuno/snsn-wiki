@@ -3,7 +3,7 @@
  * グラフデータ設定
  */
 import type { Locale } from '@lib/i18n';
-import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import { getPublishedWikiPages, getUniquePagesByLocale, getCategoryId } from '@lib/pages';
 import { buildCache } from '@lib/slug';
 import { getCategory } from '@lib/category';
 import { getNormalizedSlug, getWikiUrl } from '@lib/path';
@@ -26,7 +26,7 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
             url: getWikiUrl(page.id, locale),
             label: page.data.title,
             tags: page.data.tags,
-            category: getCategory(page.id, page.data.isSubpage),
+            category: getCategory(getCategoryId(page, pages)),
             linkCount: 0,
         });
     }

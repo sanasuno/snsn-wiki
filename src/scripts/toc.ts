@@ -7,23 +7,28 @@
  * 目次のハイライトを設定する関数
  */
 export function setUpToc() {
-    const tocLinks = document.querySelectorAll('.toc-nav a');
-    if (tocLinks.length > 0) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                const id = entry.target.id;
-                if (!id) return;
-                const link = document.querySelector(`.toc-nav a[href="#${CSS.escape(id)}"]`);
-                if (entry.isIntersecting) {
-                    tocLinks.forEach(l => l.classList.remove('active'));
-                    link?.classList.add('active');
-                }
-            });
-        },
-        { rootMargin: '-20% 0% -70% 0%' }
-    );
-    document.querySelectorAll('.main-content h2, .main-content h3, .main-content h4' ).forEach((heading) => {
-        observer.observe(heading);
+    const targets = [...document.querySelectorAll<HTMLAnchorElement>('.toc-nav a')].flatMap((link) => {
+        const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        return heading ? [{ link, heading }] : [];
     });
-    }
+    if (targets.length === 0) return;
+
+    const update = () => {
+        const root = document.documentElement;
+        // アンカー移動後の見出し位置（scroll-padding-top）を基準線にする
+        const line = parseFloat(getComputedStyle(root).scrollPaddingTop) + 8;
+        let current = targets.findLast(({ heading }) => heading.getBoundingClientRect().top <= line);
+        // 最下部では基準線まで届かない見出しがあるので、ハッシュ指定か末尾を選ぶ
+        if (window.scrollY > 0 && window.innerHeight + window.scrollY >= root.scrollHeight - 2) {
+            const hash = decodeURIComponent(location.hash.slice(1));
+            current = targets.find(({ heading }) => heading.id === hash && heading.getBoundingClientRect().top >= 0)
+                ?? targets.at(-1);
+        }
+        for (const { link } of targets) link.classList.toggle('active', link === current?.link);
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('hashchange', update);
+    update();
 }

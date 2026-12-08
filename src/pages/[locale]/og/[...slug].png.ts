@@ -3,7 +3,7 @@
  * OGP 画像配信エンドポイント
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { resolveWikiPages } from '@lib/pages';
+import { resolveWikiPages, getPublishedWikiPages, getCategoryId } from '@lib/pages';
 import { getTranslatedCategory } from '@lib/category';
 import { prefixedRouteSlug } from '@lib/slug-core';
 import { renderOgImage } from '@lib/og-image';
@@ -11,8 +11,9 @@ import { t, locales } from '@lib/i18n';
 
 export const getStaticPaths = (async () => {
     const resolvedPages = await resolveWikiPages();
+    const pages = await getPublishedWikiPages();
     const wikiPaths = resolvedPages.map(({ locale, slug, page }) => {
-        const category = getTranslatedCategory(page.id, locale, page.data.isSubpage);
+        const category = getTranslatedCategory(getCategoryId(page, pages), locale);
         return {
             params: {
                 locale,

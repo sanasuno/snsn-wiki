@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { defaultLocale } from '@i18n/i18n.config';
 import { locales, type Locale } from '@lib/i18n';
-import { getLocale, getNormalizedSlug, normalizeSlugLike } from '@lib/path';
+import { getLocale, getNormalizedSlug, getParentSlug, normalizeSlugLike } from '@lib/path';
 
 /**
  * ウィキページの情報
@@ -72,9 +72,8 @@ export async function resolveWikiPages(): Promise<ResolvedWikiPage[]> {
 
     for (const page of wikiPages) {
         if (!page.data.isSubpage) continue;
-        const locale = getLocale(page.id);
-        const parentSlug = getNormalizedSlug(page.id.split('/').slice(0, -1).join('/'));
-        if (!pagesBySlugLocale.get(parentSlug)?.[locale]) {
+        // 親はどれかのロケールにあればよい（他ロケールは fallback ページになる）
+        if (!pagesBySlugLocale.has(getParentSlug(page.id))) {
             throw new Error(`[wiki routing] Parent page not found for subpage: ${page.id}`);
         }
     }
@@ -144,6 +143,19 @@ export function getUniquePagesByLocale( pages: CollectionEntry<'wiki'>[], locale
         }
     }
     return [...best.values()];
+}
+
+/**
+ * カテゴリ導出に使うページIDを返す関数。サブページは親ページのIDを使う
+ * @param page ページ
+ * @param pages 公開ページ全体
+ * @returns ページID
+ */
+export function getCategoryId(page: CollectionEntry<'wiki'>, pages: CollectionEntry<'wiki'>[]): string {
+    if (!page.data.isSubpage) return page.id;
+    const slug = getParentSlug(page.id);
+    const parent = getUniquePagesByLocale(pages, getLocale(page.id)).find((p) => getNormalizedSlug(p.id) === slug);
+    return parent && parent.id !== page.id ? getCategoryId(parent, pages) : page.id;
 }
 
 /**

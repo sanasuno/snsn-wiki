@@ -20,7 +20,7 @@
 
 ```text
 /
-├── .github/workflows/ci.yml    # CI（check + build）
+├── .github/workflows/ci.yml    # CI（check + test + build）
 ├── public/                     # 静的アセット（ファビコン等）
 ├── src/
 │   ├── assets/fonts/           # OGP画像生成用フォント
@@ -56,6 +56,7 @@
 | `npm run build` | 本番用静的サイトのビルド (`dist/` ディレクトリに出力されます) |
 | `npm run preview` | ビルドされた静的ファイルをローカルでプレビュー起動 |
 | `npm run check` | TypeScript の型チェックを実行 |
+| `npm test` | ユニットテストを実行 |
 
 ---
 
