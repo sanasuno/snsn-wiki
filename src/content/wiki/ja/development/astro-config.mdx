@@ -15,12 +15,13 @@ updated: 2026-12-05
 使用する機能をインポートします。
 ```ts
 import { defineConfig } from 'astro/config';
+import type { HookParameters } from 'astro';
 
 import { siteConfig } from './src/site.config';
 import { translations, defaultLocale } from './src/i18n/i18n.config';
 
 import { remarkWikiLinks } from './src/lib/wikilink';
-import { buildCache } from './src/lib/slug';
+import { buildCache, resetCache } from './src/lib/slug';
 
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
