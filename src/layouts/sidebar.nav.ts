@@ -32,6 +32,7 @@ export const sidebarNavItems: SidebarNavSection[] = [
             { path: '/wiki', i18nKey: 'sidebar.home', icon: 'fas fa-house', exact: true },
             { path: '/category', i18nKey: 'sidebar.category', icon: 'fas fa-folder' },
             { path: '/tag', i18nKey: 'sidebar.tag', icon: 'fas fa-tags' },
+            { path: '/pages', i18nKey: 'pages.title', icon: 'fas fa-list' },
             { path: '/graph', i18nKey: 'sidebar.graph', icon: 'fas fa-diagram-project' }
         ]
     },

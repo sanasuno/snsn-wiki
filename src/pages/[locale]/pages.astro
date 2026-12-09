@@ -1,87 +1,79 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n';
-import { t, locales, type Locale } from '@/lib/i18n';
-import { getPublishedWikiPages, getUniquePagesByLocale } from '@/lib/pages';
-import { getTagMap } from '@/lib/tags';
+/**
+ * ./src/pages/[locale]/pages.astro
+ * ページ一覧ページ
+ */
+import { t, locales, type Locale } from '@lib/i18n';
+import { getLocalePathUrl } from '@lib/path';
+import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import { getTagMap } from '@lib/tags';
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
-import { getTagUrl } from '@lib/path';
-export const getStaticPaths = () => {
-    return locales.map((locale) => ({
-        params: { locale },
-    }));
-};
+import '@styles/pages.css';
 
-const locale = Astro.params.locale as Locale;
+export const getStaticPaths = () =>
+    locales.map((locale) => ({ params: { locale }, props: { locale } }));
+
+const { locale } = Astro.props as { locale: Locale };
+
+const wikiPages = await getPublishedWikiPages();
+const sortedPages = getUniquePagesByLocale(wikiPages, locale)
+    .sort((a, b) => a.data.title.localeCompare(b.data.title, locale));
+const sortedTags = [...getTagMap(wikiPages, locale)]
+    .sort(([a], [b]) => a.localeCompare(b, locale));
 
 const alternateLinks = locales.map((loc) => ({
     locale: loc,
-    href: getRelativeLocaleUrl(loc, 'pages'),
+    href: getLocalePathUrl(loc, 'pages'),
 }));
-
-const wikiPages = await getPublishedWikiPages();
-const uniquePages = await getUniquePagesByLocale(wikiPages, locale);
-const tagCountMap: Record<string, number> = {};
-for (const page of uniquePages) {
-    for (const tag of page.data.tags) {
-        tagCountMap[tag] = (tagCountMap[tag] || 0) + 1;
-    }
-}
-const sortedTags = Object.entries(tagCountMap).sort(([a], [b]) => a.localeCompare(b, locale));
-const tagMap = getTagMap(uniquePages, locale);
 ---
 <MainLayout
-    title={t('pages.title')}
-    description={t('pages.description')}
+    title={t('pages.title', locale)}
+    description={t('pages.description', locale)}
     locale={locale}
-    type="other"
+    type="list"
     alternateLinks={alternateLinks}
     showSubpanel={false}
 >
     {sortedTags.length > 0 && (
-        <div class="tag-filter-section">
-            <div class="tag-filter-header">
-                <i class="fas fa-tag"></i>
+        <section class="tag-filter-section" id="tag-filter" aria-labelledby="tag-filter-title" hidden>
+            <div class="tag-filter-header" id="tag-filter-title">
+                <i class="fas fa-tags" aria-hidden="true"></i>
                 {t('pages.filterByTag', locale)}
             </div>
             <div class="tag-filter-controls">
-                <div class="filter-mode-toggle" role="group">
-                    <button id="filter-mode-and" type="button">
-                        AND
-                    </button>
-                    <button id="filter-mode-or" type="button">
-                        OR
-                    </button>
+                <div class="filter-mode-toggle" role="group" aria-labelledby="tag-filter-title">
+                    <button type="button" data-mode="and" aria-pressed="true">AND</button>
+                    <button type="button" data-mode="or" aria-pressed="false">OR</button>
                 </div>
-                <button id="clear-filters" type="button">
-                    <i class="fas fa-xmark"></i>
+                <button type="button" id="clear-filters" disabled>
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
                     {t('pages.clearFilters', locale)}
                 </button>
             </div>
             <div class="tag-filter-chips">
-                {
-                    sortedTags.map(([tag, count]) => (
-                        <button class="tag-filter-chip" data-tag={tag}>
-                            #{tag}
-                            <span class="tag-count">({count})</span>
-                        </button>
-                    ))
-                }
+                {sortedTags.map(([tag, pages]) => (
+                    <button type="button" class="tag-filter-chip" data-tag={tag} aria-pressed="false">
+                        #{tag}
+                        <span class="tag-count">({pages.length})</span>
+                    </button>
+                ))}
             </div>
-            <p class="tag-filter-status" id="tag-filter-status" hidden></p>
-        </div>
+        </section>
     )}
 
     <div class="listpage-header">
-        <div class="listpage-counter">
-            {uniquePages.length} {t('count.pages', locale)}
+        <div class="listpage-counter" id="page-counter" role="status" data-unit={t('count.pages', locale)}>
+            {sortedPages.length} {t('count.pages', locale)}
         </div>
     </div>
     <div class="listpage-content">
-        <ul class="listpage-list">
-            {uniquePages.map((page) => (
-                <ListPageItem page={page} locale={locale} />
-            ))}
+        <ul class="listpage-item-list">
+            {sortedPages.map((page) => <ListPageItem page={page} locale={locale} />)}
         </ul>
     </div>
+    <script>
+        import { setupPageFilter } from '@scripts/pageFilter';
+        setupPageFilter();
+    </script>
 </MainLayout>

@@ -12,7 +12,7 @@ import { formatDate } from '@lib/date';
 interface Props {
     title: string;
     locale: Locale;
-    type: 'wiki' | 'category' | 'tag' | 'other';
+    type: 'wiki' | 'category' | 'tag' | 'list' | 'other';
     tags?: string[];
     date?: Date;
     updated?: Date;
@@ -165,7 +165,7 @@ const parentLabel = type === 'wiki'
             </div>
         )}
     </header>
-    <article class={type === 'category' || type === 'tag' ? 'listpage-body' : 'article-content'} lang={isFallback ? fallbackLocale : locale}>
+    <article class={type === 'category' || type === 'tag' || type === 'list' ? 'listpage-body' : 'article-content'} lang={isFallback ? fallbackLocale : locale}>
         <slot />
         {tags.length > 0 && (
             <div class="page-tags">

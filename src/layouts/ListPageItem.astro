@@ -16,7 +16,7 @@ const { page, locale } = Astro.props;
 const { title, description, tags, date, updated } = page.data;
 const shown = updated ?? date;
 ---
-<li class="listpage-item">
+<li class="listpage-item" data-tags={JSON.stringify(tags)}>
     <div class="listpage-item-left">
         <div class="listpage-item-content">
             <a href={getWikiUrl(page.id, locale)} class="listpage-item-title">
