@@ -555,6 +555,10 @@ li.listpage-item {
     color: var(--color-text-muted);
 }
 
+.listpage-item-updated[hidden] {
+    display: none;
+}
+
 .listpage-item-updated {
     font-size: 0.8rem;
     color: var(--color-text-muted);

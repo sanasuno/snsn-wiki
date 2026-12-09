@@ -26,6 +26,8 @@ export function setupPageSort() {
         title: el.dataset.title ?? '',
         created: toTime(el.dataset.date),
         updated: toTime(el.dataset.updated),
+        shownDate: el.querySelector<HTMLElement>('.listpage-item-date-shown'),
+        createdDate: el.querySelector<HTMLElement>('.listpage-item-date-created'),
     }));
     const icon = orderButton.querySelector('i');
     const text = orderButton.querySelector('span');
@@ -49,6 +51,13 @@ export function setupPageSort() {
         });
         // 絞り込みで付いた hidden はそのまま引き継がれる
         list.append(...items.map((i) => i.el));
+
+        // 作成日で並び替えたときは作成日を表示する（作成日がない項目は日付なし）
+        const showCreated = key === 'created';
+        for (const item of items) {
+            if (item.shownDate) item.shownDate.hidden = showCreated;
+            if (item.createdDate) item.createdDate.hidden = !showCreated;
+        }
 
         if (text) text.textContent = (order === 'asc' ? bar.dataset.labelAsc : bar.dataset.labelDesc) ?? '';
         icon?.classList.toggle('fa-arrow-up-wide-short', order === 'asc');
