@@ -1,0 +1,87 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t, locales, type Locale } from '@/lib/i18n';
+import { getPublishedWikiPages, getUniquePagesByLocale } from '@/lib/pages';
+import { getTagMap } from '@/lib/tags';
+import MainLayout from '@layouts/MainLayout.astro';
+import ListPageItem from '@layouts/ListPageItem.astro';
+import { getTagUrl } from '@lib/path';
+export const getStaticPaths = () => {
+    return locales.map((locale) => ({
+        params: { locale },
+    }));
+};
+
+const locale = Astro.params.locale as Locale;
+
+const alternateLinks = locales.map((loc) => ({
+    locale: loc,
+    href: getRelativeLocaleUrl(loc, 'pages'),
+}));
+
+const wikiPages = await getPublishedWikiPages();
+const uniquePages = await getUniquePagesByLocale(wikiPages, locale);
+const tagCountMap: Record<string, number> = {};
+for (const page of uniquePages) {
+    for (const tag of page.data.tags) {
+        tagCountMap[tag] = (tagCountMap[tag] || 0) + 1;
+    }
+}
+const sortedTags = Object.entries(tagCountMap).sort(([a], [b]) => a.localeCompare(b, locale));
+const tagMap = getTagMap(uniquePages, locale);
+---
+<MainLayout
+    title={t('pages.title')}
+    description={t('pages.description')}
+    locale={locale}
+    type="other"
+    alternateLinks={alternateLinks}
+    showSubpanel={false}
+>
+    {sortedTags.length > 0 && (
+        <div class="tag-filter-section">
+            <div class="tag-filter-header">
+                <i class="fas fa-tag"></i>
+                {t('pages.filterByTag', locale)}
+            </div>
+            <div class="tag-filter-controls">
+                <div class="filter-mode-toggle" role="group">
+                    <button id="filter-mode-and" type="button">
+                        AND
+                    </button>
+                    <button id="filter-mode-or" type="button">
+                        OR
+                    </button>
+                </div>
+                <button id="clear-filters" type="button">
+                    <i class="fas fa-xmark"></i>
+                    {t('pages.clearFilters', locale)}
+                </button>
+            </div>
+            <div class="tag-filter-chips">
+                {
+                    sortedTags.map(([tag, count]) => (
+                        <button class="tag-filter-chip" data-tag={tag}>
+                            #{tag}
+                            <span class="tag-count">({count})</span>
+                        </button>
+                    ))
+                }
+            </div>
+            <p class="tag-filter-status" id="tag-filter-status" hidden></p>
+        </div>
+    )}
+
+    <div class="listpage-header">
+        <div class="listpage-counter">
+            {uniquePages.length} {t('count.pages', locale)}
+        </div>
+    </div>
+    <div class="listpage-content">
+        <ul class="listpage-list">
+            {uniquePages.map((page) => (
+                <ListPageItem page={page} locale={locale} />
+            ))}
+        </ul>
+    </div>
+</MainLayout>

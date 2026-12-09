@@ -70,6 +70,10 @@ export const structuralKeys = [
     'tagpage.title',
     'tagpage.description',
 
+    'pages.title',
+    'pages.description',
+    'pages.filterByTag',
+    'pages.clearFilters',
 
     '404.title',
     '404.description',

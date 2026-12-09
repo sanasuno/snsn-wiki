@@ -37,9 +37,6 @@ export const ja = {
 
     'meta.created': '作成日',
     'meta.updated': '更新日',
-
-    '404.title': '404',
-    '404.description': 'ページが見つかりません',
     
     'subpanel.open': '目次を開く',
     'subpanel.close': '目次を閉じる',
@@ -74,7 +71,15 @@ export const ja = {
     'categorypage.directpages': '直下ページ',
 
     'tagpage.title': 'タグ',
-    'tagpage.description': 'タグページです。',
+    'tagpage.description': 'タグページです.',
+    
+    'pages.title': 'ページ一覧',
+    'pages.description': 'ページ一覧です。',
+    'pages.filterByTag': 'タグで絞り込み',
+    'pages.clearFilters': 'フィルターをクリア',
+
+    '404.title': '404',
+    '404.description': 'ページが見つかりません',
     
     ...jaCustom
 } satisfies Record<TranslationKey, string>;

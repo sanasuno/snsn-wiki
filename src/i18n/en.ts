@@ -72,6 +72,11 @@ export const en = {
     'tagpage.title': 'Tag',
     'tagpage.description': 'Tag page',
 
+    'pages.title': 'Pages',
+    'pages.description': 'Page list',
+    'pages.filterByTag': 'Filter by tag',
+    'pages.clearFilters': 'Clear filters',
+
     '404.title': '404',
     '404.description': 'Page not found',
     

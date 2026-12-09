@@ -73,6 +73,11 @@ export const eo = {
     'tagpage.title': 'Etikedo',
     'tagpage.description': 'Etikeda paĝo',
 
+    'pages.title': 'Paĝoj',
+    'pages.description': 'Paĝa listo',
+    'pages.filterByTag': 'Filtri per etikedo',
+    'pages.clearFilters': 'Viŝi filtrilojn',
+
     '404.title': '404',
     '404.description': 'Paĝo ne trovita',
     
