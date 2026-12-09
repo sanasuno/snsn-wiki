@@ -18,6 +18,8 @@ interface Props {
 const { page, locale } = Astro.props;
 const { title, description, tags, date, updated } = page.data;
 const shown = updated ?? date;
+const pageLocale = getLocale(page.id);
+const isFallback = pageLocale !== locale;
 ```
 - 表示する日付は、更新日があれば更新日、なければ作成日です。
 

@@ -27,6 +27,7 @@ export const structuralKeys = [
     'sidebar.pages',
 
     'fallback.notice',
+    'fallback.badge',
 
     'breadcrumb.label',
 
@@ -74,6 +75,12 @@ export const structuralKeys = [
     'pages.description',
     'pages.filterByTag',
     'pages.clearFilters',
+    'pages.sort',
+    'pages.sort.title',
+    'pages.sort.created',
+    'pages.sort.updated',
+    'pages.sort.asc',
+    'pages.sort.desc',
 
     '404.title',
     '404.description',

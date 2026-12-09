@@ -62,18 +62,34 @@ const alternateLinks = locales.map((loc) => ({
         </section>
     )}
 
-    <div class="listpage-header">
+    <div class="listpage-header page-toolbar">
         <div class="listpage-counter" id="page-counter" role="status" data-unit={t('count.pages', locale)}>
             {sortedPages.length} {t('count.pages', locale)}
         </div>
+        <div class="page-sort" id="page-sort" data-label-asc={t('pages.sort.asc', locale)} data-label-desc={t('pages.sort.desc', locale)} hidden>
+            <label for="page-sort-key">
+                {t('pages.sort', locale)}
+            </label>
+            <select id="page-sort-key">
+                <option value="title">{t('pages.sort.title', locale)}</option>
+                <option value="created">{t('pages.sort.created', locale)}</option>
+                <option value="updated">{t('pages.sort.updated', locale)}</option>
+            </select>
+            <button type="button" id="sort-order">
+                <i class="fas fa-arrow-up-wide-short" aria-hidden="true"></i>
+                <span></span>
+            </button>
+        </div>
     </div>
     <div class="listpage-content">
-        <ul class="listpage-item-list">
+        <ul class="listpage-item-list" id="page-list">
             {sortedPages.map((page) => <ListPageItem page={page} locale={locale} />)}
         </ul>
     </div>
     <script>
         import { setupPageFilter } from '@scripts/pageFilter';
+        import { setupPageSort } from '@scripts/pageSort';
         setupPageFilter();
+        setupPageSort();
     </script>
 </MainLayout>

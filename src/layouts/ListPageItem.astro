@@ -4,8 +4,8 @@
  * 一覧ページ用のページ項目
  */
 import type { CollectionEntry } from 'astro:content';
-import type { Locale } from '@lib/i18n';
-import { getWikiUrl, getTagUrl } from '@lib/path';
+import { t, type Locale } from '@lib/i18n';
+import { getWikiUrl, getTagUrl, getLocale } from '@lib/path';
 import { formatDate } from '@lib/date';
 
 interface Props {
@@ -15,11 +15,22 @@ interface Props {
 const { page, locale } = Astro.props;
 const { title, description, tags, date, updated } = page.data;
 const shown = updated ?? date;
+
+// 表示ロケールに記事がなく、別ロケールの記事で代替しているか
+const pageLocale = getLocale(page.id);
+const isFallback = pageLocale !== locale;
+const contentLang = isFallback ? pageLocale : undefined;
 ---
-<li class="listpage-item" data-tags={JSON.stringify(tags)}>
+<li
+    class="listpage-item"
+    data-tags={JSON.stringify(tags)}
+    data-title={title}
+    data-date={date?.getTime()}
+    data-updated={shown?.getTime()}
+>
     <div class="listpage-item-left">
         <div class="listpage-item-content">
-            <a href={getWikiUrl(page.id, locale)} class="listpage-item-title">
+            <a href={getWikiUrl(page.id, locale)} class="listpage-item-title" lang={contentLang}>
                 <i class="far fa-file-lines" aria-hidden="true"></i>
                 {title}
             </a>
@@ -30,8 +41,14 @@ const shown = updated ?? date;
                     ))}
                 </div>
             )}
+            {isFallback && (
+                <span class="listpage-item-fallback" title={t('fallback.notice', locale)}>
+                    <i class="fas fa-language" aria-hidden="true"></i>
+                    {t('fallback.badge', locale)}: <span lang={pageLocale}>{t('lang.name', pageLocale)}</span>
+                </span>
+            )}
         </div>
-        {description && <p class="listpage-item-description">{description}</p>}
+        {description && <p class="listpage-item-description" lang={contentLang}>{description}</p>}
     </div>
     {shown && (
         <div class="listpage-item-right">

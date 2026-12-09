@@ -30,6 +30,7 @@ export const ja = {
     'sidebar.pages': 'ページ',
 
     'fallback.notice': 'このページには現在日本語訳がありません。',
+    'fallback.badge': '未翻訳',
 
     'breadcrumb.label': 'パンくずリスト',
 
@@ -77,6 +78,12 @@ export const ja = {
     'pages.description': 'ページ一覧です。',
     'pages.filterByTag': 'タグで絞り込み',
     'pages.clearFilters': 'フィルターをクリア',
+    'pages.sort': '並び替え',
+    'pages.sort.title': 'タイトル',
+    'pages.sort.created': '作成日',
+    'pages.sort.updated': '更新日',
+    'pages.sort.asc': '昇順',
+    'pages.sort.desc': '降順',
 
     '404.title': '404',
     '404.description': 'ページが見つかりません',

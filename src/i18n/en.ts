@@ -29,6 +29,7 @@ export const en = {
     'sidebar.pages': 'Pages',
     
     'fallback.notice': 'This page does not have an English translation yet.',
+    'fallback.badge': 'Untranslated',
     
     'breadcrumb.label': 'Breadcrumb',
     
@@ -76,6 +77,12 @@ export const en = {
     'pages.description': 'Page list',
     'pages.filterByTag': 'Filter by tag',
     'pages.clearFilters': 'Clear filters',
+    'pages.sort': 'Sort',
+    'pages.sort.title': 'Title',
+    'pages.sort.created': 'Created',
+    'pages.sort.updated': 'Updated',
+    'pages.sort.asc': 'Ascending',
+    'pages.sort.desc': 'Descending',
 
     '404.title': '404',
     '404.description': 'Page not found',

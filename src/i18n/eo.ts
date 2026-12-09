@@ -30,6 +30,7 @@ export const eo = {
     'sidebar.pages': 'Paĝoj',
     
     'fallback.notice': 'Ĉi tiu paĝo ankoraŭ ne havas esperantan tradukon.',
+    'fallback.badge': 'Ne tradukita',
     
     'breadcrumb.label': 'Navigada vojo',
     
@@ -77,6 +78,12 @@ export const eo = {
     'pages.description': 'Paĝa listo',
     'pages.filterByTag': 'Filtri per etikedo',
     'pages.clearFilters': 'Viŝi filtrilojn',
+    'pages.sort': 'Ordigi laŭ',
+    'pages.sort.title': 'Titolo',
+    'pages.sort.created': 'Kreita',
+    'pages.sort.updated': 'Ĝisdatigita',
+    'pages.sort.asc': 'Kreskante',
+    'pages.sort.desc': 'Malkreskante',
 
     '404.title': '404',
     '404.description': 'Paĝo ne trovita',

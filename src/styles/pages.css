@@ -67,3 +67,52 @@
 .tag-filter-chips .tag-filter-chip {
     border-radius: 999px;
 }
+
+.page-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+}
+
+.page-toolbar .listpage-counter {
+    margin: 0;
+}
+
+.page-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+}
+
+.page-sort :is(select, button) {
+    padding: 4px 8px;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.page-sort button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.page-sort button:hover {
+    background-color: var(--color-bg-hover);
+    border-color: var(--color-border-hover);
+}
+
+.page-sort :is(select, button):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
