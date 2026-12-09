@@ -481,6 +481,10 @@ ul.listpage-item-list {
     gap: 4px;
 }
 
+li.listpage-item[hidden] {
+    display: none;
+}
+
 li.listpage-item {
     margin: 4px 0;
     padding: 0;

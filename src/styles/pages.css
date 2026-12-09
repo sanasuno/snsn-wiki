@@ -81,6 +81,10 @@
     margin: 0;
 }
 
+.page-sort[hidden] {
+    display: none;
+}
+
 .page-sort {
     display: flex;
     align-items: center;

@@ -2,16 +2,16 @@
  * @scripts/pageSort.ts
  * ページ一覧の並び替え
  */
-type SortKey = 'title' | 'date' | 'updated';
+type SortKey = 'title' | 'created' | 'updated';
 type SortOrder = 'asc' | 'desc';
 
 /** キーを切り替えたときの既定の向き（日付は新しい順） */
-const defaultOrder: Record<SortKey, SortOrder> = { title: 'asc', date: 'desc', updated: 'desc' };
+const defaultOrder: Record<SortKey, SortOrder> = { title: 'asc', created: 'desc', updated: 'desc' };
 
 export function setupPageSort() {
     const bar = document.getElementById('page-sort');
     const list = document.getElementById('page-list');
-    const keySelect = document.getElementById('sort-key');
+    const keySelect = document.getElementById('page-sort-key');
     const orderButton = document.getElementById('sort-order');
     if (
         !bar || !list ||
@@ -24,7 +24,7 @@ export function setupPageSort() {
     const items = [...list.querySelectorAll<HTMLElement>(':scope > .listpage-item')].map((el) => ({
         el,
         title: el.dataset.title ?? '',
-        date: toTime(el.dataset.date),
+        created: toTime(el.dataset.date),
         updated: toTime(el.dataset.updated),
     }));
     const icon = orderButton.querySelector('i');
