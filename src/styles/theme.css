@@ -34,12 +34,12 @@
     /* 背景色 */
     --color-bg: #f0f0f0;
     --color-bg-hover: #e0e0e0;
-    --color-bg-accent: #c8e6c9;
-    --color-bg-accent-hover: #a5d6a7;
     --color-bg-secondary: #f5f5f5;
     --color-bg-secondary-hover: #e8e8e8;
     --color-bg-tertiary: #f0f0f0;
     --color-bg-tertiary-hover: #e0e0e0;
+    --color-bg-accent: #c8e6c9;
+    --color-bg-accent-hover: #a5d6a7;
     --color-bg-code: #f8f8f8;
 
     /* 文字色 */
@@ -84,12 +84,12 @@
     /* 背景 */
     --color-bg: #1a1a1a;
     --color-bg-hover: #2a2a2a;
-    --color-bg-accent: #1f3a2b;
-    --color-bg-accent-hover: #1a3224;
     --color-bg-secondary: #2a2a2a;
     --color-bg-secondary-hover: #3a3a3a;
     --color-bg-tertiary: #1a1a1a;
     --color-bg-tertiary-hover: #2a2a2a;
+    --color-bg-accent: #1f3a2b;
+    --color-bg-accent-hover: #1a3224;
     --color-bg-code: #1e1e1e;
 
     /* 文字色 */

@@ -64,7 +64,7 @@ const wikiLinkReload = {
     hooks: {
         'astro:server:setup': ({ server }: HookParameters<'astro:server:setup'>) => {
             const onChange = (file: string) => {
-                if (!/src[\\/]content[\\/]wiki[\\/].+\.mdx?$/.test(file)) return;
+                if (!/src[\\/]content[\\/]wiki[\\/].+\.(md|mdx)$/.test(file)) return;
                 resetCache();
                 for (const env of Object.values(server.environments)) env.moduleGraph.invalidateAll();
                 server.ws.send({ type: 'full-reload' });

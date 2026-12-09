@@ -31,7 +31,16 @@ const tag = z.string()
 ```
 1. タグが文字列であることを要求します。
 2. NFKC 正規化し、英字を小文字に変換して、先頭と末尾の空白を削除します。
-3. 空文字列、`.` および `..` 、特殊文字を含むタグを禁止します。
+3. 空文字列、`.` および `..` 、特殊文字（`/ \ ? # % : * " < > |` および制御文字）を含むタグを禁止します。
+
+## optionalDate
+日付の変換・検証を行う処理です。
+```ts
+const optionalDate = z.preprocess((v) => v ?? undefined, z.coerce.date().optional());
+```
+1. `null` を `undefined` に変換します。
+2. 日付として解釈できる値を `Date` オブジェクトに変換します。
+3. 日付として解釈できない値を `undefined` に変換します。
 
 ## wiki
 ウィキページのコレンクション定義です。
@@ -45,7 +54,6 @@ loader: glob({
     generateId: ({ entry }) => entry.replace(/\.(md|mdx)$/, '')
 }),
 ```
-
 #### base
 読み込むファイルのあるディレクトリです。
 ```ts
@@ -58,7 +66,7 @@ base: './src/content/wiki',
 ```ts
 pattern: '**/*.{md,mdx}',
 ```
-`wiki` 配下にあるすべての Markdown および MDX ファイルを対象とします。
+`wiki` 配下にあるすべての .md および .mdx ファイルを対象とします。
 
 #### generateId
 各記事に対して一意の ID を生成する関数です。`entry` が対象ファイルのパスを表します。
@@ -76,8 +84,8 @@ schema: z.strictObject({
     order: z.number().default(99999999),
     aliases: z.array(z.string()).default([]),
     tags: z.array(tag).default([]).transform((tags) => [...new Set(tags)]),
-    date: z.coerce.date().optional(),
-    updated: z.coerce.date().optional(),
+    date: optionalDate,
+    updated: optionalDate,
     draft: z.boolean().default(false),
     showSubpanel: z.boolean().default(true),
     isSubpage: z.boolean().default(false),

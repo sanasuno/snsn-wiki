@@ -2,6 +2,7 @@
 title: PostCSS
 description: PostCSS を用いた部分の開発メモです。
 order: 1
+aliases: [layout.tokens.json, postcss.config.cjs]
 tags: [CSS, レイアウト]
 date: 2026-10-30
 updated: 2026-12-07
@@ -10,7 +11,6 @@ updated: 2026-12-07
 
 ## layout.tokens.json
 各部位の画面幅トークンを定義するファイルです。
-
 ```json
 {
     "contentMaxWidth": 1200,
@@ -26,7 +26,6 @@ updated: 2026-12-07
     }
 }
 ```
-
 - `contentMaxWidth` : メインコンテンツの最大幅です。
 - `contentMinWidth` : メインコンテンツの最小幅です。
 - `sidebarWidth` : サイドバーの幅です。
@@ -40,21 +39,18 @@ updated: 2026-12-07
 
 ### tokens
 トークンをインポートします。
-
 ```cjs
 const tokens = require('./src/layout.tokens.json');
 ```
 
 ### px
 数値を px 単位に変換するヘルパーです。
-
 ```cjs
 const px = (n) => `${n}px`;
 ```
 
 ### subpanelAt
 3カラム（sidebar + 本文 + subpanel）が収まる最小幅です。
-
 ```cjs
 const subpanelAt =
     tokens.sidebarWidth +
@@ -65,7 +61,6 @@ const subpanelAt =
 
 ### noSubpanelAt
 サブパネルなしのページで wide padding が収まる最小幅です。
-
 ```cjs
 const noSubpanelAt =
     tokens.sidebarWidth +
@@ -78,7 +73,6 @@ const noSubpanelAt =
 
 #### `@custom-media` 注入
 `root.prepend` で全 CSS ファイルにカスタムメディア定義を注入します。
-
 ```cjs
 root.prepend(
     new AtRule({ name: 'custom-media', params: `--subpanel-collapsed (width < ${px(subpanelAt)})` }),
@@ -87,7 +81,6 @@ root.prepend(
     new AtRule({ name: 'custom-media', params: `--header-compact (width <= ${px(tokens.headerLabelBreakpoint)})` })
 );
 ```
-
 - `--subpanel-collapsed` : サブパネルが折りたたまれていることを示すカスタムメディアです。
 - `--nosub-narrow` : サブパネルなしのレイアウトで wide パディングが収まらない幅であることを示すカスタムメディアです。
 - `--sidebar-collapsed` : サイドバーが折りたたまれていることを示すカスタムメディアです。
@@ -95,7 +88,6 @@ root.prepend(
 
 #### `:root` の寸法変数注入
 `theme.css` に `:root` の寸法変数を注入します。
-
 ```cjs
 if (/src[\\/]styles[\\/]theme\.css$/.test(root.source?.input.file ?? '')) {
     const decls = {
@@ -118,7 +110,6 @@ if (/src[\\/]styles[\\/]theme\.css$/.test(root.source?.input.file ?? '')) {
 
 #### プラグイン指定
 `PostCSS` のプラグインとして指定します。
-
 ```cjs
 layoutTokens.postcss = true;
 module.exports = {

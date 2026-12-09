@@ -21,8 +21,8 @@ const CATEGORY_COLORS = [
 
 /** ノード半径（被リンク数に応じて大きくなる） */
 const radius = (n: Node) => 7 + Math.min(n.linkCount * 1.5, 14);
-/** 最上位カテゴリでグルーピングする */
-const groupOf = (n: Node) => n.category.split('/')[0] ?? '';
+/** カテゴリでグルーピングする */
+const groupOf = (n: Node) => n.category.split('/').at(-1) ?? '';
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 
 async function main() {
