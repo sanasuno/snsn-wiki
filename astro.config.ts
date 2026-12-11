@@ -102,7 +102,7 @@ export default defineConfig({
         sitemap({
             filter: (page) => {
                 const path = relativePath(page);
-                if (/(^|\/)404$/.test(path) || path === '' || locales.includes(path)) return false;
+                if (/(^|\/)404$/.test(path) || path === '') return false;
                 let slugs: Set<string> | undefined;
                 const getSlugs = () => (slugs ??= buildCache().slugs);
                 const m = path.match(/^([^/]+)\/wiki(?:\/(.*))?$/);

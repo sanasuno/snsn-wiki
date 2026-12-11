@@ -159,6 +159,22 @@ export function getCategoryId(page: CollectionEntry<'wiki'>, pages: CollectionEn
 }
 
 /**
+ * 直下のサブページを返す関数
+ * @param parentId 親ページのID
+ * @param pages 公開ページ全体
+ * @param locale 表示ロケール
+ * @returns order → タイトル順のサブページ配列
+ */
+export function getSubpages(parentId: string, pages: CollectionEntry<'wiki'>[], locale: Locale): CollectionEntry<'wiki'>[] {
+    const parentSlug = getNormalizedSlug(parentId);
+    return getUniquePagesByLocale(pages, locale)
+        .filter((p) => p.data.isSubpage
+            && getNormalizedSlug(p.id) !== parentSlug
+            && getParentSlug(p.id) === parentSlug)
+        .sort((a, b) => (a.data.order - b.data.order) || a.data.title.localeCompare(b.data.title, locale));
+}
+
+/**
  * 指定されたスラッグとロケールに対応するページを検索する関数
  * @param slug スラッグ
  * @param locale ロケール

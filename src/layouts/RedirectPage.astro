@@ -5,7 +5,7 @@
  * クローラーは meta refresh を辿らないことがあるため、転送元にも OGP を出力する
  */
 import { t, locales, type Locale } from '@lib/i18n';
-import { getLocaleBaseUrl, getWikiBaseUrl } from '@lib/path';
+import { getLocaleBaseUrl } from '@lib/path';
 
 interface Props {
     locale: Locale;
@@ -13,9 +13,9 @@ interface Props {
 }
 
 const { locale, usePreference = false } = Astro.props;
-const targets = Object.fromEntries(locales.map((l) => [l, getWikiBaseUrl(l)]));
+const targets = Object.fromEntries(locales.map((l) => [l, getLocaleBaseUrl(l)]));
 
-const targetPath = getWikiBaseUrl(locale);
+const targetPath = getLocaleBaseUrl(locale);
 const targetUrl = new URL(targetPath, Astro.url).href;
 const imageUrl = new URL(`${getLocaleBaseUrl(locale)}og/index.png`, Astro.url).href;
 const siteTitle = t('site.title', locale);

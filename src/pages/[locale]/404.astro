@@ -5,7 +5,7 @@
  */
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { t, locales, type Locale } from '@lib/i18n';
-import { getWikiBaseUrl } from '@lib/path';
+import { getLocaleBaseUrl } from '@lib/path';
 import MainLayout from '@layouts/MainLayout.astro';
 
 export const getStaticPaths = () => {
@@ -36,5 +36,5 @@ const alternateLinks = locales.map((loc) => ({
     noindex
 >
     <p>{t('404.description', locale)}</p>
-    <p><a href={getWikiBaseUrl(locale)}>{t('homepage.title', locale)}</a></p>
+    <p><a href={getLocaleBaseUrl(locale)}>{t('homepage.title', locale)}</a></p>
 </MainLayout>

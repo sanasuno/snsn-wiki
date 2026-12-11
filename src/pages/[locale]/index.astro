@@ -24,12 +24,10 @@ const alternateLinks = locales.map((loc) => ({
 
 const wikiPages = await getPublishedWikiPages();
 const uniqueWikiPages = getUniquePagesByLocale(wikiPages, locale);
-const recentWikiPages = [...uniqueWikiPages]
-    .sort((a, b) => {
-        const aDate = a.data.updated || a.data.date || new Date(0);
-        const bDate = b.data.updated || b.data.date || new Date(0);
-        return bDate.getTime() - aDate.getTime();
-    })
+const timeOf = (p: (typeof uniqueWikiPages)[number]) => (p.data.updated ?? p.data.date)?.getTime();
+const recentWikiPages = uniqueWikiPages
+    .filter((p) => timeOf(p) !== undefined)
+    .sort((a, b) => timeOf(b)! - timeOf(a)!)
     .slice(0, 10);
 ---
 <MainLayout
@@ -42,11 +40,11 @@ const recentWikiPages = [...uniqueWikiPages]
     { recentWikiPages.length > 0 && (
         <div class="home-page-recent">
             <h2>{t('homepage.recent', locale)}</h2>
-            <div class="home-page-recent-list">
+            <ul class="listpage-item-list">
                 {recentWikiPages.map((page) => (
                     <ListPageItem page={page} locale={locale} />
                 ))}
-            </div>
+            </ul>
         </div>
     )}
 </MainLayout>
