@@ -59,6 +59,7 @@ export const structuralKeys = [
     
     'homepage.title',
     'homepage.description',
+    'homepage.recent',
 
     'count.pages',
     'count.categories',

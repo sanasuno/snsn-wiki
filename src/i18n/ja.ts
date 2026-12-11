@@ -62,6 +62,7 @@ export const ja = {
     
     'homepage.title': 'ホーム',
     'homepage.description': 'ホームページです。',
+    'homepage.recent': '最近の更新',
 
     'count.pages': 'ページ',
     'count.categories': 'カテゴリ',

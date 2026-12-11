@@ -29,7 +29,7 @@ export const sidebarNavItems: SidebarNavSection[] = [
     {
         titleKey: 'sidebar.quickLinks',
         items: [
-            { path: '/wiki', i18nKey: 'sidebar.home', icon: 'fas fa-house', exact: true },
+            { path: '/', i18nKey: 'sidebar.home', icon: 'fas fa-house', exact: true },
             { path: '/category', i18nKey: 'sidebar.category', icon: 'fas fa-folder' },
             { path: '/tag', i18nKey: 'sidebar.tag', icon: 'fas fa-tags' },
             { path: '/pages', i18nKey: 'pages.title', icon: 'fas fa-list' },

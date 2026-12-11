@@ -3,8 +3,11 @@
  * ./src/pages/[locale]/index.astro
  * トップページ
  */
-import { locales, type Locale } from '@lib/i18n';
-import RedirectPage from '@layouts/RedirectPage.astro';
+import { t, locales, type Locale } from '@lib/i18n';
+import { getLocalePathUrl } from '@lib/path';
+import MainLayout from '@layouts/MainLayout.astro';
+import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import ListPageItem from '@layouts/ListPageItem.astro';
 
 export const getStaticPaths = () => {
     return locales.map((locale) => ({
@@ -13,5 +16,37 @@ export const getStaticPaths = () => {
 };
 
 const locale = Astro.params.locale as Locale;
+
+const alternateLinks = locales.map((loc) => ({
+    locale: loc,
+    href: getLocalePathUrl(loc, ''),
+}));
+
+const wikiPages = await getPublishedWikiPages();
+const uniqueWikiPages = getUniquePagesByLocale(wikiPages, locale);
+const recentWikiPages = [...uniqueWikiPages]
+    .sort((a, b) => {
+        const aDate = a.data.updated || a.data.date || new Date(0);
+        const bDate = b.data.updated || b.data.date || new Date(0);
+        return bDate.getTime() - aDate.getTime();
+    })
+    .slice(0, 10);
 ---
-<RedirectPage locale={locale} />
+<MainLayout
+    title={t('homepage.title', locale)}
+    description={t('homepage.description', locale)}
+    locale={locale}
+    type="home"
+    alternateLinks={alternateLinks}
+>
+    { recentWikiPages.length > 0 && (
+        <div class="home-page-recent">
+            <h2>{t('homepage.recent', locale)}</h2>
+            <div class="home-page-recent-list">
+                {recentWikiPages.map((page) => (
+                    <ListPageItem page={page} locale={locale} />
+                ))}
+            </div>
+        </div>
+    )}
+</MainLayout>

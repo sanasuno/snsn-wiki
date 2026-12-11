@@ -12,7 +12,7 @@ import { formatDate } from '@lib/date';
 interface Props {
     title: string;
     locale: Locale;
-    type: 'wiki' | 'category' | 'tag' | 'list' | 'other';
+    type: 'home' | 'wiki' | 'category' | 'tag' | 'list' | 'other';
     tags?: string[];
     date?: Date;
     updated?: Date;
@@ -49,29 +49,6 @@ const wikiPages = await getPublishedWikiPages();
 const self = type === 'wiki' ? wikiPages.find((p) => p.id === id) : undefined;
 const categoryId = self ? getCategoryId(self, wikiPages) : undefined;
 
-const categoryCrumbs: Crumb[] = categoryId
-    ? getCategoryArray(categoryId).map((path) => ({
-        kind: 'category',
-        label: translateCategory(path, locale),
-        href: getCategoryUrl(locale, path),
-    }))
-    : [];
-
-const crumbs: Crumb[] = [
-    {
-        kind: 'home',
-        label: t('homepage.title', locale),
-        href: ensureTrailingSlash(wikiBaseUrl)
-    },
-    ...categoryCrumbs,
-    ...(isWikiRoot ? [] : [{ kind: 'page', label: title, href: '' } as Crumb]),
-];
-const crumbIcons = {
-    home: 'fas fa-house',
-    category: 'fas fa-folder',
-    page: 'far fa-file',
-}
-
 const currentPath = getCurrentPath(Astro.url);
 
 const categoryString = categoryId ? getCategory(categoryId) : '';
@@ -89,6 +66,33 @@ const parentLabel = type === 'wiki'
         : type === 'tag'
             ? t('tagpage.title', locale)
             : '';
+
+const isParentPage = type === 'wiki' && wikiPages.find((p) => p.id.startsWith(id + '/') && !p.id.includes('/_'));
+const subpages = type === 'wiki' && isParentPage ? wikiPages.filter((p) => p.id.startsWith(id + '/') && !p.id.includes('/_')) : [];
+
+const categoryCrumbs: Crumb[] = categoryId
+    ? getCategoryArray(categoryId).map((path) => ({
+        kind: 'category',
+        label: translateCategory(path, locale),
+        href: getCategoryUrl(locale, path),
+    }))
+    : [];
+
+const crumbs: Crumb[] = [
+    {
+        kind: 'home',
+        label: t('homepage.title', locale),
+        href: ensureTrailingSlash(wikiBaseUrl)
+    },
+    ...categoryCrumbs,
+    ...(isSubpage ? [{ kind: 'page', label: parentPage?.data.title ?? '', href: parentHref } as Crumb] : []),
+    ...(isWikiRoot ? [] : [{ kind: 'page', label: title, href: '' } as Crumb]),
+];
+const crumbIcons = {
+    home: 'fas fa-house',
+    category: 'fas fa-folder',
+    page: 'far fa-file',
+}
 ---
 <main class="main-content" id="main-content" tabindex="-1">
     {isFallback && (
@@ -128,10 +132,22 @@ const parentLabel = type === 'wiki'
         </h1>
         {isSubpage && parentHref && (
             <div class="subpage-back">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
                 <a href={parentHref}>
-                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
                     {parentLabel}
                 </a>
+            </div>
+        )}
+        {isParentPage && (
+            <div class="subpages">
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                <ul>
+                    {subpages.map((page) => (
+                        <li>
+                            <a href={getWikiUrl(page.id, locale)}>{page.data.title}</a>
+                        </li>
+                    ))}
+                </ul>
             </div>
         )}
         {((type === 'wiki' && id) || date || updated) && (

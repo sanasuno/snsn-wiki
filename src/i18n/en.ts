@@ -61,6 +61,7 @@ export const en = {
     
     'homepage.title': 'Home',
     'homepage.description': 'Home page',
+    'homepage.recent': 'Recent updates',
 
     'count.pages': 'page(s)',
     'count.categories': 'category(ies)',

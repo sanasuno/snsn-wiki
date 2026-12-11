@@ -62,6 +62,7 @@ export const eo = {
     
     'homepage.title': 'Hejmo',
     'homepage.description': 'Hejma paĝo',
+    'homepage.recent': 'Lastaj ĝisdatigoj',
 
     'count.pages': 'paĝo(j)',
     'count.categories': 'kategorio(j)',
