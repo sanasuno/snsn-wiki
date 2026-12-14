@@ -20,6 +20,8 @@ export const en = {
     'header.nav.tag': 'Tags',
     'header.nav.graph': 'Graph',
     
+    'search.placeholder': 'Search',
+    
     'sidebar.nav.title': 'Sidebar',
     'sidebar.quickLinks': 'Quick Links',
     'sidebar.home': 'Home',

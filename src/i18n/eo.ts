@@ -20,6 +20,8 @@ export const eo = {
     'header.nav.category': 'Kategorio',
     'header.nav.tag': 'Etikedoj',
     'header.nav.graph': 'Grafiko',
+    
+    'search.placeholder': 'Serĉi',
 
     'sidebar.nav.title': 'Flanka Strio',
     'sidebar.quickLinks': 'Rapidaj Ligiloj',

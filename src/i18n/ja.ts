@@ -21,6 +21,8 @@ export const ja = {
     'header.nav.tag': 'タグ',
     'header.nav.graph': 'グラフ',
 
+    'search.placeholder': '検索',
+
     'sidebar.nav.title': 'サイドバー',
     'sidebar.quickLinks': 'クイックリンク',
     'sidebar.home': 'ホーム',

@@ -18,6 +18,8 @@ export const structuralKeys = [
     'header.nav.tag',
     'header.nav.graph',
 
+    'search.placeholder',
+
     'sidebar.nav.title',
     'sidebar.quickLinks',
     'sidebar.home',

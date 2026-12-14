@@ -33,6 +33,12 @@ const navItems = headerNavItems.map((item) => ({
     <a href={localeBaseUrl} class="header-site-title">
         {t('site.title', locale)}
     </a>
+
+    <div class="header-search" id="header-search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input type="search" class="header-search-input" placeholder={t('search.placeholder', locale)} />
+        <ul class="header-search-dropdown" id="header-search-dropdown" hidden> </ul>
+    </div>
     
     <nav class="header-nav" aria-label={t('header.nav.title', locale)}>
         {navItems.map((item) => (
