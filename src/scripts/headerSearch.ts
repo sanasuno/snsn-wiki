@@ -10,7 +10,7 @@ const root = document.getElementById('header-search');
 const input = root?.querySelector('.header-search-input') as HTMLInputElement;
 const dropdown = root?.querySelector('.header-search-dropdown') as HTMLUListElement;
 const locale = (root?.getAttribute('data-locale') || defaultLocale) as Locale;
-const indexUrl = `${getLocaleBaseUrl(locale)}/search-index.json`;
+const indexUrl = `${getLocaleBaseUrl(locale)}/api/search/search.json`;
 let index: SearchEntry[] = [];
 
 async function loadIndex() {
