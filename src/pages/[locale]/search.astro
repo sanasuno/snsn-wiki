@@ -5,9 +5,7 @@
  */
 import { t, locales, type Locale } from '@lib/i18n';
 import { getLocalePathUrl } from '@lib/path';
-import { searchIndex, type SearchEntry } from '@lib/search';
 import MainLayout from '@layouts/MainLayout.astro';
-import ListPageItem from '@layouts/ListPageItem.astro';
 import '@styles/search.css';
 
 export const getStaticPaths = () =>
@@ -19,8 +17,6 @@ const alternateLinks = locales.map((loc) => ({
     locale: loc,
     href: getLocalePathUrl(loc, 'search'),
 }));
-
-let results: SearchEntry[] = [];
 ---
 <MainLayout
     title={t('search.title', locale)}
@@ -30,22 +26,32 @@ let results: SearchEntry[] = [];
     alternateLinks={alternateLinks}
     showSubpanel={false}
 >
-    <div class="search-container" id="search-container" data-locale={locale}>
-        <div class="search-bar">
+    <div
+        class="search-container"
+        id="search-container"
+        data-locale={locale}
+        data-msg-loading={t('search.loading', locale)}
+        data-msg-error={t('search.error', locale)}
+        data-msg-no-results={t('search.noResults', locale)}
+        data-msg-results-count={t('search.resultsCount', locale)}
+    >
+        <form class="search-bar" role="search" action={getLocalePathUrl(locale, 'search')} method="get">
+            <label class="visually-hidden" for="search-input">{t('search.label', locale)}</label>
             <i class="fas fa-search" aria-hidden="true"></i>
-            <input type="search" class="search-input" placeholder={t('search.placeholder', locale)} />
+            <input
+                type="search"
+                id="search-input"
+                name="q"
+                class="search-input"
+                placeholder={t('search.placeholder', locale)}
+                autocomplete="off"
+            />
             <button type="button" class="search-clear" aria-label={t('search.clear', locale)}>
                 <i class="fas fa-times" aria-hidden="true"></i>
             </button>
-        </div>
-        <p class="search-status" id="search-status" hidden></p>
-        <ul class="search-results" id="search-results">
-            {
-                results.map((result) => (
-                    <ListPageItem page={result.page} locale={locale} />
-                ))
-            }
-        </ul>
+        </form>
+        <p class="search-status" id="search-status" role="status" aria-live="polite" hidden></p>
+        <ul class="search-results" id="search-results"></ul>
     </div>
     <script>
         import '@scripts/searchpage';

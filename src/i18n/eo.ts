@@ -25,6 +25,12 @@ export const eo = {
     'search.description': 'Serĉa paĝo',
     'search.placeholder': 'Serĉi',
     'search.clear': 'Klari',
+    'search.label': 'Serĉi en la vikio',
+    'search.loading': 'Serĉas…',
+    'search.error': 'Ne eblis ŝargi la serĉindekson.',
+    'search.noResults': 'Neniuj kongruaj paĝoj.',
+    'search.resultsCount': '{count} paĝoj trovitaj.',
+    'search.viewAll': 'Vidi ĉiujn rezultojn',
 
     'sidebar.nav.title': 'Flanka Strio',
     'sidebar.quickLinks': 'Rapidaj Ligiloj',

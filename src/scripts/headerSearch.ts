@@ -1,41 +1,139 @@
 /**
  * @scripts/headerSearch.ts
  * ヘッダー検索機能
+ * フォーム送信（Enter）で検索ページへ遷移し、入力中はドロップダウンに
+ * 上位結果を表示する。インデックスは初回フォーカス時に遅延読み込みする。
  */
 import { defaultLocale } from '@i18n/i18n.config';
-import { type Locale } from '@lib/i18n';
-import { getLocaleBaseUrl } from '@lib/path';
-import { highlightMatches, extractSnippet, searchIndex, type SearchEntry } from '@lib/search';
+import type { Locale } from '@lib/i18n';
+import { getLocaleBaseUrl, getLocalePathUrl } from '@lib/path';
+import { extractSnippet, parseSearchIndex, searchIndex, type SearchEntry } from '@lib/search';
+import { appendHighlighted, searchEntryUrl } from '@scripts/searchRender';
 
-const root = document.getElementById('header-search');
-const input = root?.querySelector('.header-search-input') as HTMLInputElement;
-const dropdown = root?.querySelector('.header-search-dropdown') as HTMLUListElement;
-const locale = (root?.getAttribute('data-locale') || defaultLocale) as Locale;
-const indexUrl = `${getLocaleBaseUrl(locale)}/api/search.json`;
+const MAX_DROPDOWN_RESULTS = 8;
 
-let index: SearchEntry[] = [];
+export function setupHeaderSearch(): void {
+    const root = document.getElementById('header-search');
+    const input = root?.querySelector<HTMLInputElement>('.header-search-input');
+    const dropdown = root?.querySelector<HTMLUListElement>('.header-search-dropdown');
+    if (!root || !input || !dropdown) return;
 
-async function loadIndex() {
-    if (index.length > 0) return;
-    try {
-        const response = await fetch(indexUrl);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch search index: ${response.status}`);
-        }
-        index = await response.json();
-    } catch (error) {
-        console.error('[HeaderSearch] Failed to load search index:', error);
+    const locale = (root.getAttribute('data-locale') || defaultLocale) as Locale;
+    const indexUrl = `${getLocaleBaseUrl(locale)}api/search.json`;
+    const noResultsText = root.getAttribute('data-no-results') || '';
+    const viewAllText = root.getAttribute('data-view-all') || '';
+
+    let index: SearchEntry[] | null = null;
+    let loading: Promise<void> | null = null;
+    let activeIndex = -1;
+
+    function loadIndex(): Promise<void> {
+        if (index) return Promise.resolve();
+        loading ??= fetch(indexUrl)
+            .then((response) => {
+                if (!response.ok) throw new Error(`Failed to fetch search index: ${response.status}`);
+                return response.json();
+            })
+            .then((json) => {
+                index = parseSearchIndex(json);
+            })
+            .catch((error) => {
+                console.error('[HeaderSearch] Failed to load search index:', error);
+                index = [];
+            });
+        return loading;
     }
-}
 
-function openDropdown() {
-    dropdown.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-}
+    function closeDropdown(): void {
+        dropdown!.hidden = true;
+        input!.setAttribute('aria-expanded', 'false');
+        input!.removeAttribute('aria-activedescendant');
+        activeIndex = -1;
+    }
 
-function closeDropdown() {
-    dropdown.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-}
+    function setActive(next: number): void {
+        const options = dropdown!.querySelectorAll<HTMLElement>('[role="option"]');
+        if (options.length === 0) return;
+        activeIndex = (next + options.length) % options.length;
+        options.forEach((option, i) => {
+            option.setAttribute('aria-selected', i === activeIndex ? 'true' : 'false');
+            option.classList.toggle('is-active', i === activeIndex);
+        });
+        input!.setAttribute('aria-activedescendant', options[activeIndex].id);
+    }
 
-loadIndex();
+    function render(query: string): void {
+        dropdown!.replaceChildren();
+        activeIndex = -1;
+        input!.removeAttribute('aria-activedescendant');
+        if (!query.trim() || !index) {
+            closeDropdown();
+            return;
+        }
+        const results = searchIndex(index, query, MAX_DROPDOWN_RESULTS);
+        if (results.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'header-search-empty';
+            li.textContent = noResultsText;
+            dropdown!.appendChild(li);
+        } else {
+            results.forEach((entry, i) => {
+                const li = document.createElement('li');
+                li.id = `header-search-option-${i}`;
+                li.setAttribute('role', 'option');
+                li.setAttribute('aria-selected', 'false');
+                const a = document.createElement('a');
+                a.href = searchEntryUrl(entry, locale);
+                a.className = 'header-search-result';
+                if (entry.locale !== locale) a.lang = entry.locale;
+                const title = document.createElement('span');
+                title.className = 'header-search-result-title';
+                appendHighlighted(title, entry.title, query);
+                const snippet = document.createElement('span');
+                snippet.className = 'header-search-result-snippet';
+                appendHighlighted(snippet, extractSnippet(entry.excerpt, query, 40), query);
+                a.append(title, snippet);
+                li.appendChild(a);
+                dropdown!.appendChild(li);
+            });
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = `${getLocalePathUrl(locale, 'search')}?q=${encodeURIComponent(query)}`;
+            a.className = 'header-search-view-all';
+            a.textContent = viewAllText;
+            li.appendChild(a);
+            dropdown!.appendChild(li);
+        }
+        dropdown!.hidden = false;
+        input!.setAttribute('aria-expanded', 'true');
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    input.addEventListener('focus', () => {
+        void loadIndex().then(() => render(input.value));
+    });
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            void loadIndex().then(() => render(input.value));
+        }, 150);
+    });
+    input.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            if (dropdown.hidden) return;
+            event.preventDefault();
+            setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+        } else if (event.key === 'Enter' && activeIndex >= 0) {
+            const link = dropdown.querySelectorAll<HTMLAnchorElement>('[role="option"] a')[activeIndex];
+            if (link) {
+                event.preventDefault();
+                window.location.href = link.href;
+            }
+        } else if (event.key === 'Escape') {
+            closeDropdown();
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (!root.contains(event.target as Node)) closeDropdown();
+    });
+}

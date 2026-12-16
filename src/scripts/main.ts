@@ -8,6 +8,7 @@ import { languageSwitch } from '@scripts/languageSwitch';
 import { setUpToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
 import { localizeFallbackLinks } from '@scripts/fallbackLinks';
+import { setupHeaderSearch } from '@scripts/headerSearch';
 
 themeToggle();
 sidebarToggle();
@@ -17,3 +18,4 @@ languageSwitch();
 setUpToc();
 setupSubpanelDrawer();
 localizeFallbackLinks();
+setupHeaderSearch();
