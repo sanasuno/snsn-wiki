@@ -2,13 +2,7 @@
  * @lib/search
  * 検索関連のユーティリティ関数（純関数のみ。ビルド時・クライアント共通）
  */
-<<<<<<< HEAD
 import type { Locale } from '@lib/i18n';
-=======
-import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
-import { type Locale } from '@lib/i18n';
-import type { CollectionEntry } from 'astro:content';
->>>>>>> parent of 4f4d176 (検索)
 
 /**
  * 検索インデックスの1件（DTO）。
@@ -263,7 +257,6 @@ export function escapeRegex(string: string): string {
 }
 
 /**
-<<<<<<< HEAD
  * テキストを「一致部分」と「それ以外」に分割する関数
  * DOM 描画側が textContent / <mark> で安全に組み立てるための土台。
  * @param text テキスト
@@ -290,24 +283,10 @@ export function highlightMatches(text: string, query: string): string {
     return splitMatches(text, query)
         .map((part) => (part.match ? `<mark>${escapeHtml(part.text)}</mark>` : escapeHtml(part.text)))
         .join('');
-=======
- * 検索結果をハイライトする関数
- * @param html HTML文字列
- * @param query 検索クエリ
- * @returns ハイライトされたHTML文字列
- */
-export function highlightMatches(html: string, query: string): string {
-    const escapedHtml = escapeHtml(html);
-    if (!query) return escapedHtml;
-    const escapedQuery = escapeRegex(query);
-    const regex = new RegExp(`(${escapedQuery})`, 'gi');
-    return escapedHtml.replace(regex, '<mark>$1</mark>');
->>>>>>> parent of 4f4d176 (検索)
 }
 
 /**
  * 検索結果のスニペットを抽出する関数
-<<<<<<< HEAD
  * @param text テキスト
  * @param query 検索クエリ（複数語可。最初に見つかった語の周辺を取る）
  * @param contextLength コンテキストの長さ
@@ -325,22 +304,3 @@ export function extractSnippet(text: string, query: string, contextLength: numbe
     const end = Math.min(text.length, best.index + best[0].length + contextLength);
     return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
 }
-=======
- * @param html HTML文字列
- * @param query 検索クエリ
- * @param contextLength コンテキストの長さ
- * @returns スニペット
- */
-export function extractSnippet(html: string, query: string, contextLength: number = 100): string {
-    const escapedHtml = escapeHtml(html);
-    if (!query) return escapedHtml;
-    const escapedQuery = escapeRegex(query);
-    const regex = new RegExp(`(${escapedQuery})`, 'gi');
-    const match = escapedHtml.match(regex);
-    if (!match) return escapedHtml;
-    const index = escapedHtml.indexOf(match[0]);
-    const start = Math.max(0, index - contextLength);
-    const end = Math.min(escapedHtml.length, index + match[0].length + contextLength);
-    return escapedHtml.substring(start, end);
-}
->>>>>>> parent of 4f4d176 (検索)
