@@ -3,13 +3,11 @@
  * 検索関連のユーティリティ関数
  */
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
-import { getWikiUrl } from '@lib/path';
 import { type Locale } from '@lib/i18n';
+import type { CollectionEntry } from 'astro:content';
 
 export interface SearchEntry {
-    url: string;
-    title: string;
-    body: string;
+    page: CollectionEntry<'wiki'>;
     excerpt: string;
 }
 
@@ -52,14 +50,10 @@ export async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
     const wikiPages = await getPublishedWikiPages();
     const uniquePages = getUniquePagesByLocale(wikiPages, locale);
     for (const page of uniquePages) {
-        const url = getWikiUrl(page.id);
-        // TODO: frontmatterとbodyをパースしてインデックスを構築
         const text = mdToText(page.body);
         const excerpt = text.substring(0, 300);
         entries.push({
-            url: url,
-            title: page.data.title,
-            body: text,
+            page: page,
             excerpt: excerpt
         });
     }
@@ -78,8 +72,8 @@ export function searchIndex(index: SearchEntry[], query: string, maxResults: num
     const processedQuery = query.trim().toLowerCase();
     if (!processedQuery) return [];
     const scoredEntries = index.map((entry) => {
-        const titleScore = entry.title.toLowerCase().includes(processedQuery) ? 2 : 0;
-        const bodyScore = entry.body.toLowerCase().includes(processedQuery) ? 1 : 0;
+        const titleScore = entry.page.data.title.toLowerCase().includes(processedQuery) ? 2 : 0;
+        const bodyScore = entry.page.body?.toLowerCase().includes(processedQuery) ? 1 : 0;
         return {
             ...entry,
             score: titleScore + bodyScore

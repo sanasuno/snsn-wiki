@@ -1,5 +1,5 @@
 /**
- * @pages/[locale]/api/search/search.json.ts
+ * @pages/[locale]/api/search.json.ts
  * 検索インデックス生成エンドポイント
  */
 import { locales, type Locale } from '@lib/i18n';

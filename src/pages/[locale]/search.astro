@@ -1,0 +1,53 @@
+---
+/**
+ * ./src/pages/[locale]/search.astro
+ * 検索ページ
+ */
+import { t, locales, type Locale } from '@lib/i18n';
+import { getLocalePathUrl } from '@lib/path';
+import { searchIndex, type SearchEntry } from '@lib/search';
+import MainLayout from '@layouts/MainLayout.astro';
+import ListPageItem from '@layouts/ListPageItem.astro';
+import '@styles/search.css';
+
+export const getStaticPaths = () =>
+    locales.map((locale) => ({ params: { locale }, props: { locale } }));
+
+const { locale } = Astro.props as { locale: Locale };
+
+const alternateLinks = locales.map((loc) => ({
+    locale: loc,
+    href: getLocalePathUrl(loc, 'search'),
+}));
+
+let results: SearchEntry[] = [];
+---
+<MainLayout
+    title={t('search.title', locale)}
+    description={t('search.description', locale)}
+    type="other"
+    locale={locale}
+    alternateLinks={alternateLinks}
+    showSubpanel={false}
+>
+    <div class="search-container" id="search-container" data-locale={locale}>
+        <div class="search-bar">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" class="search-input" placeholder={t('search.placeholder', locale)} />
+            <button type="button" class="search-clear" aria-label={t('search.clear', locale)}>
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <p class="search-status" id="search-status" hidden></p>
+        <ul class="search-results" id="search-results">
+            {
+                results.map((result) => (
+                    <ListPageItem page={result.page} locale={locale} />
+                ))
+            }
+        </ul>
+    </div>
+    <script>
+        import '@scripts/searchpage';
+    </script>
+</MainLayout>

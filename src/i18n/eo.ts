@@ -21,7 +21,10 @@ export const eo = {
     'header.nav.tag': 'Etikedoj',
     'header.nav.graph': 'Grafiko',
     
+    'search.title': 'Serĉi',
+    'search.description': 'Serĉa paĝo',
     'search.placeholder': 'Serĉi',
+    'search.clear': 'Klari',
 
     'sidebar.nav.title': 'Flanka Strio',
     'sidebar.quickLinks': 'Rapidaj Ligiloj',

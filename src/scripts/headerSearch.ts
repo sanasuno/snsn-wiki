@@ -6,11 +6,13 @@ import { defaultLocale } from '@i18n/i18n.config';
 import { type Locale } from '@lib/i18n';
 import { getLocaleBaseUrl } from '@lib/path';
 import { highlightMatches, extractSnippet, searchIndex, type SearchEntry } from '@lib/search';
+
 const root = document.getElementById('header-search');
 const input = root?.querySelector('.header-search-input') as HTMLInputElement;
 const dropdown = root?.querySelector('.header-search-dropdown') as HTMLUListElement;
 const locale = (root?.getAttribute('data-locale') || defaultLocale) as Locale;
-const indexUrl = `${getLocaleBaseUrl(locale)}/api/search/search.json`;
+const indexUrl = `${getLocaleBaseUrl(locale)}/api/search.json`;
+
 let index: SearchEntry[] = [];
 
 async function loadIndex() {
