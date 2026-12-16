@@ -22,6 +22,12 @@ export const structuralKeys = [
     'search.description',
     'search.placeholder',
     'search.clear',
+    'search.label',
+    'search.loading',
+    'search.error',
+    'search.noResults',
+    'search.resultsCount',
+    'search.viewAll',
 
     'sidebar.nav.title',
     'sidebar.quickLinks',

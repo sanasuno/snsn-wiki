@@ -34,11 +34,38 @@ const navItems = headerNavItems.map((item) => ({
         {t('site.title', locale)}
     </a>
 
-    <div class="header-search" id="header-search">
+    <form
+        class="header-search"
+        id="header-search"
+        role="search"
+        action={getLocalePathUrl(locale, 'search')}
+        method="get"
+        data-locale={locale}
+        data-no-results={t('search.noResults', locale)}
+        data-view-all={t('search.viewAll', locale)}
+    >
+        <label class="visually-hidden" for="header-search-input">{t('search.label', locale)}</label>
         <i class="fas fa-search" aria-hidden="true"></i>
-        <input type="search" class="header-search-input" placeholder={t('search.placeholder', locale)} />
-        <ul class="header-search-dropdown" id="header-search-dropdown" hidden> </ul>
-    </div>
+        <input
+            type="search"
+            id="header-search-input"
+            name="q"
+            class="header-search-input"
+            placeholder={t('search.placeholder', locale)}
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="header-search-dropdown"
+            aria-autocomplete="list"
+        />
+        <ul
+            class="header-search-dropdown"
+            id="header-search-dropdown"
+            role="listbox"
+            aria-label={t('search.label', locale)}
+            hidden
+        ></ul>
+    </form>
     
     <nav class="header-nav" aria-label={t('header.nav.title', locale)}>
         {navItems.map((item) => (

@@ -301,3 +301,48 @@
 .language-switcher-arrow {
     font-size: 0.6rem;
 }
+.header-search-result {
+    display: block;
+    padding: 8px 12px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.header-search-result:hover,
+.header-search-dropdown li.is-active .header-search-result {
+    background-color: var(--color-bg-hover);
+}
+
+.header-search-result-title {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.header-search-result-snippet {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-search-empty {
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.header-search-view-all {
+    display: block;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    color: var(--color-accent-text);
+    text-decoration: none;
+    border-top: 1px solid var(--color-border);
+}
+
+.header-search-view-all:hover {
+    background-color: var(--color-bg-hover);
+}
