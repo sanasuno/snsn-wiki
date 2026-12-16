@@ -141,22 +141,25 @@ export function mdToText(md: string | undefined): string {
     if (!md) {
         return '';
     }
+    const inlineCode: string[] = [];
     return md
         .replace(/^[ \t]{0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]{0,3}\1[ \t]*$|(?![\s\S]))/gm, '') // コードブロックを body から外す（code 側に保持）
-        .replace(/`([^`]+)`/g, '$1') // インラインコードは中身を残す
+        .replace(/`([^`]+)`/g, (_, code: string) => `\uE000${inlineCode.push(code) - 1}\uE001`) // インラインコードは中身を残す
         .replace(/\[\[([^\]|#]+)#[^\]|]*\|([^\]]+)\]\]/g, '$2') // アンカー付き表示ラベルを残す
         .replace(/\[\[([^\]|#]+)#[^\]|]*\]\]/g, '$1') // アンカー付きページ名を残す
         .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2') // 表示ラベルを残す
         .replace(/\[\[([^\]]+)\]\]/g, '$1') // ページ名を残す
         .replace(/!\[.*?\]\(.*?\)/g, '') // マークダウンの画像埋め込み (![alt](url)) を除去
         .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // マークダウンの通常のハイパーリンク ([label](url)) を label ($1) に変換してURLテキストを除去
-        .replace(/<[^>]+>/g, '') // HTMLタグ (<script>や<div>など) を丸ごと除去
+        .replace(/<\/?[A-Za-z][^<>]*>/g, '') // HTMLタグ (<script>や<div>など) を丸ごと除去
         .replace(/^#{1,6}\s+/gm, '') // 行頭の見出し記号 (#) とそれに続く空白を除去
-        .replace(/[*_]{1,2}([^*_]+)[*_]{1,2}/g, '$1') // 太字・斜体などの強調記号 (* や _) を除去して中身のテキスト ($1) を残す
+        .replace(/(\*{1,2})([^*_]+)(\1)/g, '$2') // 太字・斜体 (* や **) を除去して中身のテキスト ($2) を残す
+        .replace(/(?<![\p{L}\p{N}_])(_{1,2})([^_]+)\1(?![\p{L}\p{N}_])/gu, '$2') // 強調記号 (_ や __) を除去して中身のテキスト ($2) を残す
         .replace(/^[-*_]{3,}\s*$/gm, '') // 3つ以上のハイフン・アスタリスクによる水平線を除去
         .replace(/^[\s]*[-*+]\s+/gm, '') // リスト（箇条書き）の行頭記号 (- または * または +) を除去
         .replace(/^[\s]*\d+\.\s+/gm, '') // 連番リストの行頭番号 (1. など) を除去
         .replace(/\n{3,}/g, '\n\n') // 3つ以上の連続する改行を2つの改行に圧縮して余分な空白行を削除
+        .replace(/\uE000(\d+)\uE001/g, (_, i: string) => inlineCode[Number(i)]) // インラインコードを復元
         .trim();
 }
 
@@ -193,7 +196,7 @@ export function escapeRegex(string: string): string {
 export function splitMatches(text: string, query: string): { text: string; match: boolean }[] {
     const terms = tokenizeQuery(query);
     if (terms.length === 0 || !text) return [{ text, match: false }];
-    const pattern = new RegExp(`(${terms.map(escapeRegex).join('|')})`, 'gi');
+    const pattern = new RegExp(`(${[...terms].sort((a, b) => b.length - a.length).map(escapeRegex).join('|')})`, 'gi');
     return text
         .split(pattern)
         .filter((part) => part !== '')

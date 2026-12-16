@@ -39,7 +39,7 @@ export function setupHeaderSearch(): void {
             })
             .catch((error) => {
                 console.error('[HeaderSearch] Failed to load search index:', error);
-                index = [];
+                loading = null;
             });
         return loading;
     }
@@ -119,6 +119,7 @@ export function setupHeaderSearch(): void {
         }, 150);
     });
     input.addEventListener('keydown', (event) => {
+        if (event.isComposing || event.key === 'Process') return;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             if (dropdown.hidden) return;
             event.preventDefault();

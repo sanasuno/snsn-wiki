@@ -14,7 +14,7 @@ interface Props {
 }
 
 const { page, locale } = Astro.props;
-const shown = page.data.updated ?? page.data.date ?? new Date();
+const shown = page.data.updated ?? page.data.date;
 
 // 表示ロケールに記事がなく、別ロケールの記事で代替しているか
 const pageLocale = getLocale(page.id);

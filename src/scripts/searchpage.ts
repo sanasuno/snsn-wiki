@@ -29,6 +29,7 @@ if (root && input && status && resultsList) {
     };
 
     let index: SearchEntry[] | null = null;
+    let requestId = 0;
 
     function setStatus(text: string): void {
         status!.textContent = text;
@@ -84,6 +85,7 @@ if (root && input && status && resultsList) {
     }
 
     async function runSearch(query: string): Promise<void> {
+        const id = ++requestId;
         if (!query.trim()) {
             resultsList!.replaceChildren();
             setStatus('');
@@ -92,6 +94,7 @@ if (root && input && status && resultsList) {
         setStatus(messages.loading);
         try {
             const entries = await loadIndex();
+            if (id !== requestId) return;
             const results = searchIndex(entries, query, MAX_RESULTS);
             renderResults(results, query);
             setStatus(
@@ -101,6 +104,7 @@ if (root && input && status && resultsList) {
             );
         } catch (error) {
             console.error('[SearchPage] Failed to load search index:', error);
+            if (id !== requestId) return;
             resultsList!.replaceChildren();
             setStatus(messages.error);
         }
