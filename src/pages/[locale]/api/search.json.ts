@@ -4,7 +4,7 @@
  */
 import { locales, type Locale } from '@lib/i18n';
 import type { APIRoute } from 'astro';
-import { buildIndex } from '@lib/search';
+import { buildIndex } from '@lib/search-index';
 
 export const getStaticPaths = () => {
     return locales.map((locale) => ({
@@ -13,8 +13,8 @@ export const getStaticPaths = () => {
 };
 
 
-export const GET: APIRoute = ({ params }) => {
+export const GET: APIRoute = async ({ params }) => {
     const { locale } = params as { locale: Locale };
-    const index = buildIndex(locale);
+    const index = await buildIndex(locale);
     return new Response(JSON.stringify(index, null, 0), { headers: { 'Content-Type': 'application/json' } });
 }
