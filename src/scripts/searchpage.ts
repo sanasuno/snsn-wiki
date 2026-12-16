@@ -7,9 +7,8 @@ import { getLocaleBaseUrl } from '@/lib/path';
 import { defaultLocale } from '@i18n/i18n.config';
 import type { Locale } from '@lib/i18n';
 import { searchIndex, extractSnippet } from '@lib/search';
-import ListPageItem from '@layouts/ListPageItem.astro';
 
-const root = document.getElementById('search-page');
+const root = document.getElementById('search-container');
 const locale = (root?.getAttribute('data-locale') || defaultLocale) as Locale;
 const indexUrl = `${getLocaleBaseUrl(locale)}/api/search.json`;
 const contextLength = 100;
