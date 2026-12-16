@@ -20,6 +20,7 @@ updated: 2026-12-07
 | `/<locale>/tag/` | `src/pages/[locale]/tag/index.astro` | [[タグページ]]（一覧） |
 | `/<locale>/tag/<tag>/` | `src/pages/[locale]/tag/[tag].astro` | [[タグページ]]（タグ別） |
 | `/<locale>/graph/` | `src/pages/[locale]/graph/index.astro` | [[グラフページ]] |
+| `/<locale>/search/` | `src/pages/[locale]/search.astro` | 検索ページ（`?q=` で初期クエリ。[[検索ライブラリ]]） |
 | `/404/` | `src/pages/404.astro` | ロケール別 404 への振り分け |
 | `/<locale>/404/` | `src/pages/[locale]/404.astro` | 404 ページ |
 
@@ -29,6 +30,7 @@ updated: 2026-12-07
 |---|---|---|
 | `/<locale>/og/<slug>.png` | `src/pages/[locale]/og/[...slug].png.ts` | [[OGP画像]] |
 | `/<locale>/api/graph.json` | `src/pages/[locale]/api/graph.json.ts` | [[グラフAPI]]（全体） |
+| `/<locale>/api/search.json` | `src/pages/[locale]/api/search.json.ts` | 検索インデックス（[[検索ライブラリ]]） |
 | `/<locale>/api/graph/<slug>.json` | `src/pages/[locale]/api/graph/[...slug].json.ts` | [[グラフAPI]]（近傍） |
 | `/robots.txt` | `src/pages/robots.txt.ts` | robots.txt |
 | `/sitemap-index.xml` | `@astrojs/sitemap` | サイトマップ |

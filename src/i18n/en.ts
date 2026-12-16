@@ -24,6 +24,12 @@ export const en = {
     'search.description': 'Search page',
     'search.placeholder': 'Search',
     'search.clear': 'Clear',
+    'search.label': 'Search the wiki',
+    'search.loading': 'Searching…',
+    'search.error': 'Could not load the search index.',
+    'search.noResults': 'No matching pages.',
+    'search.resultsCount': '{count} pages found.',
+    'search.viewAll': 'See all results',
     
     'sidebar.nav.title': 'Sidebar',
     'sidebar.quickLinks': 'Quick Links',

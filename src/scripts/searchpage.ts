@@ -1,67 +1,134 @@
 /**
  * @scripts/searchpage
  * 検索ページのスクリプト
+ * URL の ?q= を初期クエリとして検索し、入力に合わせて結果と URL を更新する。
  */
-import type { SearchEntry } from '@lib/search';
-import { getLocaleBaseUrl } from '@/lib/path';
 import { defaultLocale } from '@i18n/i18n.config';
 import type { Locale } from '@lib/i18n';
-import { searchIndex, extractSnippet } from '@lib/search';
+import { getLocaleBaseUrl, getTagUrl } from '@lib/path';
+import { extractEntrySnippet, parseSearchIndex, searchIndex, type SearchEntry } from '@lib/search';
+import { appendHighlighted, searchEntryUrl } from '@scripts/searchRender';
+
+const MAX_RESULTS = 50;
+const CONTEXT_LENGTH = 100;
 
 const root = document.getElementById('search-container');
-const locale = (root?.getAttribute('data-locale') || defaultLocale) as Locale;
-const indexUrl = `${getLocaleBaseUrl(locale)}/api/search.json`;
-const contextLength = 100;
-const maxResults = 50;
+const input = root?.querySelector<HTMLInputElement>('.search-input');
+const clearButton = root?.querySelector<HTMLButtonElement>('.search-clear');
+const status = document.getElementById('search-status');
+const resultsList = document.getElementById('search-results');
 
-let index: SearchEntry[] = [];
+if (root && input && status && resultsList) {
+    const locale = (root.getAttribute('data-locale') || defaultLocale) as Locale;
+    const indexUrl = `${getLocaleBaseUrl(locale)}api/search.json`;
+    const messages = {
+        loading: root.getAttribute('data-msg-loading') || '',
+        error: root.getAttribute('data-msg-error') || '',
+        noResults: root.getAttribute('data-msg-no-results') || '',
+        resultsCount: root.getAttribute('data-msg-results-count') || '{count}',
+    };
 
-/**
- * 現在のURLのクエリパラメータから検索キーワードを取得する関数
- * @returns 検索キーワード
- */
-function getQueryParams(): string {
-    return new URLSearchParams(window.location.search).get('q') || '';
-}
+    let index: SearchEntry[] | null = null;
 
-/**
- * 検索キーワードをクエリパラメータに設定する関数
- * @param keyword 検索キーワード
- */
-function setQueryParam(keyword: string): void {
-    const params = new URLSearchParams(window.location.search);
-    params.set('q', keyword);
-    window.location.search = params.toString();
-}
-
-/**
- * 検索インデックスを読み込む関数
- */
-async function loadSearchIndex() {
-    if (index.length > 0) return;
-    try {
-        const response = await fetch(indexUrl);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch search index: ${response.status}`);
-        }
-        index = await response.json();
-    } catch (error) {
-        console.error('[SearchPage] Failed to load search index:', error);
+    function setStatus(text: string): void {
+        status!.textContent = text;
+        status!.hidden = text === '';
     }
-}
 
-function renderResults(results: SearchEntry[], keyword: string): SearchEntry[] {
-    // TODO: 検索結果をレンダリングする
-    return results;
-}
+    async function loadIndex(): Promise<SearchEntry[]> {
+        if (index) return index;
+        const response = await fetch(indexUrl);
+        if (!response.ok) throw new Error(`Failed to fetch search index: ${response.status}`);
+        index = parseSearchIndex(await response.json());
+        return index;
+    }
 
-/**
- * 検索を実行する関数
- * @param query 検索キーワード
- * @returns 検索結果
- */
-async function search(query: string): Promise<SearchEntry[]> {
-    await loadSearchIndex();
-    if(!index || index.length === 0) return [];
-    return renderResults(searchIndex(index, query, maxResults), query);
+    function renderResults(results: SearchEntry[], query: string): void {
+        resultsList!.replaceChildren();
+        for (const entry of results) {
+            const li = document.createElement('li');
+            li.className = 'search-result';
+
+            const titleLink = document.createElement('a');
+            titleLink.href = searchEntryUrl(entry, locale);
+            titleLink.className = 'search-result-title';
+            if (entry.locale !== locale) titleLink.lang = entry.locale;
+            appendHighlighted(titleLink, entry.title, query);
+            li.appendChild(titleLink);
+
+            const snippet = document.createElement('p');
+            snippet.className = 'search-result-snippet';
+            if (entry.locale !== locale) snippet.lang = entry.locale;
+            appendHighlighted(snippet, extractEntrySnippet(entry, query, CONTEXT_LENGTH), query);
+            li.appendChild(snippet);
+
+            const meta = document.createElement('p');
+            meta.className = 'search-result-meta';
+            if (entry.date) {
+                const time = document.createElement('time');
+                time.dateTime = entry.date;
+                time.textContent = entry.date;
+                meta.appendChild(time);
+            }
+            for (const tag of entry.tags) {
+                const a = document.createElement('a');
+                a.href = getTagUrl(locale, tag);
+                a.className = 'search-result-tag';
+                a.textContent = `#${tag}`;
+                meta.appendChild(a);
+            }
+            if (meta.childNodes.length > 0) li.appendChild(meta);
+
+            resultsList!.appendChild(li);
+        }
+    }
+
+    async function runSearch(query: string): Promise<void> {
+        if (!query.trim()) {
+            resultsList!.replaceChildren();
+            setStatus('');
+            return;
+        }
+        setStatus(messages.loading);
+        try {
+            const entries = await loadIndex();
+            const results = searchIndex(entries, query, MAX_RESULTS);
+            renderResults(results, query);
+            setStatus(
+                results.length === 0
+                    ? messages.noResults
+                    : messages.resultsCount.replace('{count}', String(results.length)),
+            );
+        } catch (error) {
+            console.error('[SearchPage] Failed to load search index:', error);
+            resultsList!.replaceChildren();
+            setStatus(messages.error);
+        }
+    }
+
+    function syncUrl(query: string): void {
+        const url = new URL(window.location.href);
+        if (query.trim()) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        window.history.replaceState(null, '', url);
+    }
+
+    const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
+    input.value = initialQuery;
+    void runSearch(initialQuery);
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            syncUrl(input.value);
+            void runSearch(input.value);
+        }, 200);
+    });
+    clearButton?.addEventListener('click', () => {
+        input.value = '';
+        syncUrl('');
+        void runSearch('');
+        input.focus();
+    });
 }

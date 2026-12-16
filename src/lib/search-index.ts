@@ -4,53 +4,41 @@
  */
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
 import type { Locale } from '@lib/i18n';
-import type { SearchEntry } from '@lib/search';
+import { getLocale, getNormalizedSlug } from '@lib/path';
+import { extractCodeText, mdToText, type SearchEntry } from '@lib/search';
+
+/** body に含める本文プレーンテキストの最大文字数（全文検索。極端に長い記事への歯止め） */
+const BODY_LENGTH = 20000;
 
 /**
- * マークダウンテキストをテキストに変換する関数
- * @param md マークダウンテキスト
- * @returns テキスト
+ * code に含めるコードブロック中身の最大文字数（1記事あたり）。
+ * コード内の文字を取り除かないための上限で、現状の全記事はこの範囲に収まる。
+ * インデックスサイズとのトレードオフで決めた値。
  */
-function mdToText(md: string | undefined): string {
-    if (!md) {
-        return '';
-    }
-    return md
-        .replace(/```[\s\S]*?```/g, '') // コードブロックを除去
-        .replace(/`[^`]+`/g, '') // インラインコードを除去
-        .replace(/\[\[([^\]|#]+)#[^\]|]*\|([^\]]+)\]\]/g, '$2') // アンカー付き表示ラベルを残す
-        .replace(/\[\[([^\]|#]+)#[^\]|]*\]\]/g, '$1') // アンカー付きページ名を残す
-        .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2') // 表示ラベルを残す
-        .replace(/\[\[([^\]]+)\]\]/g, '$1') // ページ名を残す
-        .replace(/!\[.*?\]\(.*?\)/g, '') // マークダウンの画像埋め込み (![alt](url)) を除去
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // マークダウンの通常のハイパーリンク ([label](url)) を label ($1) に変換してURLテキストを除去
-        .replace(/<[^>]+>/g, '') // HTMLタグ (<script>や<div>など) を丸ごと除去
-        .replace(/^#{1,6}\s+/gm, '') // 行頭の見出し記号 (#) とそれに続く空白を除去
-        .replace(/[*_]{1,2}([^*_]+)[*_]{1,2}/g, '$1') // 太字・斜体などの強調記号 (* や _) を除去して中身のテキスト ($1) を残す
-        .replace(/^[-*_]{3,}\s*$/gm, '') // 3つ以上のハイフン・アスタリスクによる水平線を除去
-        .replace(/^[\s]*[-*+]\s+/gm, '') // リスト（箇条書き）の行頭記号 (- または * または +) を除去
-        .replace(/^[\s]*\d+\.\s+/gm, '') // 連番リストの行頭番号 (1. など) を除去
-        .replace(/\n{3,}/g, '\n\n') // 3つ以上の連続する改行を2つの改行に圧縮して余分な空白行を削除
-        .trim();
-}
+const CODE_LENGTH = 8000;
 
 /**
  * 指定されたロケールの検索インデックスを構築する関数
+ * ロケールごとに、そのロケールを優先して一意化した記事の DTO を返す。
+ * 翻訳記事が増えればロケールごとに中身が変わる（現状 en/eo は ja への
+ * フォールバックが大半のため ja とほぼ同一になるが、URL 体系は維持する）。
  * @param locale ロケール
- * @returns 検索エントリの配列
+ * @returns 検索エントリ（DTO）の配列
  */
 export async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
-    const entries: SearchEntry[] = [];
-
     const wikiPages = await getPublishedWikiPages();
     const uniquePages = getUniquePagesByLocale(wikiPages, locale);
-    for (const page of uniquePages) {
-        const text = mdToText(page.body);
-        const excerpt = text.substring(0, 300);
-        entries.push({
-            page: page,
-            excerpt: excerpt
-        });
-    }
-    return entries;
+    return uniquePages.map((page) => {
+        const shown = page.data.updated ?? page.data.date;
+        const code = extractCodeText(page.body).substring(0, CODE_LENGTH);
+        return {
+            slug: getNormalizedSlug(page.id),
+            locale: getLocale(page.id),
+            title: page.data.title,
+            body: mdToText(page.body).substring(0, BODY_LENGTH),
+            ...(code ? { code } : {}),
+            tags: page.data.tags,
+            ...(shown ? { date: shown.toISOString().slice(0, 10) } : {}),
+        };
+    });
 }

@@ -25,6 +25,12 @@ export const ja = {
     'search.description': '検索ページです。',
     'search.placeholder': '検索',
     'search.clear': 'クリア',
+    'search.label': 'ウィキ内を検索',
+    'search.loading': '検索中…',
+    'search.error': '検索インデックスを読み込めませんでした。',
+    'search.noResults': '一致するページがありません。',
+    'search.resultsCount': '{count} 件のページが見つかりました。',
+    'search.viewAll': 'すべての結果を見る',
 
     'sidebar.nav.title': 'サイドバー',
     'sidebar.quickLinks': 'クイックリンク',
