@@ -5,8 +5,14 @@
  */
 import { defaultLocale } from '@i18n/i18n.config';
 import type { Locale } from '@lib/i18n';
+<<<<<<< HEAD
 import { getLocaleBaseUrl, getTagUrl } from '@lib/path';
 import { extractEntrySnippet, parseSearchIndex, searchIndex, type SearchEntry } from '@lib/search';
+=======
+<<<<<<< HEAD
+import { getLocaleBaseUrl, getTagUrl } from '@lib/path';
+import { extractSnippet, parseSearchIndex, searchIndex, type SearchEntry } from '@lib/search';
+>>>>>>> ab532cf6ed06e49fa894116876586b0995e27b7f
 import { appendHighlighted, searchEntryUrl } from '@scripts/searchRender';
 
 const MAX_RESULTS = 50;
@@ -17,6 +23,19 @@ const input = root?.querySelector<HTMLInputElement>('.search-input');
 const clearButton = root?.querySelector<HTMLButtonElement>('.search-clear');
 const status = document.getElementById('search-status');
 const resultsList = document.getElementById('search-results');
+<<<<<<< HEAD
+=======
+=======
+import { searchIndex, extractSnippet } from '@lib/search';
+import ListPageItem from '@layouts/ListPageItem.astro';
+
+const root = document.getElementById('search-page');
+const locale = (root?.getAttribute('data-locale') || defaultLocale) as Locale;
+const indexUrl = `${getLocaleBaseUrl(locale)}/api/search.json`;
+const contextLength = 100;
+const maxResults = 50;
+>>>>>>> parent of 4f4d176 (検索)
+>>>>>>> ab532cf6ed06e49fa894116876586b0995e27b7f
 
 if (root && input && status && resultsList) {
     const locale = (root.getAttribute('data-locale') || defaultLocale) as Locale;
@@ -59,7 +78,11 @@ if (root && input && status && resultsList) {
             const snippet = document.createElement('p');
             snippet.className = 'search-result-snippet';
             if (entry.locale !== locale) snippet.lang = entry.locale;
+<<<<<<< HEAD
             appendHighlighted(snippet, extractEntrySnippet(entry, query, CONTEXT_LENGTH), query);
+=======
+            appendHighlighted(snippet, extractSnippet(entry.excerpt, query, CONTEXT_LENGTH), query);
+>>>>>>> ab532cf6ed06e49fa894116876586b0995e27b7f
             li.appendChild(snippet);
 
             const meta = document.createElement('p');
