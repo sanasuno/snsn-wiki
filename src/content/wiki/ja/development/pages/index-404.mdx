@@ -1,12 +1,12 @@
 ---
 title: トップと404
-description: トップページのリダイレクトと404ページの開発メモです。
+description: トップページと404ページの開発メモです。
 order: 8
 tags: [ルーティング]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-17
 ---
-トップページと 404 ページは、通常のレイアウトを使わずに生成されます。
+ルートのトップページと 404 ページは通常のレイアウトを使わずに生成されます。ロケール別トップは通常のレイアウトで最近更新一覧を表示します。
 
 ## トップページ
 `./src/pages/index.astro` は [[リダイレクトページ]] を `usePreference` 付きで表示します。
@@ -14,21 +14,13 @@ updated: 2026-12-07
 ```astro
 <RedirectPage locale={defaultLocale} usePreference />
 ```
-- 保存されたロケール（localStorage の `locale`）があればそのロケールのウィキトップへ、なければデフォルトロケールへ転送します。
+- 保存されたロケール（localStorage の `locale`）があればそのロケールのトップ（`/<locale>/`）へ、なければデフォルトロケールのトップへ転送します。
 
-`./src/pages/[locale]/index.astro` は、そのロケールのウィキトップ（`/<locale>/wiki/`）へ転送します。
-```ts
-export const getStaticPaths = () => {
-    return locales.map((locale) => ({
-        params: { locale },
-    }));
-};
+`./src/pages/[locale]/index.astro` はロケール別トップページです。転送はせず、[[メインレイアウト]]（`type="home"`）で最近更新されたページを最大10件、一覧項目（[[一覧項目]]）として表示します。
 
-const locale = Astro.params.locale as Locale;
-```
-```astro
-<RedirectPage locale={locale} />
-```
+- 対象は公開ページをそのロケール優先で一意化したもの（[[pages.ts]] の `getUniquePagesByLocale()`）です。
+- 更新日（無ければ作成日）があるページだけを新しい順に並べ、上位10件を表示します。日付のあるページが無い場合は一覧自体を表示しません。
+- 代替リンクは全ロケールのトップ（`/<locale>/`）です。
 
 ## ルート404
 `./src/pages/404.astro` は、URL のパスからロケールを判定し、ロケール別 404（`/<locale>/404/`）へ転送します。
@@ -62,7 +54,7 @@ const alternateLinks = locales.map((loc) => ({
 }));
 ```
 - [[メインレイアウト]] に `type="other"`、`showSubpanel={false}`、`noindex` を渡します。
-- 本文は説明文と、ウィキトップへのリンクです。
+- 本文は説明文と、ロケール別トップへのリンクです。
 
 ## robots.txt
 `./src/pages/robots.txt.ts` は、全クローラーを許可し、サイトマップの URL を案内します。

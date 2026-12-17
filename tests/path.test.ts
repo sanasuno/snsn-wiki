@@ -5,6 +5,7 @@ import {
     ensureTrailingSlash,
     getLocale,
     getNormalizedSlug,
+    getWikiUrl,
     getRawSlug,
     removeTrailingSlash,
 } from '@lib/path';
@@ -42,5 +43,16 @@ describe('スラッシュとデコード', () => {
     it('パーセントエンコードされたパスをデコードする', () => {
         assert.equal(decodePath('/ja/wiki/%E3%82%B5/'), '/ja/wiki/サ/');
         assert.throws(() => decodePath('/ja/wiki/%'), /Failed to decode path/);
+    });
+});
+
+describe('getWikiUrl', () => {
+    it('日本語スラッグをセグメントごとにエンコードする', () => {
+        assert.equal(
+            getWikiUrl('ja/開発/検索 ページ'),
+            `/ja/wiki/${encodeURIComponent('開発')}/${encodeURIComponent('検索-ページ')}/`,
+        );
+        assert.equal(getWikiUrl('ja/index'), '/ja/wiki/');
+        assert.equal(decodePath(getWikiUrl('ja/開発/検索')), '/ja/wiki/開発/検索/');
     });
 });

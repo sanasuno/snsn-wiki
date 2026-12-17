@@ -2,7 +2,7 @@
  * @lib/search
  * 検索関連のユーティリティ関数（純関数のみ。ビルド時・クライアント共通）
  */
-import type { Locale } from '@lib/i18n';
+import { isLocale, type Locale } from '@lib/i18n';
 
 /**
  * 検索インデックスの1件（DTO）。
@@ -35,7 +35,7 @@ export function isSearchEntry(value: unknown): value is SearchEntry {
     const e = value as Record<string, unknown>;
     return (
         typeof e.slug === 'string' &&
-        typeof e.locale === 'string' &&
+        typeof e.locale === 'string' && isLocale(e.locale) &&
         typeof e.title === 'string' &&
         typeof e.body === 'string' &&
         (e.code === undefined || typeof e.code === 'string') &&
@@ -187,8 +187,78 @@ export function escapeRegex(string: string): string {
 }
 
 /**
+ * 正規化済み文字列と原文位置の対応表を作る関数
+ * 検索の一致判定は NFKC + 小文字化で行うため、ハイライトやスニペットでも
+ * 同じ正規化で位置を探し、原文の範囲へ戻す必要がある
+ * （例: 本文「ＡＢＣ」を `abc` で、合字「ﬁ」を `fi` で検索した場合）。
+ * 正規化は書記素クラスタ単位で行い、結合文字（か + 濁点など）が
+ * 1文字に合成される場合にも対応する。
+ * @param text 原文
+ * @returns 正規化済み文字列と、各位置に対応する原文の開始・終了位置
+ */
+function normalizeWithMap(text: string): { normalized: string; starts: number[]; ends: number[] } {
+    const starts: number[] = [];
+    const ends: number[] = [];
+    let normalized = '';
+    let segments: { segment: string; index: number }[];
+    if (typeof Intl.Segmenter === 'function') {
+        segments = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)];
+    } else {
+        // Intl.Segmenter が無い環境向けのフォールバック（コードポイント単位）
+        segments = [];
+        let index = 0;
+        for (const segment of text) {
+            segments.push({ segment, index });
+            index += segment.length;
+        }
+    }
+    for (const { segment, index } of segments) {
+        const piece = normalizeForSearch(segment);
+        for (let i = 0; i < piece.length; i++) {
+            starts.push(index);
+            ends.push(index + segment.length);
+        }
+        normalized += piece;
+    }
+    return { normalized, starts, ends };
+}
+
+/**
+ * 正規化した上で検索語の一致範囲（原文の位置）を探す関数
+ * @param text 原文
+ * @param terms 正規化済みの検索語
+ * @returns 一致範囲の配列（開始位置順。重なる範囲は結合する）
+ */
+function findMatchRanges(text: string, terms: string[]): { start: number; end: number }[] {
+    const { normalized, starts, ends } = normalizeWithMap(text);
+    const ranges: { start: number; end: number }[] = [];
+    for (const term of terms) {
+        if (!term) continue;
+        let from = 0;
+        for (;;) {
+            const at = normalized.indexOf(term, from);
+            if (at === -1) break;
+            ranges.push({ start: starts[at], end: ends[at + term.length - 1] });
+            from = at + 1;
+        }
+    }
+    ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+    const merged: { start: number; end: number }[] = [];
+    for (const range of ranges) {
+        const last = merged[merged.length - 1];
+        if (last && range.start < last.end) {
+            last.end = Math.max(last.end, range.end);
+        } else {
+            merged.push({ ...range });
+        }
+    }
+    return merged;
+}
+
+/**
  * テキストを「一致部分」と「それ以外」に分割する関数
  * DOM 描画側が textContent / <mark> で安全に組み立てるための土台。
+ * 一致判定は検索本体と同じ NFKC + 小文字化で行う。
  * @param text テキスト
  * @param query 検索クエリ（複数語可）
  * @returns { text, match } の配列
@@ -196,11 +266,21 @@ export function escapeRegex(string: string): string {
 export function splitMatches(text: string, query: string): { text: string; match: boolean }[] {
     const terms = tokenizeQuery(query);
     if (terms.length === 0 || !text) return [{ text, match: false }];
-    const pattern = new RegExp(`(${[...terms].sort((a, b) => b.length - a.length).map(escapeRegex).join('|')})`, 'gi');
-    return text
-        .split(pattern)
-        .filter((part) => part !== '')
-        .map((part) => ({ text: part, match: terms.includes(normalizeForSearch(part)) }));
+    const ranges = findMatchRanges(text, terms);
+    if (ranges.length === 0) return [{ text, match: false }];
+    const parts: { text: string; match: boolean }[] = [];
+    let cursor = 0;
+    for (const range of ranges) {
+        if (range.start > cursor) {
+            parts.push({ text: text.slice(cursor, range.start), match: false });
+        }
+        parts.push({ text: text.slice(range.start, range.end), match: true });
+        cursor = range.end;
+    }
+    if (cursor < text.length) {
+        parts.push({ text: text.slice(cursor), match: false });
+    }
+    return parts;
 }
 
 /**
@@ -224,14 +304,11 @@ export function highlightMatches(text: string, query: string): string {
  */
 export function extractSnippet(text: string, query: string, contextLength: number = 100): string {
     const terms = tokenizeQuery(query);
-    let best: RegExpExecArray | null = null;
-    for (const term of terms) {
-        const match = new RegExp(escapeRegex(term), 'i').exec(text);
-        if (match && (!best || match.index < best.index)) best = match;
-    }
-    if (!best) return text.slice(0, contextLength * 2);
-    const start = Math.max(0, best.index - contextLength);
-    const end = Math.min(text.length, best.index + best[0].length + contextLength);
+    const ranges = findMatchRanges(text, terms);
+    if (ranges.length === 0) return text.slice(0, contextLength * 2);
+    const best = ranges[0];
+    const start = Math.max(0, best.start - contextLength);
+    const end = Math.min(text.length, best.end + contextLength);
     return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
 }
 

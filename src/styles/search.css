@@ -6,7 +6,7 @@
     padding: 0.5rem;
     border: 1px solid var(--color-border);
     border-radius: 0.5rem;
-    background: var(--color-background);
+    background: var(--color-bg);
 }
 
 .search-input {
@@ -32,7 +32,7 @@
 
 .search-status {
     margin: 0.5rem 0;
-    color: var(--color-text-secondary);
+    color: var(--color-text-muted);
 }
 
 .search-results {
@@ -60,7 +60,7 @@
 
 .search-result-snippet {
     margin: 0.25rem 0;
-    color: var(--color-text-secondary);
+    color: var(--color-text-muted);
     font-size: 0.9rem;
 }
 

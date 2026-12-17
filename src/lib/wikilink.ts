@@ -79,7 +79,8 @@ export function remarkWikiLinks(options: { base?: string } = {}): MdastPluginDef
                 const { slug, exists } = resolveTarget(pageName, slugMap, slugs);
 
                 // ロケールは現在のまま（無ければ fallback ページが表示される）
-                const href = `${base}/${currentLocale}/wiki/${slug ? `${slug.replace(/[?#%]/g, encodeURIComponent)}/` : ''}${anchor ? `#${githubSlug(anchor)}` : ''}`;
+                const encodedSlug = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+                const href = `${base}/${currentLocale}/wiki/${encodedSlug ? `${encodedSlug}/` : ''}${anchor ? `#${githubSlug(anchor)}` : ''}`;
 
                 newNodes.push({
                     type: 'link',

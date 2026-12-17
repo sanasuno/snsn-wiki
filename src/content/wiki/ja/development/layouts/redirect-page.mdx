@@ -5,7 +5,7 @@ order: 7
 aliases: [RedirectPage.astro]
 tags: [レイアウト]
 date: 2026-12-02
-updated: 2026-12-07
+updated: 2026-12-17
 ---
 `@layouts/RedirectPage.astro` は、OGP 情報を持つリダイレクトページのレイアウトコンポーネントです。トップページ（[[トップと404]]）で使います。クローラーは meta refresh を辿らないことがあるため、転送元ページ自体にも OGP 情報を出力します。
 
@@ -17,15 +17,15 @@ interface Props {
 }
 
 const { locale, usePreference = false } = Astro.props;
-const targets = Object.fromEntries(locales.map((l) => [l, getWikiBaseUrl(l)]));
+const targets = Object.fromEntries(locales.map((l) => [l, getLocaleBaseUrl(l)]));
 
-const targetPath = getWikiBaseUrl(locale);
+const targetPath = getLocaleBaseUrl(locale);
 const targetUrl = new URL(targetPath, Astro.url).href;
 const imageUrl = new URL(`${getLocaleBaseUrl(locale)}og/index.png`, Astro.url).href;
 ```
 - `locale` : 転送先ロケール
 - `usePreference` : 保存されたロケールを優先するかどうか（ルートのトップページでのみ `true`）
-- `targets` は全ロケールのウィキトップ URL の対応表で、保存ロケール判定に使います。
+- `targets` は全ロケールのトップ URL（`/<locale>/`）の対応表で、保存ロケール判定に使います。
 
 ## 転送方法
 ```astro
@@ -39,7 +39,7 @@ const imageUrl = new URL(`${getLocaleBaseUrl(locale)}og/index.png`, Astro.url).h
 <meta http-equiv="refresh" content={`0;url=${targetPath}`}>
 ```
 1. `usePreference` が `true` の場合は、インラインスクリプトで localStorage の保存ロケール（`locale`）を先に判定し、`location.replace()` で転送します。保存ロケールが不正な場合は `locale` の転送先を使います。localStorage の読み取りは例外を握りつぶします。
-2. JavaScript が無効な場合や `usePreference` が `false` の場合は、meta refresh で対象ロケールのウィキトップへ転送します。
+2. JavaScript が無効な場合や `usePreference` が `false` の場合は、meta refresh で対象ロケールのトップへ転送します。
 
 ## メタ情報
 ```astro

@@ -4,7 +4,7 @@ description: CIとデプロイ設定の開発メモです。
 order: 6
 tags: [開発, 設定]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-17
 ---
 CI は GitHub Actions（`.github/workflows/ci.yml`）で実行されます。
 
@@ -24,8 +24,8 @@ jobs:
     verify:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v5
+            - uses: actions/setup-node@v5
               with:
                 node-version: '22'
                 cache: npm
@@ -39,8 +39,8 @@ jobs:
 - 同時実行制御 : 同じ ref の実行は後発でキャンセルします（`cancel-in-progress: true`）
 
 ## verify ジョブ
-1. `actions/checkout@v4` でリポジトリを取得します。
-2. `actions/setup-node@v4` で Node.js 22 をセットアップします。npm キャッシュを有効化します。
+1. `actions/checkout@v5` でリポジトリを取得します。
+2. `actions/setup-node@v5` で Node.js 22 をセットアップします。npm キャッシュを有効化します。
 3. `npm ci` で依存関係をクリーンインストールします。
 4. `npm run check`（`astro check`）で型チェックを行います。
 5. `npm test`（node:test）でユニットテストを実行します（[[テスト]]）。

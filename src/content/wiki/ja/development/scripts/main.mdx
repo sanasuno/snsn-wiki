@@ -4,7 +4,7 @@ description: メインスクリプトの開発メモです。
 order: 1
 tags: [レイアウト]
 date: 2026-10-26
-updated: 2026-12-07
+updated: 2026-12-17
 ---
 `@scripts/main.ts` は、メインレイアウトで読み込むスクリプトをまとめたファイルです。
 
@@ -15,6 +15,7 @@ import { languageSwitch } from '@scripts/languageSwitch';
 import { setUpToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
 import { localizeFallbackLinks } from '@scripts/fallbackLinks';
+import { setupHeaderSearch } from '@scripts/headerSearch';
 
 themeToggle();
 sidebarToggle();
@@ -24,6 +25,7 @@ languageSwitch();
 setUpToc();
 setupSubpanelDrawer();
 localizeFallbackLinks();
+setupHeaderSearch();
 ```
 
 - `themeToggle()` : テーマ切り替え（[[テーマスクリプト]]）
@@ -32,5 +34,6 @@ localizeFallbackLinks();
 - `setUpToc()` : 目次の現在位置ハイライト（[[目次スクリプト]]）
 - `setupSubpanelDrawer()` : サブパネルのドロワー（[[サブパネルスクリプト]]）
 - `localizeFallbackLinks()` : フォールバック表示時のリンク書き換え（[[フォールバックリンクスクリプト]]）
+- `setupHeaderSearch()` : ヘッダー検索欄のドロップダウン（[[検索スクリプト]]）
 
-各関数は対象要素が存在しないページでは何もしないため、全ページで一律に呼び出せます。ミニグラフとグラフページのスクリプトは、それぞれのコンポーネント・ページから個別に読み込まれます。
+各関数は対象要素が存在しないページでは何もしないため、全ページで一律に呼び出せます。ミニグラフ、グラフページ、検索ページ、ページ一覧（絞り込み・並び替え）のスクリプトは、それぞれのコンポーネント・ページから個別に読み込まれます。

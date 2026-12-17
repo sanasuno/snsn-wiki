@@ -5,7 +5,7 @@ order: 8
 aliases: [slug.ts]
 tags: [スラッグ]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-17
 ---
 `@lib/slug.ts` は、ウィキファイルの走査と、リンク解決用スラッグマップの構築・キャッシュを行うライブラリです。正規化そのものは [[slug-core.ts]] が担当します。
 
@@ -17,7 +17,7 @@ import { parseFrontmatter } from 'astro/markdown';
 import { slugify, normalizeSlugLike } from './slug-core';
 ```
 - [[astro.config.ts]] から読み込まれる [[wikilink.ts]] 経由でも使われるため、エイリアスではなく相対パスで import します。
-- `cachePath` は `node_modules/.cache/snsn-wiki-slugmap.json`、`wikiDir` は `src/content/wiki` です。どちらも `process.cwd()` 基準で解決します。
+- `wikiDir` は `src/content/wiki` で、`process.cwd()` 基準で解決します。キャッシュはメモリ内のみで、ディスクには書きません。
 
 ## SlugMapCache
 キャッシュの型です。
@@ -157,18 +157,6 @@ export function buildCache(): SlugMapCache {
     const fileListKey = listWikiFiles(wikiDir).join('|');
     if (_cache && _cache.mtime === wikiMtime && _cache.fileListKey === fileListKey) return _cache;
 
-    if (getCacheMtime() > wikiMtime && fs.existsSync(cachePath)) {
-        try {
-            const c = JSON.parse(fs.readFileSync(cachePath, 'utf-8'));
-            if (c.version === CACHE_VERSION && c.fileListKey === fileListKey) {
-                _cache = { map: c.map, slugs: new Set<string>(c.slugs), mtime: wikiMtime, fileListKey };
-                return _cache;
-            }
-        } catch (error) {
-            console.error('Error reading cache file:', error);
-        }
-    }
-
     const map: SlugMap = {};
     const slugs = new Set<string>();
     if (fs.existsSync(wikiDir)) {
@@ -176,20 +164,13 @@ export function buildCache(): SlugMapCache {
             if (d.isDirectory()) scanWikiFiles(path.join(wikiDir, d.name), slugs, d.name, map);
         }
     }
-    try {
-        fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-        fs.writeFileSync(cachePath, JSON.stringify({ version: CACHE_VERSION, map, slugs: [...slugs], fileListKey }));
-    } catch (error) {
-        console.error('[slugmap] Failed to write cache file:', error);
-    }
     _cache = { map, slugs, mtime: wikiMtime, fileListKey };
     return _cache;
 }
 ```
 1. 直近1秒以内に確認済みの場合は、メモリキャッシュをそのまま返します（確認処理自体の間引き）。
 2. ウィキファイル群の最新 mtime とファイル一覧キーを計算し、メモリキャッシュと一致すれば再走査しません。
-3. ディスクキャッシュがウィキファイルより新しく、バージョン（`CACHE_VERSION = 3`）とファイル一覧キーが一致すれば、ディスクキャッシュを読み込みます。
-4. どれにも当たらない場合はロケールごとに `scanWikiFiles()` で再走査し、結果をディスクキャッシュへ書き戻します。
+3. 一致しない場合はロケールごとに `scanWikiFiles()` で再走査し、結果をメモリキャッシュに保持します。
 
 ## resetCache()
 次の `buildCache()` で必ず再走査させる関数です。

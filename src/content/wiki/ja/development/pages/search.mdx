@@ -1,0 +1,22 @@
+---
+title: 検索ページ
+description: 検索ページの開発メモです。
+order: 10
+tags: [ルーティング, 検索]
+date: 2026-12-17
+updated: 2026-12-17
+---
+`./src/pages/[locale]/search.astro` は、検索ページ（`/<locale>/search/`）を表示するファイルです。検索の仕様とインデックスの形式は [[検索ライブラリ]]、ルートは [[ルート一覧]] を参照してください。
+
+## 構成
+- 検索フォーム（`role="search"`）は同じ検索ページへ GET 送信し、入力欄の `name="q"` が初期クエリになります。JavaScript が無効でもフォーム送信で `?q=` 付き URL へ遷移しますが、結果の描画には JavaScript が必要です。
+- 入力欄には視覚的には隠した `<label>` を付け、クリアボタンには `aria-label` を付けます。
+- 件数・無結果・読み込み中・エラーは `#search-status`（`role="status"`、`aria-live="polite"`）に表示し、結果は `#search-results` のリストに描画します。
+- ロケールと状態文言は、コンテナの `data-locale` / `data-msg-*` 属性でスクリプトへ渡します。
+- 代替リンクは全ロケールの検索ページです。サブパネルは表示しません（`showSubpanel={false}`、`type="other"`）。
+
+## 動作
+動作は [[検索スクリプト]] の `searchpage.ts` が担当します。URL の `?q=` を初期クエリとして検索し、入力に合わせて結果と URL（`history.replaceState`）を更新します。インデックスは [[グラフAPI]] と同じ `api/` 配下の `/<locale>/api/search.json` から取得します。見た目は [[検索 CSS]] が担当します。
+
+## 翻訳キー
+`search.title` / `search.description` / `search.placeholder` / `search.clear` / `search.label` / `search.loading` / `search.error` / `search.noResults` / `search.resultsCount` / `search.viewAll` を使います（[[翻訳キー]]）。

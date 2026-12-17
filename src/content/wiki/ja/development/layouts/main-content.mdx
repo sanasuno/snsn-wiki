@@ -5,15 +5,15 @@ order: 4
 aliases: [MainContent.astro]
 tags: [レイアウト]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-17
 ---
 `@layouts/MainContent.astro` は、本文領域（タイトル・メタ情報・本文）を表示するレイアウトコンポーネントです。[[MainLayout.astro]] から使われます。
 
 ## インポート
 ```ts
 import { t, type Locale } from '@lib/i18n';
-import { ensureTrailingSlash, removeTrailingSlash, getWikiBaseUrl, getWikiUrl, getNormalizedSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
-import { findPageBySlug } from '@lib/pages';
+import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl, getLocale, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
+import { findPageBySlug, getPublishedWikiPages, getCategoryId, getSubpages } from '@lib/pages';
 import { getCategory, getCategoryArray, getTranslatedCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
 ```
@@ -23,7 +23,7 @@ import { formatDate } from '@lib/date';
 interface Props {
     title: string;
     locale: Locale;
-    type: 'wiki' | 'category' | 'tag' | 'other';
+    type: 'home' | 'wiki' | 'category' | 'tag' | 'list' | 'other';
     tags?: string[];
     date?: Date;
     updated?: Date;
@@ -39,10 +39,12 @@ interface Props {
 
 ## パンくずリスト
 ```ts
-const isWikiRoot = type === 'wiki' && !!id && getNormalizedSlug(id) === '';
+const wikiPages = await getPublishedWikiPages();
+const self = type === 'wiki' ? wikiPages.find((p) => p.id === id) : undefined;
+const categoryId = self ? getCategoryId(self, wikiPages) : undefined;
 
-const categoryCrumbs: Crumb[] = id
-    ? getCategoryArray(id, isSubpage).map((path) => ({
+const categoryCrumbs: Crumb[] = categoryId
+    ? getCategoryArray(categoryId).map((path) => ({
         kind: 'category',
         label: translateCategory(path, locale),
         href: getCategoryUrl(locale, path),
@@ -53,10 +55,11 @@ const crumbs: Crumb[] = [
     {
         kind: 'home',
         label: t('homepage.title', locale),
-        href: ensureTrailingSlash(wikiBaseUrl)
+        href: getLocaleBaseUrl(locale)
     },
     ...categoryCrumbs,
-    ...(isWikiRoot ? [] : [{ kind: 'page', label: title, href: '' } as Crumb]),
+    ...(isSubpage ? [{ kind: 'page', label: parentPage?.data.title ?? '', href: parentHref } as Crumb] : []),
+    { kind: 'page', label: title, href: '' },
 ];
 const crumbIcons = {
     home: 'fas fa-house',
@@ -64,15 +67,15 @@ const crumbIcons = {
     page: 'far fa-file',
 }
 ```
-1. カテゴリ階層は <code>[[category.ts#getCategoryArray|getCategoryArray()]]</code> で展開し、各階層をカテゴリページへのリンクにします。
-2. 先頭にホーム、末尾に現在ページ（リンクなし）を置きます。ウィキトップページでは現在ページの項目を出しません。
+1. カテゴリは、サブページでは親ページのカテゴリ（[[pages.ts]] の `getCategoryId()`）から導出し、階層ごとにカテゴリページへのリンクにします。
+2. 先頭にホーム（ロケール別トップ）、末尾に現在ページ（リンクなし）を置きます。サブページでは親ページの項目も現在ページの前に置きます。
 3. 種別ごとにアイコンを付けます（ホーム: `fa-house`、カテゴリ: `fa-folder`、ページ: `fa-file`）。
 - パンくずリスト自体は `type === 'wiki'` のときだけ表示します。最後の項目には `aria-current="page"` を付け、項目間には `fa-chevron-right` の区切りを入れます。
 
 ## 親ページリンク
 ```ts
 const parentPage = (type === 'wiki' && isSubpage && id)
-    ? await findPageBySlug(getNormalizedSlug(id.split('/').slice(0, -1).join('/')), locale)
+    ? await findPageBySlug(getParentSlug(id), locale)
     : undefined;
 const parts = removeTrailingSlash(currentPath).split('/');
 const parentHref = type === 'wiki'
@@ -104,4 +107,5 @@ const parentLabel = type === 'wiki'
 
 - タイトルは `h1` で表示します。フォールバック表示では `lang` 属性に実際の記事のロケール（`fallbackLocale`）を設定します。
 - メタ情報は、ウィキページではカテゴリ（カテゴリページへのリンク、未分類の場合は「未分類」表示）、作成日（`fa-calendar-plus`）と更新日（`fa-clock-rotate-left`）を表示します。日付は <code>[[date.ts#formatDate|formatDate()]]</code> で整形します。
-- 本文は `<slot />` で受け取ります。カテゴリ・タグページでは `listpage-body`、それ以外は `article-content` クラスを付けます。本文の末尾にはタグ（`#タグ名` 形式のリンク）を表示します。
+- 直下のサブページがある場合は、タイトルの下にサブページへのリンク一覧を表示します（[[pages.ts]] の `getSubpages()`、order → タイトル順）。
+- 本文は `<slot />` で受け取ります。トップ・カテゴリ・タグ・ページ一覧では `listpage-body`、それ以外は `article-content` クラスを付けます。本文の末尾にはタグ（`#タグ名` 形式のリンク）を表示します。

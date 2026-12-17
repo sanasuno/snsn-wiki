@@ -11,6 +11,8 @@
 - **多言語対応 (i18n)**: ロケール別ルーティング（ja / en / eo）と、記事がないロケールでのフォールバック表示（canonical・hreflang 付き）を提供します。
 - **カテゴリとタグ**: ページの配置パスからカテゴリを導出し、カテゴリ別・タグ別の一覧ページを生成します。
 - **リンクグラフ**: ウィキリンク関係をグラフ表示するページと、各ページのサブパネルに表示する近傍グラフ（ミニグラフ）があります。グラフデータは静的 JSON API として生成されます。
+- **全文検索**: ビルド時に生成する検索インデックス JSON をクライアントで読み、タイトル・タグ・本文・コードブロックの中身を部分一致で検索できます。ヘッダーのドロップダウンと検索ページ（`/<locale>/search/`）があります。
+- **ページ一覧**: 全ページの一覧（`/<locale>/pages/`）で、タグによる絞り込み（AND / OR）とタイトル・作成日・更新日での並び替えができます。
 - **OGP画像の自動生成**: ページごとに OGP 画像（1200×630 PNG）を生成します。サイトマップと robots.txt も生成されます。
 - **テーマとレイアウト**: ライト/ダークテーマと、PostCSS トークンで寸法を管理するレスポンシブレイアウト（サイドバー・本文・サブパネル）。
 
@@ -24,19 +26,20 @@
 ├── public/                     # 静的アセット（ファビコン等）
 ├── src/
 │   ├── assets/fonts/           # OGP画像生成用フォント
-│   ├── content/wiki/           # Wikiのコンテンツ（ja / en / eo のロケール別）
+│   ├── content/wiki/           # Wikiのコンテンツ（ロケール別。現状は ja のみで、en / eo はフォールバック表示）
 │   ├── content.config.ts       # コンテンツコレクション定義（フロントマターのスキーマ）
 │   ├── graph/                  # グラフデータ生成と配色
 │   ├── i18n/                   # 翻訳キー・翻訳ファイル・ロケール設定
 │   ├── layouts/                # レイアウトコンポーネントとナビゲーション設定
 │   ├── layout.tokens.json      # レイアウト寸法トークン（PostCSSで展開）
 │   ├── lib/                    # スラッグ解決、WikiLink解析、ルーティング、OGP生成などの主要ロジック
-│   ├── pages/                  # ルーティング（wiki / category / tag / graph / og / api / 404 / robots）
+│   ├── pages/                  # ルーティング（wiki / pages / search / category / tag / graph / og / api / 404 / robots）
 │   ├── scripts/                # クライアントサイドの動作スクリプト（テーマ、サイドバー、目次、グラフ描画等）
 │   ├── site.config.ts          # サイト基本設定（URL、ベースパス、開始年）
 │   └── styles/                 # グローバルCSS、テーマ変数
 ├── astro.config.ts             # Astro全体の統合設定
 ├── postcss.config.cjs          # PostCSS設定（カスタムメディアと寸法変数の注入）
+├── tests/                      # node:test によるユニットテスト
 ├── package.json
 └── tsconfig.json               # パスエイリアス設定
 ```
@@ -67,7 +70,7 @@
 | `SITE_URL` | サイトのオリジン。未設定時は `src/site.config.ts` の `url` |
 | `BASE_PATH` | 配信パス。未設定時は `siteConfig.basePath` |
 
-コミット前に `npm run check` と `npm run build` を通してください。ルーティング衝突や親ページ欠落はビルドでのみ検出されます。
+コミット前に `npm run check`、`npm test`、`npm run build` を通してください。ルーティング衝突や親ページ欠落はビルドでのみ検出されます。
 
 ---
 

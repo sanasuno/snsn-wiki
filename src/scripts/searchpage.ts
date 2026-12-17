@@ -15,6 +15,7 @@ const CONTEXT_LENGTH = 100;
 const root = document.getElementById('search-container');
 const input = root?.querySelector<HTMLInputElement>('.search-input');
 const clearButton = root?.querySelector<HTMLButtonElement>('.search-clear');
+const form = root?.querySelector<HTMLFormElement>('.search-bar');
 const status = document.getElementById('search-status');
 const resultsList = document.getElementById('search-results');
 
@@ -128,6 +129,13 @@ if (root && input && status && resultsList) {
             syncUrl(input.value);
             void runSearch(input.value);
         }, 200);
+    });
+    // Enter 送信では再読み込みせず、その場で検索する（JS 無効時は GET 送信で動く）
+    form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearTimeout(timer);
+        syncUrl(input.value);
+        void runSearch(input.value);
     });
     clearButton?.addEventListener('click', () => {
         input.value = '';

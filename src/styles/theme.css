@@ -53,6 +53,7 @@
 
     /* アクセント色 */
     --color-accent: #08824f;
+    --color-accent-rgb: 8, 130, 79;
     --color-accent-hover: #066a3d;
     --color-accent-active: #04522b;
     --color-accent-light: #c8e6c9;
@@ -103,6 +104,7 @@
 
     /* アクセント色 */
     --color-accent: #3ecf8e;
+    --color-accent-rgb: 62, 207, 142;
     --color-accent-hover: #2eb879;
     --color-accent-active: #259f68;
     --color-accent-light: #1f3a2b;

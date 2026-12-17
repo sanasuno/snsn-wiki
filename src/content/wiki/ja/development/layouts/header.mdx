@@ -4,7 +4,7 @@ description: ヘッダーの開発記録です。
 order: 2
 tags: [開発記録]
 date: 2026-10-20
-updated: 2026-12-07
+updated: 2026-12-17
 ---
 `@layouts/Header.astro` は、ヘッダーのレイアウトコンポーネントです。
 
@@ -128,16 +128,16 @@ const { locale, links = [] }: Props = Astro.props;
 
 ## トップリンク
 トップページへのリンクを記述します。
-サイトタイトルは翻訳関数で記述し、ウィキトップにリンクします。
+サイトタイトルは翻訳関数で記述し、ロケール別トップにリンクします。
 
 ```astro
 <header class="site-header">
-    <a href={wikiBaseUrl} class="header-site-title">
+    <a href={localeBaseUrl} class="header-site-title">
         {t('site.title', locale)}
     </a>
 </header>
 ```
-- `wikiBaseUrl` は <code>[[path.ts#getWikiBaseUrl|getWikiBaseUrl()]]</code> で取得します。
+- `localeBaseUrl` は <code>[[path.ts#getLocalePathUrl|getLocalePathUrl()]]</code> で取得します。
 
 ```css
 .header-site-title {
@@ -174,9 +174,10 @@ export type HeaderNavItem = {
 
 ```ts
 export const headerNavItems: HeaderNavItem[] = [
-    { path: '/wiki', i18nKey: 'header.nav.home', icon: 'fas fa-house', exact: true },
+    { path: '/', i18nKey: 'header.nav.home', icon: 'fas fa-house', exact: true },
     { path: '/category', i18nKey: 'header.nav.category', icon: 'fas fa-folder' },
     { path: '/tag', i18nKey: 'header.nav.tag', icon: 'fas fa-tags' },
+    { path: '/pages', i18nKey: 'pages.title', icon: 'fas fa-list' },
     { path: '/graph', i18nKey: 'header.nav.graph', icon: 'fas fa-diagram-project' }
 ]
 ```
@@ -267,8 +268,22 @@ const navItems = headerNavItems.map((item) => ({
 }
 ```
 
+## ヘッダー検索
+サイトタイトルとナビゲーションの間に検索フォーム（`#header-search`、`role="search"`）を置きます。送信先はそのロケールの [[検索ページ]] で、入力欄の `name="q"` が初期クエリになります。JavaScript が無効でも Enter で検索ページへ遷移できます。
+
+- 入力欄は `role="combobox"` で、`aria-expanded` / `aria-controls` / `aria-autocomplete="list"` を付けます。候補は `role="listbox"` のドロップダウン（初期状態は `hidden`）に表示します。
+- ロケール、無結果文言、「すべての結果を見る」文言は `data-locale` / `data-no-results` / `data-view-all` 属性でスクリプトへ渡します。
+- 動作（インデックスの遅延読み込み、上位8件のドロップダウン、上下キー選択、IME変換中のキー無視）は [[検索スクリプト]] の `setupHeaderSearch()` が担当します。検索の仕様は [[検索ライブラリ]] を参照してください。
+
 ## テーマ切り替え
-### テーマ切り替えボタン
+### ヘッダー検索
+サイトタイトルとナビゲーションの間に検索フォーム（`#header-search`、`role="search"`）を置きます。送信先はそのロケールの [[検索ページ]] で、入力欄の `name="q"` が初期クエリになります。JavaScript が無効でも Enter で検索ページへ遷移できます。
+
+- 入力欄は `role="combobox"` で、`aria-expanded` / `aria-controls` / `aria-autocomplete="list"` を付けます。候補は `role="listbox"` のドロップダウン（初期状態は `hidden`）に表示します。
+- ロケール、無結果文言、「すべての結果を見る」文言は `data-locale` / `data-no-results` / `data-view-all` 属性でスクリプトへ渡します。
+- 動作（インデックスの遅延読み込み、上位8件のドロップダウン、上下キー選択、IME変換中のキー無視）は [[検索スクリプト]] の `setupHeaderSearch()` が担当します。検索の仕様は [[検索ライブラリ]] を参照してください。
+
+## テーマ切り替えボタン
 テーマ切り替え用のボタンを配置します。
 
 ```astro

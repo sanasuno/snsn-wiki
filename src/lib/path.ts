@@ -76,7 +76,7 @@ export function getParentSlug(pageId: string): string {
  * @returns ベースURL
  */
 export function getBaseUrl(): string {
-    return ensureTrailingSlash(import.meta.env.BASE_URL);
+    return ensureTrailingSlash(import.meta.env?.BASE_URL ?? '/');
 }
 
 /**
@@ -117,7 +117,9 @@ export function getWikiUrl(pageId: string, locale: Locale = getLocale(pageId)): 
     if (/[?#%\\]/.test(slug)) {
         throw new Error(`[wiki routing] Unsafe characters in slug: ${pageId}`);
     }
-    return ensureTrailingSlash(`${getWikiBaseUrl(locale)}${slug}`);
+    // 日本語や空白を含むスラッグも絶対URLとして正しくなるよう、セグメントごとにエンコードする
+    const encoded = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    return ensureTrailingSlash(`${getWikiBaseUrl(locale)}${encoded}`);
 }
 
 /**

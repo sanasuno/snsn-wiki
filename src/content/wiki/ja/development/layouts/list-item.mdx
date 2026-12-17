@@ -5,9 +5,9 @@ order: 9
 aliases: [ListPageItem.astro]
 tags: [レイアウト]
 date: 2026-12-07
-updated: 2026-12-09
+updated: 2026-12-17
 ---
-`@layouts/ListPageItem.astro` は、カテゴリページやタグページの一覧で使うページ項目コンポーネントです。
+`@layouts/ListPageItem.astro` は、トップの最近更新一覧、[[ページ一覧]]、カテゴリページ、タグページで使うページ項目コンポーネントです。
 
 ## Props
 ```ts
@@ -16,16 +16,17 @@ interface Props {
     locale: Locale;
 }
 const { page, locale } = Astro.props;
-const { title, description, tags, date, updated } = page.data;
-const shown = updated ?? date;
+const shown = page.data.updated ?? page.data.date;
 const pageLocale = getLocale(page.id);
 const isFallback = pageLocale !== locale;
+const contentLang = isFallback ? pageLocale : undefined;
 ```
-- 表示する日付は、更新日があれば更新日、なければ作成日です。
+- 表示する日付は、更新日があれば更新日、なければ作成日です。どちらも無い場合は日付欄自体を表示しません（現在日時で代替しません）。
+- 表示ロケールに記事がなく別ロケールの記事で代替している場合は、タイトル・説明に `lang` 属性を付け、フォールバックバッジを表示します。
 
 ## 表示
 ```astro
-<li class="listpage-item">
+<li class="listpage-item" data-tags={JSON.stringify(page.data.tags)} data-title={page.data.title} data-date={page.data.date?.getTime()} data-updated={shown?.getTime()}>
     <div class="listpage-item-left">
         <div class="listpage-item-content">
             <a href={getWikiUrl(page.id, locale)} class="listpage-item-title">
@@ -63,4 +64,4 @@ const isFallback = pageLocale !== locale;
 3. `description` がある場合に説明文を表示します。
 4. 日付は右側に表示します。アイコンは更新日で `fa-clock-rotate-left`、作成日で `fa-calendar-plus` を使い分け、日付は <code>[[date.ts#formatDate|formatDate()]]</code> で整形します。作成日は `hidden` 付きの別要素（`.listpage-item-date-created`）としても描画し、ページ一覧で作成日順に並び替えたときにスクリプトが表示を切り替えます（作成日がないページはその間日付なしになります）。
 
-一覧側の並び順は呼び出し側（[[カテゴリページ]]・[[タグページ]]）で決めます。
+一覧側の並び順は呼び出し側で決めます。`data-tags` / `data-title` / `data-date` / `data-updated` は [[ページ一覧]] の絞り込み・並び替えスクリプト（[[ページ絞り込みスクリプト]]・[[ページ並び替えスクリプト]]）が読みます。

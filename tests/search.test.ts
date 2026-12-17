@@ -128,6 +128,37 @@ describe('splitMatches / highlightMatches / extractSnippet', () => {
         ]);
     });
 
+    it('全角英字を半角クエリでハイライトする（NFKC 追随）', () => {
+        assert.deepEqual(splitMatches('ＡＢＣです', 'abc'), [
+            { text: 'ＡＢＣ', match: true },
+            { text: 'です', match: false },
+        ]);
+        assert.equal(highlightMatches('ＡＢＣです', 'abc'), '<mark>ＡＢＣ</mark>です');
+    });
+
+    it('合字・半角カナ・結合文字も正規化後の一致でハイライトする', () => {
+        assert.deepEqual(splitMatches('ﬁle', 'fi'), [
+            { text: 'ﬁ', match: true },
+            { text: 'le', match: false },
+        ]);
+        assert.deepEqual(splitMatches('ｶﾞｷﾞ', 'ガ'), [
+            { text: 'ｶﾞ', match: true },
+            { text: 'ｷﾞ', match: false },
+        ]);
+        assert.deepEqual(splitMatches('か\u3099く', 'が'), [
+            { text: 'か\u3099', match: true },
+            { text: 'く', match: false },
+        ]);
+    });
+
+    it('正規化で一致する箇所からスニペットを取る', () => {
+        const text = `${'あ'.repeat(50)}ＡＢＣ${'い'.repeat(50)}`;
+        const snippet = extractSnippet(text, 'abc', 10);
+        assert.ok(snippet.startsWith('…'));
+        assert.ok(snippet.includes('ＡＢＣ'));
+        assert.ok(snippet.endsWith('…'));
+    });
+
     it('HTML をエスケープしてから mark で囲む', () => {
         assert.equal(highlightMatches('<検索>', '検索'), '&lt;<mark>検索</mark>&gt;');
     });
@@ -159,6 +190,7 @@ describe('isSearchEntry / parseSearchIndex', () => {
         assert.equal(isSearchEntry(entry({ date: '2026-12-16' })), true);
         assert.equal(isSearchEntry(entry({ code: 'const x = 1;' })), true);
         assert.equal(isSearchEntry(entry({ code: 42 as unknown as string })), false);
+        assert.equal(isSearchEntry(entry({ locale: 'xx' as SearchEntry['locale'] })), false);
         assert.equal(isSearchEntry({ page: {}, body: 'x' }), false);
         assert.equal(isSearchEntry(null), false);
     });

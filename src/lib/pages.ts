@@ -90,23 +90,26 @@ export async function resolveWikiPages(): Promise<ResolvedWikiPage[]> {
             const isFallback = !availablePages[locale];
             let page: CollectionEntry<'wiki'>;
             let fallbackLocale: Locale;
-            if (availablePages[locale]) {
+            const ownPage = availablePages[locale];
+            const defaultPage = availablePages[defaultLocale];
+            if (ownPage) {
                 // ページが存在する場合、そのロケールをフォールバックロケールとする
-                page = availablePages[locale]!;
+                page = ownPage;
                 fallbackLocale = locale;
-            } else if (availablePages[defaultLocale]) {
+            } else if (defaultPage) {
                 // デフォルトロケールのページがある場合、それを使用
-                page = availablePages[defaultLocale]!;
+                page = defaultPage;
                 fallbackLocale = defaultLocale;
             } else {
                 // それ以外は最初に見つかったページを使用
-                page = locales.map((loc) => availablePages[loc]).find(
+                const firstPage = locales.map((loc) => availablePages[loc]).find(
                     (p): p is CollectionEntry<'wiki'> => p !== undefined
-                )!;
-                fallbackLocale = getLocale(page!.id);
-            }
-            if (!page) {
-                throw new Error(`[wiki routing] No page found for slug "${slug}"`);
+                );
+                if (!firstPage) {
+                    throw new Error(`[wiki routing] No page found for slug "${slug}"`);
+                }
+                page = firstPage;
+                fallbackLocale = getLocale(page.id);
             }
             resolved.push({
                 locale,

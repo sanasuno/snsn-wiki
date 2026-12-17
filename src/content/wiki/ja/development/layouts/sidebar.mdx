@@ -4,7 +4,7 @@ description: サイドバーの開発記録です。
 order: 3
 tags: [開発記録]
 date: 2026-10-20
-updated: 2026-12-07
+updated: 2026-12-17
 ---
 `@layouts/Sidebar.astro` は、サイドバーのレイアウトコンポーネントです。
 
@@ -62,9 +62,11 @@ export const sidebarNavItems: SidebarNavSection[] = [
     {
         titleKey: 'sidebar.quickLinks',
         items: [
-            { path: '/wiki', i18nKey: 'sidebar.home', icon: 'fas fa-house', exact: true },
+            { path: '/', i18nKey: 'sidebar.home', icon: 'fas fa-house', exact: true },
+            { path: '/search', i18nKey: 'search.title', icon: 'fas fa-magnifying-glass' },
             { path: '/category', i18nKey: 'sidebar.category', icon: 'fas fa-folder' },
             { path: '/tag', i18nKey: 'sidebar.tag', icon: 'fas fa-tags' },
+            { path: '/pages', i18nKey: 'pages.title', icon: 'fas fa-list' },
             { path: '/graph', i18nKey: 'sidebar.graph', icon: 'fas fa-diagram-project' }
         ]
     },
@@ -80,10 +82,10 @@ export const sidebarNavItems: SidebarNavSection[] = [
 
 ## サイドバーナビゲーション表示
 ### ページ収集
-`getCollection`関数を使用して `wiki`コレクションから下書き以外のページを収集し、`getUniquePagesByLocale()` で一意に絞り込みます。
+[[pages.ts]] の `getPublishedWikiPages()` で下書き以外のページを収集し、`getUniquePagesByLocale()` で一意に絞り込みます。
 
 ```ts
-const wikiPages = await getCollection('wiki', (page) => !page.data.draft);
+const wikiPages = await getPublishedWikiPages();
 const uniquePages = getUniquePagesByLocale(wikiPages, locale);
 ```
 
