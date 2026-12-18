@@ -21,10 +21,11 @@ const alternateLinks = locales.map((loc) => ({
 <MainLayout
     title={t('search.title', locale)}
     description={t('search.description', locale)}
-    type="other"
+    type="list"
     locale={locale}
     alternateLinks={alternateLinks}
     showSubpanel={false}
+    noindex={true}
 >
     <div
         class="search-container"
@@ -35,7 +36,7 @@ const alternateLinks = locales.map((loc) => ({
         data-msg-no-results={t('search.noResults', locale)}
         data-msg-results-count={t('search.resultsCount', locale)}
     >
-        <form class="search-bar" role="search" action={getLocalePathUrl(locale, 'search')} method="get">
+        <form class="search-bar" role="search" aria-label={t('search.label', locale)} action={getLocalePathUrl(locale, 'search')} method="get">
             <label class="visually-hidden" for="search-input">{t('search.label', locale)}</label>
             <i class="fas fa-search" aria-hidden="true"></i>
             <input

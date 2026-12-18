@@ -19,6 +19,7 @@
     background: transparent;
     outline: none;
     font-size: 1rem;
+    font-family: inherit;
 }
 
 .search-input::-webkit-search-cancel-button {
@@ -45,8 +46,8 @@
 
 .search-results {
     list-style: none;
-    padding: 0 !important;
-    margin: 0 !important;
+    padding: 0;
+    margin: 0;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -75,7 +76,7 @@
 }
 
 .search-result-snippet {
-    margin: 0.25rem 0 !important;
+    margin: 0.25rem 0;
     color: var(--color-text-muted);
     font-size: 0.9rem;
 }
@@ -84,6 +85,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin: 0.25rem 0 0 ;
     font-size: 0.8rem;
     color: var(--color-text-muted);
     align-items: center;

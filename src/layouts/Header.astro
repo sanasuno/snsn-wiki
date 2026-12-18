@@ -38,6 +38,7 @@ const navItems = headerNavItems.map((item) => ({
         class="header-search"
         id="header-search"
         role="search"
+        aria-label={t('search.label', locale)}
         action={getLocalePathUrl(locale, 'search')}
         method="get"
         data-locale={locale}

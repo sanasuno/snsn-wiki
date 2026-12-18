@@ -74,6 +74,7 @@ export function setupHeaderSearch(): void {
         if (results.length === 0) {
             const li = document.createElement('li');
             li.className = 'header-search-empty';
+            li.setAttribute('role', 'presentation');
             li.textContent = noResultsText;
             dropdown!.appendChild(li);
         } else {
@@ -91,12 +92,15 @@ export function setupHeaderSearch(): void {
                 appendHighlighted(title, entry.title, query);
                 const snippet = document.createElement('span');
                 snippet.className = 'header-search-result-snippet';
-                appendHighlighted(snippet, extractEntrySnippet(entry, query, 40), query);
+                appendHighlighted(snippet, extractEntrySnippet(entry, query, 20), query);
                 a.append(title, snippet);
                 li.appendChild(a);
                 dropdown!.appendChild(li);
             });
             const li = document.createElement('li');
+            li.id = `header-search-option-${results.length}`;
+            li.setAttribute('role', 'option');
+            li.setAttribute('aria-selected', 'false');
             const a = document.createElement('a');
             a.href = `${getLocalePathUrl(locale, 'search')}?q=${encodeURIComponent(query)}`;
             a.className = 'header-search-view-all';
@@ -123,7 +127,8 @@ export function setupHeaderSearch(): void {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             if (dropdown.hidden) return;
             event.preventDefault();
-            setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+            const delta = event.key === 'ArrowDown' ? 1 : -1;
+            setActive(activeIndex < 0 ? (delta > 0 ? 0 : -1) : activeIndex + delta);
         } else if (event.key === 'Enter' && activeIndex >= 0) {
             const link = dropdown.querySelectorAll<HTMLAnchorElement>('[role="option"] a')[activeIndex];
             if (link) {

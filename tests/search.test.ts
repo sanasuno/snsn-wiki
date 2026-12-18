@@ -87,6 +87,14 @@ describe('searchIndex', () => {
         assert.equal(searchIndex(idx, '検索 const').length, 1);
         assert.equal(searchIndex(idx, '検索 missing').length, 0);
     });
+
+    it('aliases はタイトルと同じ重みでヒットする', () => {
+    const idx = [
+        entry({ slug: 'body', title: '別', body: 'keys.ts を参照' }),
+        entry({ slug: 'alias', title: '翻訳キー', aliases: ['keys.ts'], body: '' }),
+    ];
+    assert.deepEqual(searchIndex(idx, 'keys.ts').map((e) => e.slug), ['alias', 'body']);
+});
 });
 
 describe('mdToText / extractCodeText', () => {

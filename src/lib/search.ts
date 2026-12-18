@@ -17,6 +17,9 @@ export interface SearchEntry {
     /** 記事本文のロケール（表示ロケールと異なる場合はフォールバック） */
     locale: Locale;
     title: string;
+    /** 別名（スラッグや他の表記） */
+    aliases?: string[];
+    /** 記事本文のプレーンテキスト（Markdown を除去した全文） */
     body: string;
     /** コードブロックの中身（空白を畳んだテキスト）。コードが無ければ省略 */
     code?: string;
@@ -39,6 +42,7 @@ export function isSearchEntry(value: unknown): value is SearchEntry {
         typeof e.slug === 'string' &&
         typeof e.locale === 'string' && isLocale(e.locale) &&
         typeof e.title === 'string' &&
+        (e.aliases === undefined || Array.isArray(e.aliases) && e.aliases.every((alias) => typeof alias === 'string')) &&
         typeof e.body === 'string' &&
         (e.code === undefined || typeof e.code === 'string') &&
         Array.isArray(e.tags) &&
@@ -76,6 +80,31 @@ export function tokenizeQuery(query: string): string[] {
     return normalizeForSearch(query).split(/\s+/).filter(Boolean);
 }
 
+interface NormalizedEntry {
+    title: string;
+    aliases: string[];
+    tags: string[];
+    body: string;
+    code: string;
+}
+
+const normalizedCache = new WeakMap<SearchEntry, NormalizedEntry>();
+
+function getNormalizedEntry(entry: SearchEntry): NormalizedEntry {
+    let n = normalizedCache.get(entry);
+    if (!n) {
+        n = {
+            title: normalizeForSearch(entry.title),
+            aliases: (entry.aliases ?? []).map(normalizeForSearch),
+            tags: (entry.tags ?? []).map(normalizeForSearch),
+            body: normalizeForSearch(entry.body),
+            code: entry.code ? normalizeForSearch(entry.code) : ''
+        };
+        normalizedCache.set(entry, n);
+    }
+    return n;
+}
+
 /**
  * 検索インデックスからクエリにマッチするエントリを検索する関数
  * 複数語は AND 条件。タイトル一致を最優先し、次にタグ、本文・コードの順で重み付けする。
@@ -83,19 +112,16 @@ export function tokenizeQuery(query: string): string[] {
  * @param query 検索クエリ
  * @returns 検索結果の配列（スコア順、同点はタイトル順）
  */
-export function searchIndex(index: SearchEntry[], query: string): SearchEntry[] {
+export function searchIndex(index: SearchEntry[], query: string, maxResults: number = Infinity): SearchEntry[] {
     const terms = tokenizeQuery(query);
     if (!index || index.length === 0 || terms.length === 0) return [];
     const scored: { entry: SearchEntry; score: number }[] = [];
     for (const entry of index) {
-        const title = normalizeForSearch(entry.title);
-        const tags = entry.tags.map(normalizeForSearch);
-        const body = normalizeForSearch(entry.body);
-        const code = entry.code ? normalizeForSearch(entry.code) : '';
+        const { title, aliases, tags, body, code } = getNormalizedEntry(entry);
         let score = 0;
         let matched = true;
         for (const term of terms) {
-            if (title.includes(term)) score += 3;
+            if (title.includes(term) || aliases.some((alias) => alias.includes(term))) score += 3;
             else if (tags.some((tag) => tag.includes(term))) score += 2;
             else if (body.includes(term) || code.includes(term)) score += 1;
             else {
@@ -107,6 +133,7 @@ export function searchIndex(index: SearchEntry[], query: string): SearchEntry[] 
     }
     return scored
         .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
+        .slice(0, maxResults)
         .map(({ entry }) => entry);
 }
 
@@ -324,9 +351,8 @@ export function extractSnippet(text: string, query: string, contextLength: numbe
  */
 export function extractEntrySnippet(entry: SearchEntry, query: string, contextLength: number = 100): string {
     const terms = tokenizeQuery(query);
-    const body = normalizeForSearch(entry.body);
+    const { body, code } = getNormalizedEntry(entry);
     if (!terms.some((term) => body.includes(term)) && entry.code) {
-        const code = normalizeForSearch(entry.code);
         if (terms.some((term) => code.includes(term))) {
             return extractSnippet(entry.code, query, contextLength);
         }

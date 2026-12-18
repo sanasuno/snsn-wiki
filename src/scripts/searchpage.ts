@@ -108,12 +108,12 @@ if (root && input && status && resultsList) {
         try {
             const entries = await loadIndex();
             if (id !== requestId) return;
-            const results = searchIndex(entries, query);
-            renderResults(results, query);
+            const all = searchIndex(entries, query);
+            renderResults(all.slice(0, MAX_RESULTS), query);
             setStatus(
-                results.length === 0
+                all.length === 0
                     ? messages.noResults
-                    : messages.resultsCount.replace('{count}', String(results.length)),
+                    : messages.resultsCount.replace('{count}', String(all.length)),
             );
         } catch (error) {
             console.error('[SearchPage] Failed to load search index:', error);

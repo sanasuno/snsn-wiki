@@ -34,6 +34,7 @@ export async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
             slug: getNormalizedSlug(page.id),
             locale: getLocale(page.id),
             title: page.data.title,
+            ...(page.data.aliases.length ? { aliases: page.data.aliases } : {}),
             body: mdToText(page.body).substring(0, BODY_LENGTH),
             ...(code ? { code } : {}),
             tags: page.data.tags,
