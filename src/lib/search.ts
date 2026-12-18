@@ -21,8 +21,10 @@ export interface SearchEntry {
     /** コードブロックの中身（空白を畳んだテキスト）。コードが無ければ省略 */
     code?: string;
     tags: string[];
-    /** 更新日（無ければ作成日）の YYYY-MM-DD。どちらも無ければ省略 */
+    /** 作成日（YYYY-MM-DD） */
     date?: string;
+    /** 更新日（YYYY-MM-DD） */
+    updated?: string;
 }
 
 /**
@@ -41,7 +43,8 @@ export function isSearchEntry(value: unknown): value is SearchEntry {
         (e.code === undefined || typeof e.code === 'string') &&
         Array.isArray(e.tags) &&
         e.tags.every((tag) => typeof tag === 'string') &&
-        (e.date === undefined || typeof e.date === 'string')
+        (e.date === undefined || typeof e.date === 'string') &&
+        (e.updated === undefined || typeof e.updated === 'string')
     );
 }
 
@@ -78,10 +81,9 @@ export function tokenizeQuery(query: string): string[] {
  * 複数語は AND 条件。タイトル一致を最優先し、次にタグ、本文・コードの順で重み付けする。
  * @param index 検索インデックス
  * @param query 検索クエリ
- * @param maxResults 最大結果数
  * @returns 検索結果の配列（スコア順、同点はタイトル順）
  */
-export function searchIndex(index: SearchEntry[], query: string, maxResults: number = 20): SearchEntry[] {
+export function searchIndex(index: SearchEntry[], query: string): SearchEntry[] {
     const terms = tokenizeQuery(query);
     if (!index || index.length === 0 || terms.length === 0) return [];
     const scored: { entry: SearchEntry; score: number }[] = [];
@@ -105,7 +107,6 @@ export function searchIndex(index: SearchEntry[], query: string, maxResults: num
     }
     return scored
         .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
-        .slice(0, maxResults)
         .map(({ entry }) => entry);
 }
 

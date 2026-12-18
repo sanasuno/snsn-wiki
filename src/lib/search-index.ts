@@ -29,7 +29,6 @@ export async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
     const wikiPages = await getPublishedWikiPages();
     const uniquePages = getUniquePagesByLocale(wikiPages, locale);
     return uniquePages.map((page) => {
-        const shown = page.data.updated ?? page.data.date;
         const code = extractCodeText(page.body).substring(0, CODE_LENGTH);
         return {
             slug: getNormalizedSlug(page.id),
@@ -38,7 +37,8 @@ export async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
             body: mdToText(page.body).substring(0, BODY_LENGTH),
             ...(code ? { code } : {}),
             tags: page.data.tags,
-            ...(shown ? { date: shown.toISOString().slice(0, 10) } : {}),
+            date: page.data.date ? page.data.date.toISOString().slice(0, 10) : undefined,
+            updated: page.data.updated ? page.data.updated.toISOString().slice(0, 10) : undefined,
         };
     });
 }

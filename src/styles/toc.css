@@ -1,0 +1,57 @@
+/* ====================================
+    @styles/toc.css
+    目次CSSファイル
+    目次のCSSを記述します
+   ==================================== */
+
+
+/* 目次 */
+.toc-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin: 12px 0;
+}
+
+.toc-nav {
+    list-style: none;
+    padding: 0 0 16px 0;
+    margin: 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.toc-nav a {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    border-left: 2px solid transparent;
+    transition: var(--transition);
+    line-height: 1.4;
+}
+
+.toc-nav a:hover {
+    background-color: var(--color-bg-accent);
+    border-left-color: var(--color-accent);
+    color: var(--color-accent-text);
+}
+
+.toc-nav a.active {
+    border-left-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-weight: 500;
+}
+
+.toc-nav li.depth-3 a {
+    padding-left: 20px;
+    font-size: 0.75rem;
+}
+
+.toc-nav li.depth-4 a {
+    padding-left: 32px;
+    font-size: 0.75rem;
+}

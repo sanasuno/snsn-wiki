@@ -67,10 +67,22 @@ if (root && input && status && resultsList) {
             const meta = document.createElement('p');
             meta.className = 'search-result-meta';
             if (entry.date) {
-                const time = document.createElement('time');
-                time.dateTime = entry.date;
-                time.textContent = entry.date;
-                meta.appendChild(time);
+                const date = document.createElement('span');
+                date.className = 'search-result-date';
+                const fasCalendar = document.createElement('i');
+                fasCalendar.className = 'fas fa-calendar-plus';
+                date.appendChild(fasCalendar);
+                date.append(' ' + entry.date);
+                meta.appendChild(date);
+            }
+            if (entry.updated) {
+                const updated = document.createElement('span');
+                updated.className = 'search-result-updated';
+                const fasClock = document.createElement('i');
+                fasClock.className = 'fas fa-clock-rotate-left';
+                updated.appendChild(fasClock);
+                updated.append(' ' + entry.updated);
+                meta.appendChild(updated);
             }
             for (const tag of entry.tags) {
                 const a = document.createElement('a');
@@ -96,7 +108,7 @@ if (root && input && status && resultsList) {
         try {
             const entries = await loadIndex();
             if (id !== requestId) return;
-            const results = searchIndex(entries, query, MAX_RESULTS);
+            const results = searchIndex(entries, query);
             renderResults(results, query);
             setStatus(
                 results.length === 0
