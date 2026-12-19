@@ -22,6 +22,11 @@ html {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* ヘッダー検索の入力中は、ヘッダー自身がscroll-paddingの領域に入るため補正を無効にする */
+html:has(.header-search-input:focus) {
+    scroll-padding-top: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
