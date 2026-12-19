@@ -15,8 +15,9 @@ import {
 } from '@lib/search';
 
 const entry = (partial: Partial<SearchEntry>): SearchEntry => ({
-    slug: 'a',
+    id: 'a',
     locale: 'ja',
+    isSubpage: false,
     title: '題名',
     body: '本文です',
     tags: [],
@@ -32,29 +33,29 @@ describe('tokenizeQuery', () => {
 
 describe('searchIndex', () => {
     const index = [
-        entry({ slug: 'title-hit', title: '検索の仕組み', body: '関係ない本文' }),
-        entry({ slug: 'tag-hit', title: '別の頁', body: '関係ない本文', tags: ['検索'] }),
-        entry({ slug: 'body-hit', title: '別の頁2', body: 'ここに検索が出てくる' }),
-        entry({ slug: 'no-hit', title: '無関係', body: '何もない' }),
+        entry({ id: 'title-hit', title: '検索の仕組み', body: '関係ない本文' }),
+        entry({ id: 'tag-hit', title: '別の頁', body: '関係ない本文', tags: ['検索'] }),
+        entry({ id: 'body-hit', title: '別の頁2', body: 'ここに検索が出てくる' }),
+        entry({ id: 'no-hit', title: '無関係', body: '何もない' }),
     ];
 
     it('タイトル > タグ > 本文の順に並ぶ', () => {
         assert.deepEqual(
-            searchIndex(index, '検索').map((e) => e.slug),
+            searchIndex(index, '検索').map((e) => e.id),
             ['title-hit', 'tag-hit', 'body-hit'],
         );
     });
 
     it('複数語は AND 条件になる', () => {
         const idx = [
-            entry({ slug: 'both', title: '検索と索引' }),
-            entry({ slug: 'one', title: '検索だけ' }),
+            entry({ id: 'both', title: '検索と索引' }),
+            entry({ id: 'one', title: '検索だけ' }),
         ];
-        assert.deepEqual(searchIndex(idx, '検索 索引').map((e) => e.slug), ['both']);
+        assert.deepEqual(searchIndex(idx, '検索 索引').map((e) => e.id), ['both']);
     });
 
     it('大文字小文字と全角半角を区別しない', () => {
-        const idx = [entry({ slug: 'x', title: 'Astro 入門' })];
+        const idx = [entry({ id: 'x', title: 'Astro 入門' })];
         assert.equal(searchIndex(idx, 'ＡＳＴＲＯ').length, 1);
     });
 
@@ -69,31 +70,31 @@ describe('searchIndex', () => {
 
     it('コードブロックの中身でもヒットする', () => {
         const idx = [
-            entry({ slug: 'code-hit', body: '本文だけ', code: 'const answer = computeAnswer();' }),
-            entry({ slug: 'no-hit', body: '本文だけ' }),
+            entry({ id: 'code-hit', body: '本文だけ', code: 'const answer = computeAnswer();' }),
+            entry({ id: 'no-hit', body: '本文だけ' }),
         ];
         assert.deepEqual(
-            searchIndex(idx, 'const').map((e) => e.slug),
+            searchIndex(idx, 'const').map((e) => e.id),
             ['code-hit'],
         );
         assert.deepEqual(
-            searchIndex(idx, 'computeanswer').map((e) => e.slug),
+            searchIndex(idx, 'computeanswer').map((e) => e.id),
             ['code-hit'],
         );
     });
 
     it('本文とコードにまたがる複数語も AND でヒットする', () => {
-        const idx = [entry({ slug: 'both', body: '検索の説明', code: 'const x = 1;' })];
+        const idx = [entry({ id: 'both', body: '検索の説明', code: 'const x = 1;' })];
         assert.equal(searchIndex(idx, '検索 const').length, 1);
         assert.equal(searchIndex(idx, '検索 missing').length, 0);
     });
 
     it('aliases はタイトルと同じ重みでヒットする', () => {
     const idx = [
-        entry({ slug: 'body', title: '別', body: 'keys.ts を参照' }),
-        entry({ slug: 'alias', title: '翻訳キー', aliases: ['keys.ts'], body: '' }),
+        entry({ id: 'body', title: '別', body: 'keys.ts を参照' }),
+        entry({ id: 'alias', title: '翻訳キー', aliases: ['keys.ts'], body: '' }),
     ];
-    assert.deepEqual(searchIndex(idx, 'keys.ts').map((e) => e.slug), ['alias', 'body']);
+    assert.deepEqual(searchIndex(idx, 'keys.ts').map((e) => e.id), ['alias', 'body']);
 });
 });
 
@@ -180,7 +181,7 @@ describe('splitMatches / highlightMatches / extractSnippet', () => {
     });
 
     it('本文の深い位置（300字より後ろ）の語でもヒットし、スニペットを取る', () => {
-        const e = entry({ slug: 'deep', body: `${'あ'.repeat(1000)}深部の語${'い'.repeat(1000)}` });
+        const e = entry({ id: 'deep', body: `${'あ'.repeat(1000)}深部の語${'い'.repeat(1000)}` });
         assert.equal(searchIndex([e], '深部の語').length, 1);
         assert.ok(extractEntrySnippet(e, '深部の語', 10).includes('深部の語'));
     });
