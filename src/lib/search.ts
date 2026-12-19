@@ -12,10 +12,13 @@ import { isLocale, type Locale } from '@lib/i18n';
  * （フェンスや言語名などの Markdown 記号自体ではヒットしない）。
  */
 export interface SearchEntry {
-    /** 正規化済みスラッグ（トップページは ''） */
-    slug: string;
+    /** ページID */
+    id: string;
     /** 記事本文のロケール（表示ロケールと異なる場合はフォールバック） */
     locale: Locale;
+    /** サブページかどうか */
+    isSubpage: boolean;
+    /** ページタイトル */
     title: string;
     /** 別名（スラッグや他の表記） */
     aliases?: string[];
@@ -23,6 +26,7 @@ export interface SearchEntry {
     body: string;
     /** コードブロックの中身（空白を畳んだテキスト）。コードが無ければ省略 */
     code?: string;
+    /** タグ */
     tags: string[];
     /** 作成日（YYYY-MM-DD） */
     date?: string;
@@ -39,8 +43,9 @@ export function isSearchEntry(value: unknown): value is SearchEntry {
     if (typeof value !== 'object' || value === null) return false;
     const e = value as Record<string, unknown>;
     return (
-        typeof e.slug === 'string' &&
+        typeof e.id === 'string' &&
         typeof e.locale === 'string' && isLocale(e.locale) &&
+        typeof e.isSubpage === 'boolean' &&
         typeof e.title === 'string' &&
         (e.aliases === undefined || Array.isArray(e.aliases) && e.aliases.every((alias) => typeof alias === 'string')) &&
         typeof e.body === 'string' &&

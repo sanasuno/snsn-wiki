@@ -31,8 +31,9 @@ export async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
     return uniquePages.map((page) => {
         const code = extractCodeText(page.body).substring(0, CODE_LENGTH);
         return {
-            slug: getNormalizedSlug(page.id),
+            id: page.id,
             locale: getLocale(page.id),
+            isSubpage: page.data.isSubpage,
             title: page.data.title,
             ...(page.data.aliases.length ? { aliases: page.data.aliases } : {}),
             body: mdToText(page.body).substring(0, BODY_LENGTH),

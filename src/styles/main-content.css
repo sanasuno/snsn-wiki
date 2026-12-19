@@ -558,6 +558,27 @@ li.listpage-item {
     color: var(--color-text);
 }
 
+.listpage-item-category {
+    font-size: 0.8rem;
+    background-color: var(--color-bg-secondary);
+    padding: 1px 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.listpage-item-category:hover {
+    background-color: var(--color-bg-accent);
+    border-color: var(--color-border-accent);
+    color: var(--color-accent-text);
+}
+
+.listpage-item-category:visited {
+    color: var(--color-text-muted);
+}
+
 .listpage-item-tags {
     display: flex;
     flex-wrap: wrap;
@@ -567,10 +588,17 @@ li.listpage-item {
 .listpage-item-tag {
     font-size: 0.7rem;
     padding: 1px 6px;
-    background-color: var(--color-bg-accent);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     color: var(--color-accent-text);
     text-decoration: none;
+}
+
+.listpage-item-tag:hover {
+    background-color: var(--color-bg-accent);
+    border-color: var(--color-border-accent);
+    color: var(--color-accent-text);
 }
 
 .listpage-item-fallback {

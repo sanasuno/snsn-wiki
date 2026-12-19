@@ -14,7 +14,7 @@ import { splitMatches, type SearchEntry } from '@lib/search';
  * @returns ウィキページの URL
  */
 export function searchEntryUrl(entry: SearchEntry, locale: Locale): string {
-    return getWikiUrl(`${entry.locale}/${entry.slug || 'index'}`, locale);
+    return getWikiUrl(entry.id, locale);
 }
 
 /**

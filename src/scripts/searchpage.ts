@@ -5,7 +5,8 @@
  */
 import { defaultLocale } from '@i18n/i18n.config';
 import type { Locale } from '@lib/i18n';
-import { getLocaleBaseUrl, getTagUrl } from '@lib/path';
+import { getLocaleBaseUrl, getTagUrl, getCategoryUrl } from '@lib/path';
+import { getCategory, translateCategory } from '@lib/category';
 import { extractEntrySnippet, parseSearchIndex, searchIndex, type SearchEntry } from '@lib/search';
 import { appendHighlighted, searchEntryUrl } from '@scripts/searchRender';
 
@@ -57,6 +58,16 @@ if (root && input && status && resultsList) {
             if (entry.locale !== locale) titleLink.lang = entry.locale;
             appendHighlighted(titleLink, entry.title, query);
             li.appendChild(titleLink);
+
+            const categoryLink = document.createElement('a');
+            const category = getCategory(entry.id, entry.isSubpage);
+            categoryLink.href = getCategoryUrl(locale, category);
+            categoryLink.className = 'search-result-category';
+            if (entry.locale !== locale) categoryLink.lang = entry.locale;
+            categoryLink.textContent = translateCategory(category, locale);
+            if (category) {
+                li.appendChild(categoryLink);
+            }
 
             const snippet = document.createElement('p');
             snippet.className = 'search-result-snippet';

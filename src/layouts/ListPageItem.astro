@@ -5,7 +5,8 @@
  */
 import type { CollectionEntry } from 'astro:content';
 import { t, type Locale } from '@lib/i18n';
-import { getWikiUrl, getTagUrl, getLocale } from '@lib/path';
+import { getWikiUrl, getCategoryUrl, getTagUrl, getLocale } from '@lib/path';
+import { getCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 
 const { page, locale } = Astro.props;
 const shown = page.data.updated ?? page.data.date;
+const category = getCategory(page.id, page.data.isSubpage);
 
 // 表示ロケールに記事がなく、別ロケールの記事で代替しているか
 const pageLocale = getLocale(page.id);
@@ -34,6 +36,11 @@ const contentLang = isFallback ? pageLocale : undefined;
                 <i class="far fa-file-lines" aria-hidden="true"></i>
                 {page.data.title}
             </a>
+            {category && (
+                <a href={getCategoryUrl(locale, category)} class="listpage-item-category">
+                    {translateCategory(category, locale)}
+                </a>
+            )}
             {page.data.tags.length > 0 && (
                 <div class="listpage-item-tags">
                     {page.data.tags.map((tag) => (
