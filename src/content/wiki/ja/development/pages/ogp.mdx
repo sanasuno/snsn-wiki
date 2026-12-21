@@ -83,5 +83,5 @@ export const GET: APIRoute = async ({ props }) => {
 };
 ```
 1. `props` を取り出します。型アサーションもつけておきます。
-2. `renderOgImage()` で PNG 画像を生成します。
+2. <code>[[og-image.ts#renderOgImage|renderOgImage()]]</code> で PNG 画像を生成します。
 3. HTTP レスポンスのヘッダーに、PNG 画像形式であることを伝えます。

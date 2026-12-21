@@ -93,10 +93,6 @@
     color: var(--color-accent-text);
 }
 
-.search-result-category:visited {
-    color: var(--color-text-muted);
-}
-
 .search-result-fallback {
     display: inline-flex;
     align-items: center;

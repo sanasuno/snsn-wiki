@@ -102,7 +102,7 @@ if (root && input && status && resultsList) {
                 wrap.append(icon, ' ', time);
                 meta.appendChild(wrap);
             };
-            if (entry.date) appendDate('search-result-date', 'fas fa-calendar-plus', entry.date);
+            if (entry.date) appendDate('search-result-date', 'far fa-calendar-plus', entry.date);
             if (entry.updated) appendDate('search-result-updated', 'fas fa-clock-rotate-left', entry.updated);
             for (const tag of entry.tags) {
                 const a = document.createElement('a');

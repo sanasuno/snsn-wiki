@@ -575,10 +575,6 @@ li.listpage-item {
     color: var(--color-accent-text);
 }
 
-.listpage-item-category:visited {
-    color: var(--color-text-muted);
-}
-
 .listpage-item-tags {
     display: flex;
     flex-wrap: wrap;
