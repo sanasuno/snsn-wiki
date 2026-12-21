@@ -8,11 +8,11 @@ import { t, type Locale } from '@lib/i18n';
 import { getTagUrl, getCategoryUrl } from '@lib/path';
 import { getCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
-import { extractEntrySnippet, searchIndex, type SearchEntry } from '@lib/search';
+import { extractEntrySnippet, getPageNumbers, paginate, searchIndex, type SearchEntry } from '@lib/search';
 import { loadSearchIndex } from '@scripts/searchIndex';
 import { appendHighlighted, searchEntryUrl } from '@scripts/searchRender';
 
-const MAX_RESULTS = 50;
+const PAGE_SIZE = 50;
 const CONTEXT_LENGTH = 100;
 
 const root = document.getElementById('search-container');
@@ -21,6 +21,7 @@ const clearButton = root?.querySelector<HTMLButtonElement>('.search-clear');
 const form = root?.querySelector<HTMLFormElement>('.search-bar');
 const status = document.getElementById('search-status');
 const resultsList = document.getElementById('search-results');
+const pager = document.getElementById('search-pagination');
 
 if (root && input && status && resultsList) {
     const locale = (root.getAttribute('data-locale') || defaultLocale) as Locale;
@@ -30,7 +31,10 @@ if (root && input && status && resultsList) {
         noResults: root.getAttribute('data-msg-no-results') || '',
         resultsCount: root.getAttribute('data-msg-results-count') || '{count}',
         resultsCountOne: root.getAttribute('data-msg-results-count-one') || '',
-        resultsCountCapped: root.getAttribute('data-msg-results-count-capped') || '',
+        resultsCountPaged: root.getAttribute('data-msg-results-count-paged') || '',
+        prevPage: root.getAttribute('data-msg-prev-page') || '',
+        nextPage: root.getAttribute('data-msg-next-page') || '',
+        page: root.getAttribute('data-msg-page') || '{page}',
     };
 
     let requestId = 0;
@@ -113,52 +117,150 @@ if (root && input && status && resultsList) {
         }
     }
 
-    async function runSearch(query: string): Promise<void> {
+    function buildUrl(query: string, page: number): URL {
+        const url = new URL(window.location.href);
+        if (query.trim()) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        if (query.trim() && page > 1) url.searchParams.set('page', String(page));
+        else url.searchParams.delete('page');
+        return url;
+    }
+
+    function syncUrl(query: string, page = 1, mode: 'push' | 'replace' = 'replace'): void {
+        const url = buildUrl(query, page);
+        if (mode === 'push') window.history.pushState(null, '', url);
+        else window.history.replaceState(null, '', url);
+    }
+
+    function readUrl(): { query: string; page: number } {
+        const params = new URLSearchParams(window.location.search);
+        const page = Number(params.get('page'));
+        return {
+            query: params.get('q') || '',
+            page: Number.isInteger(page) && page > 0 ? page : 1,
+        };
+    }
+
+    async function goToPage(query: string, page: number): Promise<void> {
+        syncUrl(query, page, 'push');
+        if (await runSearch(query, page)) {
+            // ページ送りは作り直されるので、フォーカスを件数表示へ移す
+            status!.focus({ preventScroll: true });
+            root!.scrollIntoView({ block: 'start' });
+        }
+    }
+
+    function createPageLink(query: string, page: number): HTMLAnchorElement {
+        const a = document.createElement('a');
+        a.className = 'search-page-link';
+        a.href = buildUrl(query, page).href;
+        a.addEventListener('click', (event) => {
+            // 修飾キー付きクリックは、ブラウザ標準の動作（新しいタブなど）に任せる
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            void goToPage(query, page);
+        });
+        return a;
+    }
+
+    function createArrow(iconName: string): HTMLElement {
+        const icon = document.createElement('i');
+        icon.className = iconName;
+        icon.setAttribute('aria-hidden', 'true');
+        return icon;
+    }
+
+    function renderPager(query: string, current: number, total: number): void {
+        if (!pager) return;
+        pager.replaceChildren();
+        pager.hidden = total <= 1;
+        if (total <= 1) return;
+
+        const list = document.createElement('ul');
+        const addItem = (child: HTMLElement) => {
+            const li = document.createElement('li');
+            li.appendChild(child);
+            list.appendChild(li);
+        };
+
+        if (current > 1) {
+            const prev = createPageLink(query, current - 1);
+            prev.append(createArrow('fas fa-arrow-left'), ` ${messages.prevPage}`);
+            addItem(prev);
+        }
+        for (const page of getPageNumbers(current, total)) {
+            if (page === null) {
+                const gap = document.createElement('span');
+                gap.textContent = '…';
+                gap.setAttribute('aria-hidden', 'true');
+                addItem(gap);
+                continue;
+            }
+            const link = createPageLink(query, page);
+            link.textContent = String(page);
+            link.setAttribute('aria-label', messages.page.replace('{page}', String(page)));
+            if (page === current) link.setAttribute('aria-current', 'page');
+            addItem(link);
+        }
+        if (current < total) {
+            const next = createPageLink(query, current + 1);
+            next.append(`${messages.nextPage} `, createArrow('fas fa-arrow-right'));
+            addItem(next);
+        }
+        pager.appendChild(list);
+    }
+
+    function clearResults(): void {
+        resultsList!.replaceChildren();
+        renderPager('', 1, 1);
+    }
+
+    /** 検索して指定ページを描画する。結果を描画できたら true */
+    async function runSearch(query: string, page = 1): Promise<boolean> {
         const id = ++requestId;
         if (!query.trim()) {
-            resultsList!.replaceChildren();
+            clearResults();
             setStatus('');
-            return;
+            return false;
         }
         setStatus(messages.loading);
         try {
             // 共有ローダー（searchIndex.ts）を使う。失敗時はキャッシュが
             // 破棄されるので、次の入力・送信で再試行する
             const entries = await loadSearchIndex(locale);
-            if (id !== requestId) return;
+            if (id !== requestId) return false;
             const all = searchIndex(entries, query, Infinity, locale);
-            renderResults(all.slice(0, MAX_RESULTS), query);
+            const result = paginate(all, page, PAGE_SIZE);
+            renderResults(result.items, query);
+            renderPager(query, result.page, result.totalPages);
+            syncUrl(query, result.page); // 範囲外の page を補正する
             if (all.length === 0) {
                 setStatus(messages.noResults);
-            } else if (all.length > MAX_RESULTS && messages.resultsCountCapped) {
+            } else if (result.totalPages > 1) {
                 setStatus(
-                    messages.resultsCountCapped
+                    messages.resultsCountPaged
                         .replace('{count}', String(all.length))
-                        .replace('{shown}', String(MAX_RESULTS)),
+                        .replace('{start}', String(result.start))
+                        .replace('{end}', String(result.end)),
                 );
             } else if (all.length === 1 && messages.resultsCountOne) {
                 setStatus(messages.resultsCountOne.replace('{count}', String(all.length)));
             } else {
                 setStatus(messages.resultsCount.replace('{count}', String(all.length)));
             }
+            return all.length > 0;
         } catch (error) {
             console.error('[SearchPage] Failed to load search index:', error);
-            if (id !== requestId) return;
-            resultsList!.replaceChildren();
+            if (id !== requestId) return false;
+            clearResults();
             setStatus(messages.error);
+            return false;
         }
     }
-
-    function syncUrl(query: string): void {
-        const url = new URL(window.location.href);
-        if (query.trim()) url.searchParams.set('q', query);
-        else url.searchParams.delete('q');
-        window.history.replaceState(null, '', url);
-    }
-
-    const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
-    input.value = initialQuery;
-    void runSearch(initialQuery);
+    
+    const initial = readUrl();
+    input.value = initial.query;
+    void runSearch(initial.query, initial.page);
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     input.addEventListener('input', () => {
@@ -180,5 +282,12 @@ if (root && input && status && resultsList) {
         syncUrl('');
         void runSearch('');
         input.focus();
+    });
+
+    window.addEventListener('popstate', () => {
+        clearTimeout(timer);
+        const { query, page } = readUrl();
+        input.value = query;
+        void runSearch(query, page);
     });
 }

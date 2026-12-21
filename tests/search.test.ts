@@ -11,6 +11,8 @@ import {
     searchIndex,
     splitMatches,
     tokenizeQuery,
+    getPageNumbers,
+    paginate,
     type SearchEntry,
 } from '@lib/search';
 
@@ -235,5 +237,23 @@ describe('isSearchEntry / parseSearchIndex', () => {
     it('不正な要素を取り除く', () => {
         assert.equal(parseSearchIndex([entry({}), { bad: true }, 'x']).length, 1);
         assert.deepEqual(parseSearchIndex({ not: 'array' }), []);
+    });
+});
+
+describe('paginate / getPageNumbers', () => {
+    it('指定ページを切り出し、範囲外は補正する', () => {
+        const items = Array.from({ length: 120 }, (_, i) => i);
+        const last = paginate(items, 99, 50);
+        assert.equal(last.page, 3);
+        assert.equal(last.totalPages, 3);
+        assert.deepEqual([last.start, last.end], [101, 120]);
+        assert.equal(paginate(items, 0, 50).page, 1);
+        assert.deepEqual(paginate([], 1, 50), { items: [], page: 1, totalPages: 1, start: 0, end: 0 });
+    });
+
+    it('離れた番号は省略する', () => {
+        assert.deepEqual(getPageNumbers(1, 1), [1]);
+        assert.deepEqual(getPageNumbers(5, 10), [1, null, 4, 5, 6, null, 10]);
+        assert.deepEqual(getPageNumbers(4, 10), [1, 2, 3, 4, 5, null, 10]);
     });
 });

@@ -28,7 +28,11 @@ export const structuralKeys = [
     'search.noResults',
     'search.resultsCount',
     'search.resultsCountOne',
-    'search.resultsCountCapped',
+    'search.resultsCountPaged',
+    'search.pagination',
+    'search.pagination.prev',
+    'search.pagination.next',
+    'search.pagination.page',
     'search.viewAll',
 
     'sidebar.nav.title',

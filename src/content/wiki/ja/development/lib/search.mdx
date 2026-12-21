@@ -5,18 +5,18 @@ order: 11
 aliases: [search.ts, search-index.ts]
 tags: [開発, 検索]
 date: 2026-12-16
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 検索は、ビルド時に生成する静的インデックス JSON（`/<locale>/api/search.json`）をクライアントで読み、部分一致で絞り込む方式です。サーバー側の検索エンジンは持ちません。
 
 ## 構成
 | ファイル | 役割 |
 |---|---|
-| `@lib/search.ts` | 純関数群。DTO 型 `SearchEntry`、`searchIndex()`、`mdToText()`、ハイライト・スニペット抽出 |
+| `@lib/search.ts` | 純関数群。DTO 型 `SearchEntry`、`searchIndex()`、`mdToText()`、ハイライト・スニペット抽出、`paginate()`、`getPageNumbers()` |
 | `@lib/search-index.ts` | ビルド時専用。`buildIndex(locale)` がインデックスを構築する |
 | `src/pages/[locale]/api/search.json.ts` | ロケールごとのインデックス JSON エンドポイント |
 | `@scripts/headerSearch.ts` | ヘッダー検索欄。入力中ドロップダウン（上位8件）、Enter で検索ページへ |
-| `@scripts/searchpage.ts` | 検索ページ。`?q=` を初期クエリにし、入力に合わせて結果と URL を更新 |
+| `@scripts/searchpage.ts` | 検索ページ。`?q=` / `?page=` を初期状態として扱い、入力やページ移動に合わせて結果と URL を更新 |
 | `@scripts/searchRender.ts` | 結果描画の共通ヘルパー（`innerHTML` を使わず `textContent` と `<mark>` で組み立てる） |
 | `@scripts/searchIndex.ts` | インデックスの共有ローダー `loadSearchIndex(locale)`（ロケールごとにキャッシュし、失敗時は破棄して次回再試行） |
 
@@ -49,11 +49,12 @@ export interface SearchEntry {
 - 並び順はスコア順（タイトル・別名一致 3 > タグ一致 2 > 本文・コード一致 1、同点は表示ロケールでのタイトル順）です。
 - ヘッダー・検索ページとも `<form role="search">` で、JavaScript が無くても Enter で `?q=` 付き検索ページへ遷移します。入力欄には `<label>`（視覚的には隠す）と `aria-expanded` / `aria-controls` / `aria-activedescendant` を付け、上下キーでドロップダウン候補を選べます。検索ページの件数表示は `aria-live="polite"` です。
 - インデックスはヘッダーでは初回フォーカス時に遅延読み込みします（全ページで即時取得しないため）。読み込みに失敗した場合は次回のフォーカス・入力で再試行します。
-- ヘッダーのドロップダウンは上位8件、検索ページは最大50件を表示します。検索ページで結果が50件を超える場合は、件数表示に「最初の50件を表示している」旨を併記します。入力はそれぞれ150ms / 200msのデバウンスで処理します。
+- ヘッダーのドロップダウンは上位8件を表示します。検索ページは1ページ50件で、50件を超える場合はページ送りを表示し、件数表示に表示中の範囲を併記します。入力はそれぞれ150ms / 200msのデバウンスで処理します。
+- ページの切り出しは `paginate()`（範囲外のページ番号は補正）、ページ送りの番号は `getPageNumbers()`（先頭・末尾・現在の前後を表示し、離れた番号は省略）が担当します。
 - インデックスの読み込みは `@scripts/searchIndex.ts` の `loadSearchIndex()` をヘッダーと検索ページで共有します（ロケールごとに1回だけ取得し、失敗した場合はキャッシュを破棄して次回再試行します）。
 - IME変換中（`isComposing`）のキー操作ではドロップダウンの候補選択・決定を行いません。検索ページでは古い検索結果が新しい入力を上書きしないよう、リクエスト番号で順序を保証します。
 
 ## テスト
-`tests/search.test.ts` が、分割・AND 条件・重み付け・正規化・コードブロック中身の保持（`extractCodeText()`）・DTO 検証を固定しています。検索仕様を変えたらテストも更新してください。
+`tests/search.test.ts` が、分割・AND 条件・重み付け・正規化・コードブロック中身の保持（`extractCodeText()`）・DTO 検証・ページ分割（`paginate()` / `getPageNumbers()`）を固定しています。検索仕様を変えたらテストも更新してください。
 
 ルートは [[ルート一覧]]、エンドポイントは [[グラフAPI]] と同じ `api/` 配下です。

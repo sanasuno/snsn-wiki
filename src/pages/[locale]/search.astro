@@ -36,7 +36,10 @@ const alternateLinks = locales.map((loc) => ({
         data-msg-no-results={t('search.noResults', locale)}
         data-msg-results-count={t('search.resultsCount', locale)}
         data-msg-results-count-one={t('search.resultsCountOne', locale)}
-        data-msg-results-count-capped={t('search.resultsCountCapped', locale)}
+        data-msg-results-count-paged={t('search.resultsCountPaged', locale)}
+        data-msg-prev-page={t('search.pagination.prev', locale)}
+        data-msg-next-page={t('search.pagination.next', locale)}
+        data-msg-page={t('search.pagination.page', locale)}
     >
         <form class="search-bar" role="search" aria-label={t('search.label', locale)} action={getLocalePathUrl(locale, 'search')} method="get">
             <label class="visually-hidden" for="search-input">{t('search.label', locale)}</label>
@@ -53,8 +56,9 @@ const alternateLinks = locales.map((loc) => ({
                 <i class="fas fa-times" aria-hidden="true"></i>
             </button>
         </form>
-        <p class="search-status" id="search-status" role="status" aria-live="polite" hidden></p>
+        <p class="search-status" id="search-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
         <ul class="search-results" id="search-results"></ul>
+        <nav class="search-pagination" id="search-pagination" aria-label={t('search.pagination', locale)} hidden></nav>
     </div>
     <script>
         import '@scripts/searchpage';

@@ -4,7 +4,7 @@ description: サイト全体のルーティングの開発メモです。
 order: 3
 tags: [ルーティング]
 date: 2026-12-07
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 サイトが生成するルートの一覧です。すべてのページはロケールプレフィックス付きで生成されます（デフォルトロケールも `/ja/` のように付きます）。
 
@@ -20,7 +20,7 @@ updated: 2026-12-20
 | `/<locale>/tag/` | `src/pages/[locale]/tag/index.astro` | [[タグページ]]（一覧） |
 | `/<locale>/tag/<tag>/` | `src/pages/[locale]/tag/[tag].astro` | [[タグページ]]（タグ別） |
 | `/<locale>/graph/` | `src/pages/[locale]/graph/index.astro` | [[グラフページ]] |
-| `/<locale>/search/` | `src/pages/[locale]/search.astro` | [[検索ページ]]（`?q=` で初期クエリ） |
+| `/<locale>/search/` | `src/pages/[locale]/search.astro` | [[検索ページ]]（`?q=` で初期クエリ、`?page=` でページ指定） |
 | `/404/` | `src/pages/404.astro` | ロケール別 404 への振り分け |
 | `/<locale>/404/` | `src/pages/[locale]/404.astro` | 404 ページ |
 

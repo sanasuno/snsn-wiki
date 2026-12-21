@@ -31,7 +31,11 @@ export const ja = {
     'search.noResults': '一致するページがありません。',
     'search.resultsCount': '{count} 件のページが見つかりました。',
     'search.resultsCountOne': '{count} 件のページが見つかりました。',
-    'search.resultsCountCapped': '{count} 件のページが見つかりました。最初の {shown} 件を表示しています。',
+    'search.resultsCountPaged': '{count} 件のページが見つかりました。{start} ~ {end} 件目を表示しています。',
+    'search.pagination': '検索結果のページ',
+    'search.pagination.prev': '前へ',
+    'search.pagination.next': '次へ',
+    'search.pagination.page': '{page}ページ目',
     'search.viewAll': 'すべての結果を見る',
 
     'sidebar.nav.title': 'サイドバー',

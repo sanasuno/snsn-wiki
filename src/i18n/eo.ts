@@ -31,7 +31,11 @@ export const eo = {
     'search.noResults': 'Neniuj kongruaj paĝoj.',
     'search.resultsCount': '{count} paĝoj trovitaj.',
     'search.resultsCountOne': '{count} paĝo trovita.',
-    'search.resultsCountCapped': '{count} paĝoj trovitaj. Montras la unuajn {shown}.',
+    'search.resultsCountPaged': '{count} paĝoj trovitaj. Montras paĝojn {start} al {end}.',
+    'search.pagination': 'Paĝo de serĉrezultoj',
+    'search.pagination.prev': 'Antaŭa',
+    'search.pagination.next': 'Sekva',
+    'search.pagination.page': 'Paĝo {page}',
     'search.viewAll': 'Vidi ĉiujn rezultojn',
 
     'sidebar.nav.title': 'Flanka Strio',

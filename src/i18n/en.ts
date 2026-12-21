@@ -30,7 +30,11 @@ export const en = {
     'search.noResults': 'No matching pages.',
     'search.resultsCount': '{count} pages found.',
     'search.resultsCountOne': '{count} page found.',
-    'search.resultsCountCapped': '{count} pages found. Showing the first {shown}.',
+    'search.resultsCountPaged': '{count} pages found. Showing pages {start} to {end}.',
+    'search.pagination': 'Search results page',
+    'search.pagination.prev': 'Previous',
+    'search.pagination.next': 'Next',
+    'search.pagination.page': 'Page {page}',
     'search.viewAll': 'See all results',
     
     'sidebar.nav.title': 'Sidebar',
