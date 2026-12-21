@@ -6,6 +6,7 @@ aliases: [keys.ts, keys.custom.ts]
 tags: [国際化, 翻訳]
 date: 2026-10-22
 updated: 2026-11-17
+stableId: ded7f26f-8485-4e6e-8736-10c7ade1d069
 ---
 `@i18n/keys.ts` および `@i18n/keys.custom.ts` は翻訳キーの定義ファイルです。
 - `snsn-wiki` 本体のアップデートによってユーザー独自の翻訳を上書きしないよう、システム標準の翻訳キーは `keys.ts` に、ユーザー編集用の翻訳キーは `keys.custom.ts` に分離しています。

@@ -6,6 +6,7 @@ aliases: [layout.tokens.json, postcss.config.cjs]
 tags: [CSS, レイアウト]
 date: 2026-10-30
 updated: 2026-12-07
+stableId: f17af1ff-9053-49ad-a743-118dcd1a6909
 ---
 `PostCSS` を導入することで、自由にカスタムメディアを設定し、レイアウトの各部位の幅を自由にカスタマイズできます。
 

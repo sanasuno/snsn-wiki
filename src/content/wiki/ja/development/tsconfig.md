@@ -4,6 +4,7 @@ description: tsconfig.json の開発メモです。
 order: 2
 tags: [開発, 設定, TypeScript]
 date: 2026-11-16
+stableId: 1b2bcb74-ebf8-4876-bb72-d617a506001e
 ---
 `tsconfig.json` は TypeScript 設定ファイルです。
 

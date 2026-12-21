@@ -6,6 +6,7 @@ aliases: [search.ts, search-index.ts]
 tags: [開発, 検索]
 date: 2026-12-16
 updated: 2026-12-21
+stableId: e5209cf2-e690-4a5a-bd1a-22546e155bfd
 ---
 検索は、ビルド時に生成する静的インデックス JSON（`/<locale>/api/search.json`）をクライアントで読み、部分一致で絞り込む方式です。サーバー側の検索エンジンは持ちません。
 

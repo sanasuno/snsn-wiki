@@ -56,6 +56,10 @@ collections:
       - { name: draft, label: 下書き, widget: boolean, default: false }
       - { name: showSubpanel, label: サブパネル表示, widget: boolean, default: true }
       - { name: isSubpage, label: サブページ, widget: boolean, default: false }
+      # 不変ページID。UUID欄は readonly が既定で、新規作成時に自動生成され、
+      # 複製時には新しいUUIDが発行される。手で書き換えないこと
+      # (コメント対応付けが外れる。docs/comments.md 参照)。
+      - { name: stableId, label: ページID（変更不可・コメント対応付け用）, widget: uuid, required: false }
       # 本文は通常Markdown (.md) だが、ウィキリンク等の独自記法を壊さないため生テキスト編集に固定する。
       # リッチテキスト/マークダウンウィジェットに変えると記法が書き換わる恐れがある。
       - { name: body, label: 本文, widget: text }

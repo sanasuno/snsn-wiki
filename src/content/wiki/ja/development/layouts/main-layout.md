@@ -6,6 +6,7 @@ aliases: [MainLayout.astro, MainLayout]
 tags: [レイアウト]
 date: 2026-10-20
 updated: 2026-12-20
+stableId: c8b8535a-084c-4978-bddf-3141ca6e02de
 ---
 `@layouts/MainLayout.astro` は、レイアウトの全体構造を記述するファイルです。主に `<head>` 部分を記述し、 `<body>` 部分の要素は個別のレイアウトコンポーネントに切り出します。
 

@@ -4,6 +4,7 @@ description: ベース CSS の開発メモです。
 order: 3
 tags: [開発記録]
 date: 2026-10-20
+stableId: 11bf1e70-2deb-4c84-a209-cc088ff49b0f
 ---
 `@styles/base.css` は、全体のスタイルを記述するファイルです。
 

@@ -6,6 +6,7 @@ aliases: [astro.config.ts]
 tags: [開発, 設定]
 date: 2026-10-20
 updated: 2026-12-20
+stableId: 6c0b040f-063d-497b-9b1d-f888acffa7c0
 ---
 `astro.config.ts` はサイト設定を管理するファイルです。非常に重要なファイルのため、ユーザーの編集対象は別ファイルに分離します。
 - [[site.config.ts]] : サイトの基本設定を管理するファイル

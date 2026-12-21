@@ -6,6 +6,7 @@ aliases: [tags.ts]
 tags: [タグ]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: a7c5afe7-7065-42ab-9792-f481e7e1925e
 ---
 `@lib/tags.ts` は、タグ関連のユーティリティ関数を提供するライブラリです。タグ自体の正規化・検証は [[content.config.ts]] のスキーマ側で行います。
 

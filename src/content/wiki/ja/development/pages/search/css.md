@@ -6,6 +6,7 @@ tags: [CSS, 検索]
 date: 2026-12-17
 updated: 2026-12-21
 isSubpage: true
+stableId: ea1bd484-e5d8-417e-b3d4-4e2afe8a8753
 ---
 `@styles/search.css` は、[[検索ページ]] のスタイルを記述するファイルです。検索ページでのみ読み込まれます。ヘッダー検索欄とドロップダウンのスタイルは [[ヘッダー CSS]] が担当します。
 

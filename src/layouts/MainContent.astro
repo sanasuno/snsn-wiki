@@ -8,6 +8,7 @@ import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl,
 import { findPageBySlug, getPublishedWikiPages, getCategoryId, getSubpages } from '@lib/pages';
 import { getCategory, getCategoryArray, getTranslatedCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
+import Comments from '@components/comments/Comments.astro';
 
 interface Props {
     title: string;
@@ -20,6 +21,8 @@ interface Props {
     isSubpage?: boolean;
     isFallback?: boolean;
     fallbackLocale?: Locale;
+    /** frontmatter の不変ページID（コメント対応付け用） */
+    stableId?: string;
 }
 
 const {
@@ -33,6 +36,7 @@ const {
     isSubpage = false,
     isFallback = false,
     fallbackLocale,
+    stableId,
 } = Astro.props;
 
 type Crumb = {
@@ -188,4 +192,7 @@ const crumbIcons = {
             </div>
         )}
     </article>
+    {type === 'wiki' && (
+        <Comments stableId={stableId} locale={locale} title={title} pageLabel={id} />
+    )}
 </main>

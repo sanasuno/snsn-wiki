@@ -6,6 +6,7 @@ tags: [CSS, レイアウト]
 date: 2026-12-07
 updated: 2026-12-07
 isSubpage: true
+stableId: 2566f21d-a26b-440d-958b-193048d163c5
 ---
 `@styles/sidebar.css` は、[[サイドバー]] のスタイルを記述するファイルです。
 

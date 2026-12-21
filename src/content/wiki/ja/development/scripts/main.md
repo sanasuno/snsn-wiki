@@ -5,6 +5,7 @@ order: 1
 tags: [レイアウト]
 date: 2026-10-26
 updated: 2026-12-17
+stableId: d6adba26-798f-4602-83dc-0092b4cee195
 ---
 `@scripts/main.ts` は、メインレイアウトで読み込むスクリプトをまとめたファイルです。
 

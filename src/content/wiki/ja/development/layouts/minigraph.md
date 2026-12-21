@@ -6,6 +6,7 @@ aliases: [Minigraph.astro]
 tags: [レイアウト, グラフ]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: 1a2fb5ae-66c4-48e9-a3a6-ab471c621af0
 ---
 `@layouts/Minigraph.astro` は、サブパネルに現在のページの近傍グラフを表示するコンポーネントです。描画は [[ミニグラフスクリプト]] が担当します。
 

@@ -5,6 +5,7 @@ order: 4
 aliases: [languageSwitch.ts]
 tags: [国際化]
 date: 2026-12-07
+stableId: e47a5074-348a-49c5-81e5-c4084cdba55b
 ---
 `@scripts/languageSwitch.ts` は、言語切り替えドロップダウン（[[ヘッダー]]）の動作を制御するスクリプトです。[[メインスクリプト]] から呼ばれます。
 

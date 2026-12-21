@@ -14,7 +14,9 @@
     "astro": "astro",
     "check": "astro check",
     "test": "node --import ./tests/loader.mjs --test \"tests/*.test.ts\"",
-    "check:content": "node scripts/check-content.mjs"
+    "check:content": "node scripts/check-content.mjs",
+    "assign-stable-ids": "node scripts/assign-stable-ids.mjs",
+    "check:stable-id": "node scripts/check-stable-id-immutability.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

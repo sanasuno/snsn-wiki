@@ -4,6 +4,7 @@ description: 翻訳ファイルの開発メモです。
 order: 3
 tags: [国際化, 翻訳]
 date: 2026-10-20
+stableId: 5a193b4d-634a-4126-a3ec-6b9de73df7b4
 ---
 翻訳ファイルは `@i18n/` 配下に置きます。システム標準とユーザー編集用を、それぞれ `ja.ts` と `ja.custom.ts` のように分離して配置します。
 - 記述形式は `[key]: [value]` です。

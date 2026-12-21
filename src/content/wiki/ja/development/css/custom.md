@@ -5,6 +5,7 @@ order: 11
 tags: [CSS]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: dae87f42-c901-425f-9190-82ec878eb906
 ---
 `@styles/custom.css` は、利用者が独自のスタイルを追加するためのファイルです。
 

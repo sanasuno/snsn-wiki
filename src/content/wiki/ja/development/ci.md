@@ -5,6 +5,7 @@ order: 6
 tags: [開発, 設定]
 date: 2026-12-07
 updated: 2026-12-17
+stableId: 75f3ef32-b424-4a52-9429-2ecc5968a314
 ---
 CI は GitHub Actions（`.github/workflows/ci.yml`）で実行されます。
 

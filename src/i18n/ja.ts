@@ -56,6 +56,9 @@ export const ja = {
 
     'meta.created': '作成日',
     'meta.updated': '更新日',
+
+    'comments.title': 'コメント',
+    'comments.giscus.notice': '投稿にはGitHubアカウントが必要です。コメントはGitHub Discussionsに公開されます。',
     
     'subpanel.open': '目次を開く',
     'subpanel.close': '目次を閉じる',

@@ -6,6 +6,7 @@ aliases: [i18n.config.ts]
 tags: [国際化]
 date: 2026-10-23
 updated: 2026-12-07
+stableId: af8e2311-ad3d-4c52-834e-c7c2983c479c
 ---
 `@i18n/i18n.config.ts` は、ロケール登録とデフォルトロケールの設定を記述するファイルです。
 

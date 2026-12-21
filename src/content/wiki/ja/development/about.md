@@ -5,6 +5,7 @@ order: 0
 tags: [snsn-wiki]
 date: 2026-08-16
 updated: 2026-12-17
+stableId: d4ec00e0-8e0f-4fbe-b534-85e1f4b992d2
 ---
 ## 目的
 このプロジェクトは、「Markdownで書けて、静的出力できる、個人サイト用にカスタムしたMediaWiki」をコンセプトとしたドキュメントサイトです。

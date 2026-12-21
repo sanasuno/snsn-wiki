@@ -6,6 +6,7 @@ aliases: [MainContent.astro]
 tags: [レイアウト]
 date: 2026-12-07
 updated: 2026-12-17
+stableId: d9a6a7ea-fb32-48fb-a3e5-0834ebddd996
 ---
 `@layouts/MainContent.astro` は、本文領域（タイトル・メタ情報・本文）を表示するレイアウトコンポーネントです。[[MainLayout.astro]] から使われます。
 

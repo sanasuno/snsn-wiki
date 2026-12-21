@@ -6,6 +6,7 @@ aliases: [path.ts]
 tags: [パス, ルーティング]
 date: 2026-10-23
 updated: 2026-12-07
+stableId: 607e6174-8546-460b-81de-d6443ba727bd
 ---
 `@lib/path.ts` は、パス関連のライブラリです。
 

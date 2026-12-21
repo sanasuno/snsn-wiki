@@ -5,6 +5,7 @@ order: 4
 tags: [CSS, レイアウト]
 date: 2026-11-02
 updated: 2026-12-20
+stableId: e5bcb5ba-1ccd-479d-ab47-d04891b75b9f
 ---
 `layout.css` は、CSS Grid を用いたレイアウトの CSS を記述するファイルです。
 - [[PostCSS]] を用いて、画面幅に応じたカラム表示の切り替えを行います。

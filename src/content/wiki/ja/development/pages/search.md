@@ -5,6 +5,7 @@ order: 10
 tags: [ルーティング, 検索]
 date: 2026-12-17
 updated: 2026-12-21
+stableId: 36340749-f60d-4c4a-9a33-770dedb12323
 ---
 `./src/pages/[locale]/search.astro` は、検索ページ（`/<locale>/search/`）を表示するファイルです。検索の仕様とインデックスの形式は [[検索ライブラリ]]、ルートは [[ルート一覧]] を参照してください。
 

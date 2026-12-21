@@ -6,6 +6,7 @@ tags: [レイアウト, CSS]
 date: 2026-12-07
 updated: 2026-12-07
 isSubpage: true
+stableId: 8c8bc32b-017d-4516-9ee1-691d54158f60
 ---
 `@styles/header.css` は、[[ヘッダー]] のスタイルを記述するファイルです。
 

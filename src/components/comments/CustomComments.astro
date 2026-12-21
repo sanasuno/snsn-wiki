@@ -1,0 +1,35 @@
+---
+/**
+ * @components/comments/CustomComments.astro
+ * custom プロバイダ用の受け口（各自用意）。
+ *
+ * site.config.ts で comments: { provider: 'custom' } とした場合に描画される。
+ * Waline / Twikoo / Remark42 等の埋め込みをここに書く。中身・投稿データの
+ * 保存先・モデレーション・追跡の有無は各自の責任であり、本体は保証しない。
+ * 詳細と警告は docs/comments.md を参照。
+ *
+ * 受け取る props:
+ * - stableId: 記事の不変ID（frontmatter）。ページ識別子にはこれを使うこと
+ *   （URL / slug を使うとリネームでスレッドが分断される）。
+ * - term: "<stableId>:<locale>"。ロケールごとにスレッドを分ける場合のキー。
+ * - locale: 表示ロケール。埋め込みのUI言語切替に使う。
+ * - theme: 'auto' 固定。実際のテーマは <html data-theme="light|dark"> を
+ *   読むか、テーマ変更時に発火する CustomEvent 'snsn:theme-change'
+ *   （detail: { theme: 'light' | 'dark' }）を購読すること。
+ * - title: 記事タイトル。
+ */
+interface Props {
+    stableId: string;
+    term: string;
+    locale: string;
+    theme: 'auto';
+    title: string;
+}
+
+const { stableId, term, locale, title } = Astro.props;
+void stableId;
+void term;
+void locale;
+void title;
+---
+{/* ここに各自のコメント埋め込みを書く。既定では何も描画しない。 */}

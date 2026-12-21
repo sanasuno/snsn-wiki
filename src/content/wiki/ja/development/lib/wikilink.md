@@ -6,6 +6,7 @@ aliases: [wikilink.ts]
 tags: [ウィキページ, スラッグ]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: 02a23d38-8410-4052-a966-7339b96e5e41
 ---
 `@lib/wikilink.ts` は、本文中のウィキリンク記法を HTML リンクに変換する Sätteri mdast プラグインと、グラフ生成用のリンク抽出を提供するライブラリです。
 

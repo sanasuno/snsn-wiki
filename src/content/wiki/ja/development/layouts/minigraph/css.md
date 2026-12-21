@@ -6,6 +6,7 @@ tags: [CSS, レイアウト]
 date: 2026-12-18
 updated: 2026-12-18
 isSubpage: true
+stableId: f3cf0f95-c0b8-4fe8-9eb2-7956aeec0bc2
 ---
 `@styles/minigraph.css` は、ミニグラフ用 CSS です。
 

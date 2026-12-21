@@ -63,6 +63,7 @@ const { Content, headings } = await render(page);
     id={page.id}
     isSubpage={page.data.isSubpage}
     showSubpanel={page.data.showSubpanel}
+    stableId={page.data.stableId}
     headings={headings}
 >
     <Content />

@@ -5,6 +5,7 @@ order: 7
 tags: [グラフ]
 date: 2026-12-07
 updated: 2026-12-17
+stableId: 8fbd3dde-f09f-4a51-921a-ea715fd2344a
 ---
 グラフデータと検索インデックスは、ビルド時に生成される静的 JSON として配信されます。データの生成は [[graph.data.ts]] が担当し、レスポンス形式は [[graph.types.ts]] の `GraphData`（`nodes` と `links`）です。
 

@@ -6,6 +6,7 @@ aliases: [pages.ts]
 tags: [ルーティング]
 date: 2026-10-23
 updated: 2026-12-07
+stableId: e65c1a5c-6604-4883-808b-fed3c8c08f60
 ---
 `@lib/pages.ts` は、ページルーティング関連のライブラリです。
 

@@ -6,6 +6,7 @@ aliases: [Footer.astro, footer.nav.ts]
 tags: [レイアウト]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: aadf9b11-4cad-47a5-b9e5-d81bd36fb135
 ---
 `@layouts/Footer.astro` は、フッターのレイアウトコンポーネントです。
 

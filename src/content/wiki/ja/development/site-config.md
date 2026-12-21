@@ -5,6 +5,7 @@ order: 4
 aliases: [site.config.ts]
 tags: [開発, 設定]
 date: 2026-11-17
+stableId: b3e40d0d-4c22-42d8-b4ad-a3f277372107
 ---
 `site.config.ts` は、サイト全体で使用する基本設定を定義するファイルです。主に [[astro.config.ts]] で読み込まれ、検証・処理して設定として利用できるようになります。
 - 書き換えを防ぐため、`as const` をつけています。

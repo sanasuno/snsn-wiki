@@ -6,6 +6,7 @@ aliases: [graphpage.ts]
 tags: [グラフ]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: 2f13a3c2-993f-4477-a0cb-922ba5062fb8
 ---
 `@scripts/graphpage.ts` は、[[グラフページ]] の描画と操作を担当するスクリプトです。D3 の force simulation で canvas に描画します。[[グラフページ]] から読み込まれます。
 

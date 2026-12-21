@@ -5,6 +5,7 @@ order: 6
 tags: [グラフ]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: 543151a0-b103-435e-8a89-fe08bf47d1ba
 ---
 `./src/pages/[locale]/graph/index.astro` は、ウィキ全体のリンク関係をグラフ表示するページです。描画と操作は [[グラフページスクリプト]] が担当し、データは [[グラフAPI]] から取得します。
 

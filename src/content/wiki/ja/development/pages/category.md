@@ -5,6 +5,7 @@ order: 4
 tags: [カテゴリ, ルーティング]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: bde392e2-44dd-437a-b728-3558cb24d357
 ---
 `./src/pages/[locale]/category/[...category].astro` は、カテゴリ別の一覧ページを表示するファイルです。カテゴリはページの配置パスから導出されます（[[カテゴリ]]）。
 

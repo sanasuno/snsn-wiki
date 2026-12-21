@@ -6,6 +6,7 @@ aliases: [subpanel.ts]
 tags: [レイアウト]
 date: 2026-12-07
 updated: 2026-12-20
+stableId: 082e6af3-98c6-4b5a-97e5-f59e38f5e301
 ---
 `@scripts/subpanel.ts` は、狭い画面でサブパネルをドロワーとして開閉するスクリプトです。[[メインスクリプト]] から呼ばれます。ドロワーの見た目は [[レイアウト CSS]] が担当します。
 

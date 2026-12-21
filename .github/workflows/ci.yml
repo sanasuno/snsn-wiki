@@ -23,6 +23,20 @@ jobs:
             - run: npm test
             - run: npm run build
             - run: node scripts/check-hosting-templates.mjs
+    # stableId 不変性検査: 存続ページの stableId 変更・削除を PR で落とす。
+    # マージベースを取るため全履歴を取得する。
+    stable-id:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                fetch-depth: 0
+            - uses: actions/setup-node@v5
+              with:
+                node-version: '22'
+            - name: stableId の不変性検査
+              run: node scripts/check-stable-id-immutability.mjs "$(git merge-base HEAD "origin/${{ github.base_ref }}")"
     # ホスティング非依存性の検証: ルート配信とサブパス配信の両方でビルドできること
     hosting-matrix:
         runs-on: ubuntu-latest

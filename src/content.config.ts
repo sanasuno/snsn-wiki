@@ -34,6 +34,11 @@ const wiki = defineCollection({
         draft: z.boolean().default(false),
         showSubpanel: z.boolean().default(true),
         isSubpage: z.boolean().default(false),
+        // 不変ページID（UUID）。コメントスレッド等の対応付けに使う。
+        // 一度付いたら変更・削除しない（CI の差分検査が落とす）。生成は
+        // npm run assign-stable-ids / Sveltia の UUID 欄が行い、手書きしない。
+        // コメント無効の間は任意項目だが、付与済みの値は不変として扱う。
+        stableId: z.uuid().optional(),
     }),
 });
 

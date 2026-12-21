@@ -56,6 +56,9 @@ export const eo = {
     
     'meta.created': 'Kreita',
     'meta.updated': 'Ĝisdatigita',
+
+    'comments.title': 'Komentoj',
+    'comments.giscus.notice': 'GitHub-konto necesas por afiŝi. Komentoj publikiĝas en GitHub Discussions.',
     
     'subpanel.open': 'Malfermi enhavtabelon',
     'subpanel.close': 'Fermi enhavtabelon',

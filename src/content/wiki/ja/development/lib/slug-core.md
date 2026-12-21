@@ -6,6 +6,7 @@ aliases: [slug-core.ts]
 tags: [スラッグ]
 date: 2026-11-27
 updated: 2026-12-07
+stableId: 4de91f74-877b-41ff-8647-4d83d050e14f
 ---
 `@lib/slug-core.ts` は、スラッグ関連のコアライブラリです。
 

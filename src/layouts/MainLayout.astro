@@ -45,6 +45,8 @@ interface Props {
     headings?: { depth: number; slug: string; text: string }[];
     showSubpanel?: boolean;
     noindex?: boolean;
+    /** frontmatter の不変ページID（コメント対応付け用） */
+    stableId?: string;
 }
 
 const {
@@ -65,6 +67,7 @@ const {
     headings = [],
     showSubpanel = true,
     noindex = false,
+    stableId,
 } = Astro.props;
 
 // ベース URL
@@ -206,6 +209,7 @@ const hasSubpanel = showSubpanel && (hasToc || graphPageId !== undefined);
                 isSubpage={isSubpage}
                 isFallback={isFallback}
                 fallbackLocale={fallbackLocale}
+                stableId={stableId}
             >
                 <slot />
             </MainContent>

@@ -6,6 +6,7 @@ aliases: [graph.color.ts]
 tags: [グラフ]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: 8fb75814-6f13-4ffb-8273-c31a8f456690
 ---
 `@graph/graph.color.ts` は、グラフ描画に使う配色を定義するファイルです。
 

@@ -6,6 +6,7 @@ aliases: [minigraph.ts]
 tags: [グラフ]
 date: 2026-12-07
 updated: 2026-12-20
+stableId: ab7689b8-6481-46e4-87ea-41e10ff11bb8
 ---
 `@scripts/minigraph.ts` は、[[ミニグラフ]] の描画と操作を担当するスクリプトです。D3 の force simulation で canvas に描画します。[[ミニグラフ]] コンポーネントから読み込まれます。
 

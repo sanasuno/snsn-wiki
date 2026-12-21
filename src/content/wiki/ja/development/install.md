@@ -5,6 +5,7 @@ order: 1
 tags: [環境構築]
 date: 2026-10-20
 updated: 2026-12-17
+stableId: bbd9e7ea-f40b-4c59-ad22-5a91d863cf83
 ---
 ## 前提
 - Node.js `>=22.23.4`（`package.json` の `engines`）

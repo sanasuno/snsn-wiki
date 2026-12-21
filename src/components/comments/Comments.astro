@@ -1,0 +1,151 @@
+---
+/**
+ * @components/comments/Comments.astro
+ * 記事末尾の任意コメント欄。provider 分岐はここに閉じ、レイアウト側は知らない。
+ *
+ * - none（既定）: 見出しも外部scriptも一切描画しない。
+ * - giscus: IntersectionObserver で画面接近時に遅延読み込みする。
+ *   テーマ切替は iframe へ postMessage（setConfig）で追随させる。
+ * - custom: CustomComments.astro（各自用意）を差し込む。テーマ変更は
+ *   CustomEvent 'snsn:theme-change' で通知する。
+ *
+ * 対応付けは frontmatter の stableId + ロケール（term）。コメント有効なのに
+ * stableId が無いページは resolveComments が例外を投げ、ビルドが落ちる。
+ */
+import { siteConfig } from '@/site.config';
+import { resolveComments } from '@lib/comments';
+import { t, type Locale } from '@lib/i18n';
+import CustomComments from './CustomComments.astro';
+
+interface Props {
+    stableId?: string;
+    locale: Locale;
+    title: string;
+    /** エラーメッセージ用のページ識別子（パス由来ID等） */
+    pageLabel?: string;
+}
+
+const { stableId, locale, title, pageLabel } = Astro.props;
+const resolved = resolveComments(siteConfig.comments, stableId, locale, pageLabel);
+---
+{resolved.kind !== 'none' && (
+    <section class="comments" aria-label={t('comments.title', locale)}>
+        <h2 class="comments-title">{t('comments.title', locale)}</h2>
+        {resolved.kind === 'giscus' && (
+            <>
+                <p class="comments-notice">{t('comments.giscus.notice', locale)}</p>
+                <div
+                    class="giscus"
+                    data-comments-giscus
+                    data-repo={resolved.repo}
+                    data-repo-id={resolved.repoId}
+                    data-category={resolved.category}
+                    data-category-id={resolved.categoryId}
+                    data-term={resolved.term}
+                    data-reactions-enabled={resolved.reactionsEnabled ? '1' : '0'}
+                    data-lang={resolved.lang}
+                ></div>
+            </>
+        )}
+        {resolved.kind === 'custom' && (
+            <CustomComments
+                stableId={resolved.stableId}
+                term={resolved.term}
+                locale={locale}
+                theme="auto"
+                title={title}
+            />
+        )}
+        {resolved.kind === 'giscus' && (
+            <script>
+                // giscus 遅延読み込みとテーマ追随（postMessage）。
+                // provider が none / custom のとき、この script は出力されない。
+                const currentTheme = () =>
+                    document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+
+                new MutationObserver(() => {
+                    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+                    frame?.contentWindow?.postMessage(
+                        { giscus: { setConfig: { theme: currentTheme() } } },
+                        'https://giscus.app',
+                    );
+                }).observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['data-theme'],
+                });
+
+                const container = document.querySelector<HTMLElement>('[data-comments-giscus]');
+                if (container) {
+                    const load = () => {
+                        const script = document.createElement('script');
+                        script.src = 'https://giscus.app/client.js';
+                        script.async = true;
+                        script.crossOrigin = 'anonymous';
+                        const attrs: Record<string, string> = {
+                            'data-repo': container.dataset.repo ?? '',
+                            'data-repo-id': container.dataset.repoId ?? '',
+                            'data-category': container.dataset.category ?? '',
+                            'data-category-id': container.dataset.categoryId ?? '',
+                            'data-mapping': 'specific',
+                            'data-term': container.dataset.term ?? '',
+                            'data-strict': '1',
+                            'data-reactions-enabled': container.dataset.reactionsEnabled ?? '1',
+                            'data-emit-metadata': '0',
+                            'data-input-position': 'bottom',
+                            'data-theme': currentTheme(),
+                            'data-lang': container.dataset.lang ?? 'en',
+                        };
+                        for (const [name, value] of Object.entries(attrs)) {
+                            script.setAttribute(name, value);
+                        }
+                        container.appendChild(script);
+                    };
+                    if ('IntersectionObserver' in window) {
+                        const observer = new IntersectionObserver((entries) => {
+                            if (entries.some((entry) => entry.isIntersecting)) {
+                                observer.disconnect();
+                                load();
+                            }
+                        }, { rootMargin: '200px' });
+                        observer.observe(container);
+                    } else {
+                        load();
+                    }
+                }
+            </script>
+        )}
+        {resolved.kind === 'custom' && (
+            <script>
+                // custom 埋め込みへのテーマ変更通知のみ（外部通信はしない）。
+                new MutationObserver(() => {
+                    const theme =
+                        document.documentElement.getAttribute('data-theme') === 'dark'
+                            ? 'dark'
+                            : 'light';
+                    document.dispatchEvent(
+                        new CustomEvent('snsn:theme-change', { detail: { theme } }),
+                    );
+                }).observe(document.documentElement, {
+                    attributes: true,
+                    attributeFilter: ['data-theme'],
+                });
+            </script>
+        )}
+    </section>
+)}
+<style>
+    .comments {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-border);
+    }
+    .comments-title {
+        font-size: 1.25rem;
+        margin: 0 0 0.5rem;
+    }
+    .comments-notice {
+        font-size: 0.875rem;
+        opacity: 0.8;
+        margin: 0 0 1rem;
+    }
+</style>

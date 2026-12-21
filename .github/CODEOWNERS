@@ -1,0 +1,8 @@
+# stableId 台帳と不変性検査そのものは管理者レビューを必須にする。
+# 下の <owner> を自分の GitHub ユーザー名（またはチーム）に置き換えて
+# コメントを外すこと。あわせてブランチ保護で
+# 「Require review from Code Owners」を有効化する。
+#
+# /docs/stable-id-changes.md @<owner>
+# /scripts/check-stable-id-immutability.mjs @<owner>
+# /scripts/stable-id-lib.mjs @<owner>

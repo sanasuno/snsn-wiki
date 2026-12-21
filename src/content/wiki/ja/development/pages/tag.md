@@ -5,6 +5,7 @@ order: 5
 tags: [タグ, ルーティング]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: 01d7c367-8761-4372-9946-4c37a52eafad
 ---
 タグページは、一覧とタグ別の2ファイルで構成されます。どちらも <code>[[tags.ts#getTagMap|getTagMap()]]</code> でタグ→ページ配列の Map を作ります。
 

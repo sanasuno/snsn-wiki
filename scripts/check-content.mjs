@@ -8,9 +8,14 @@
  *
  * 使い方: node scripts/check-content.mjs [対象ディレクトリ]
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+    findStableIdProblems,
+    parseStableId,
+    parseStableIdLedger,
+} from './stable-id-lib.mjs';
 
 /** 子要素ごと禁止するタグ（sanitize.ts の DROP_TAGS と揃える） */
 const DROP_TAGS = [
@@ -99,6 +104,7 @@ function main() {
         path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'wiki',
     );
     let failed = false;
+    const stableIdEntries = [];
     for (const file of listFiles(root)) {
         const rel = path.relative(process.cwd(), file);
         if (file.endsWith('.mdx')) {
@@ -108,10 +114,26 @@ function main() {
         }
         if (!file.endsWith('.md')) continue;
         if (!statSync(file).isFile()) continue;
-        for (const v of findViolations(readFileSync(file, 'utf-8'))) {
+        const text = readFileSync(file, 'utf-8');
+        for (const v of findViolations(text)) {
             console.error(`${rel}:${v.line}: ${v.message}`);
             failed = true;
         }
+        // stableId の静的検査用に集める。ロケールはコンテンツ直下のディレクトリ名
+        const locale = path.relative(root, file).split(path.sep)[0] ?? '';
+        stableIdEntries.push({ path: rel, locale, ...parseStableId(text) });
+    }
+    // stableId: 形式・同一ロケール内重複・廃止ID再利用を弾く。
+    // 未付与自体はここでは落とさない（コメント有効時は描画側がビルドエラーにする）。
+    const ledgerPath = path.join(
+        path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'stable-id-changes.md',
+    );
+    const ledger = parseStableIdLedger(
+        existsSync(ledgerPath) ? readFileSync(ledgerPath, 'utf-8') : '',
+    );
+    for (const problem of findStableIdProblems(stableIdEntries, ledger.retired)) {
+        console.error(problem);
+        failed = true;
     }
     if (failed) process.exit(1);
     console.log('check-content: OK');

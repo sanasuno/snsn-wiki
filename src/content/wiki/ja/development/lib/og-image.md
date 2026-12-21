@@ -6,6 +6,7 @@ aliases: [og-image.ts]
 tags: [OGP]
 date: 2026-10-26
 updated: 2026-12-02
+stableId: 74309487-4a49-4df7-a595-eaf8a47130d2
 ---
 `@lib/og-image.ts` は、OGP 画像を生成するためのライブラリです。
 

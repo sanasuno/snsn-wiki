@@ -5,6 +5,7 @@ order: 7
 tags: [開発, テスト]
 date: 2026-12-07
 updated: 2026-12-21
+stableId: 97faefca-f69a-42c4-9934-6dfa7f160972
 ---
 `tests/` は、Node.js 標準の `node:test` によるユニットテストです。テストフレームワークの追加依存はなく、Node.js 22 の型ストリップで TypeScript のテストファイルを直接実行します。対象は原則として純関数に限ります。例外は `fontawesome-subset.test.ts` で、`src/` を走査して使用中の Font Awesome アイコンが生成物のサブセットCSSにすべて含まれることを固定します（再生成忘れの検出）。Astro に依存する処理の不整合は、[[CIとデプロイ]] のビルドで検出します。
 

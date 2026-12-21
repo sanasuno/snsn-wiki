@@ -5,6 +5,7 @@ order: 1
 tags: [ウィキページ]
 date: 2026-10-20
 updated: 2026-11-20
+stableId: ad3e3e46-107c-4407-a4c8-7825f984de96
 ---
 `./src/pages/[locale]/wiki/[...slug].astro` は、動的ルーティングによってウィキページを表示するためのファイルです。ページの URL とレイアウトを決定します。
 

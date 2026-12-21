@@ -6,6 +6,7 @@ aliases: [graph.data.ts, graph.types.ts]
 tags: [グラフ]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: 661b9eb3-eee6-4984-96e0-13cba18a0f17
 ---
 `@graph/graph.data.ts` は、ウィキリンクからグラフデータ（ノードと辺）を生成するファイルです。型定義は `@graph/graph.types.ts` にあります。
 

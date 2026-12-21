@@ -6,6 +6,7 @@ aliases: [content.config.ts]
 tags: [ウィキページ]
 date: 2026-10-23
 updated: 2026-12-07
+stableId: 061b57b3-119b-42e2-85d5-1da4d813a0cd
 ---
 `./src/content.config.ts` は Astro のコンテンツコレクション定義ファイルです。ウィキページの読み込み方法・ID の生成方法・フロントマターのスキーマを定義します。
 

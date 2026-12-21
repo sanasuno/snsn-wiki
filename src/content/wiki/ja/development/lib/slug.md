@@ -6,6 +6,7 @@ aliases: [slug.ts]
 tags: [スラッグ]
 date: 2026-12-07
 updated: 2026-12-17
+stableId: 2dded4d1-e290-45b1-98f0-050cae22bc64
 ---
 `@lib/slug.ts` は、ウィキファイルの走査と、リンク解決用スラッグマップの構築・キャッシュを行うライブラリです。正規化そのものは [[slug-core.ts]] が担当します。
 

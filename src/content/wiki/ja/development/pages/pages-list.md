@@ -5,6 +5,7 @@ order: 9
 tags: [ルーティング, 一覧]
 date: 2026-12-17
 updated: 2026-12-17
+stableId: c5ef139f-7e2a-4252-a8e8-09d450112a7b
 ---
 `./src/pages/[locale]/pages.astro` は、全ウィキページの一覧ページ（`/<locale>/pages/`）を表示するファイルです。タグによる絞り込みと並び替えができます。ルートは [[ルート一覧]] を参照してください。
 

@@ -6,6 +6,7 @@ aliases: [ListPageItem.astro]
 tags: [レイアウト]
 date: 2026-12-07
 updated: 2026-12-17
+stableId: 36ad5b8a-4477-41fb-81d4-efd07b96b296
 ---
 `@layouts/ListPageItem.astro` は、トップの最近更新一覧、[[ページ一覧]]、カテゴリページ、タグページで使うページ項目コンポーネントです。
 

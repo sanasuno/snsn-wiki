@@ -6,6 +6,7 @@ tags: [CSS, レイアウト]
 date: 2026-12-18
 updated: 2026-12-18
 isSubpage: true
+stableId: 1ba461a4-62ce-42e1-a74d-55de0450f31d
 ---
 `@styles/toc.css` は、目次用 CSS です。
 

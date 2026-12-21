@@ -5,6 +5,7 @@ order: 3
 aliases: [theme.ts]
 tags: [レイアウト]
 date: 2026-12-07
+stableId: f98d4fca-039e-49b6-9f41-f0b3f1195c52
 ---
 `@scripts/theme.ts` は、テーマ切り替えボタンの動作を制御するスクリプトです。[[メインスクリプト]] から呼ばれます。
 

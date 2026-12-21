@@ -6,6 +6,7 @@ aliases: [Toc.astro]
 tags: [レイアウト]
 date: 2026-12-07
 updated: 2026-12-20
+stableId: 14af8e78-a5d1-4995-a2e8-3166dd100eea
 ---
 `@layouts/Toc.astro` は、サブパネルに表示する目次コンポーネントです。
 

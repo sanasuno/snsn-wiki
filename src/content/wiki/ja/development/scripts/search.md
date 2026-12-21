@@ -6,6 +6,7 @@ aliases: [headerSearch.ts, searchpage.ts, searchRender.ts, searchIndex.ts]
 tags: [検索]
 date: 2026-12-17
 updated: 2026-12-21
+stableId: 28d2263e-617e-47ad-a3b7-33212d5ca550
 ---
 検索まわりのクライアントスクリプトは4ファイルです。検索の仕様とインデックスの形式は [[検索ライブラリ]] を参照してください。
 

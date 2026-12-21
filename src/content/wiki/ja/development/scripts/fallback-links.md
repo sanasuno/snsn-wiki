@@ -6,6 +6,7 @@ aliases: [fallbackLinks.ts]
 tags: [国際化]
 date: 2026-12-07
 updated: 2026-12-07
+stableId: a7f99b89-3d5e-4caa-a5c0-24023b4021c2
 ---
 `@scripts/fallbackLinks.ts` は、フォールバック表示時に本文中のウィキリンクを表示ロケール向けに書き換えるスクリプトです。[[メインスクリプト]] から呼ばれます。
 

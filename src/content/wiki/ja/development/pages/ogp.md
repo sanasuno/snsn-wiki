@@ -6,6 +6,7 @@ aliases: [...slug.png.ts]
 tags: [OGP]
 date: 2026-10-20
 updated: 2026-12-02
+stableId: 456bf1cf-a8a5-4cca-9fcf-7e051045948e
 ---
 `./src/pages/[locale]/og/[...slug].png.ts` は、OGP 画像を配信するエンドポイントです。
 

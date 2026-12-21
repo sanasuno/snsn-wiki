@@ -6,6 +6,7 @@ import { defineConfig } from 'astro/config';
 import type { HookParameters } from 'astro';
 
 import { siteConfig } from './src/site.config';
+import { validateCommentsConfig } from './src/lib/comments';
 import { translations, defaultLocale } from './src/i18n/i18n.config';
 
 import { remarkWikiLinks } from './src/lib/wikilink';
@@ -41,6 +42,10 @@ if (!rawBase.startsWith('/')) {
     );
 }
 const base = rawBase.replace(/\/+$/, '') || '/';
+
+// ---- コメント設定の検証 ----
+// giscus の必須値欠落などは、ページ生成を待たずここでビルドエラーにする
+validateCommentsConfig(siteConfig.comments);
 
 // ---- ロケール一覧の取得 ----
 const locales = Object.keys(translations);

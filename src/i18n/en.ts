@@ -55,6 +55,9 @@ export const en = {
     
     'meta.created': 'Created',
     'meta.updated': 'Updated',
+
+    'comments.title': 'Comments',
+    'comments.giscus.notice': 'A GitHub account is required to post. Comments are published to GitHub Discussions.',
     
     'subpanel.open': 'Open table of contents',
     'subpanel.close': 'Close table of contents',

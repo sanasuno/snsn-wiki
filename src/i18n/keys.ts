@@ -53,6 +53,9 @@ export const structuralKeys = [
 
     'meta.created',
     'meta.updated',
+
+    'comments.title',
+    'comments.giscus.notice',
     
     'subpanel.open',
     'subpanel.close',

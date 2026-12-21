@@ -5,6 +5,7 @@ order: 2
 aliases: [sidebar.ts]
 tags: [レイアウト]
 date: 2026-12-07
+stableId: 38365ec4-bc69-4113-9bc8-32c73e6bc3d0
 ---
 `@scripts/sidebar.ts` は、サイドバーの開閉・折りたたみ・現在ページへのスクロールを担当するスクリプトです。[[メインスクリプト]] から呼ばれます。
 

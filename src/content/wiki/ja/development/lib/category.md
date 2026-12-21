@@ -5,6 +5,7 @@ order: 5
 aliases: [category.ts]
 tags: [開発記録]
 date: 2026-10-20
+stableId: a37a16ff-e10b-477e-91d7-d1fdbc58275a
 ---
 ## カテゴリ
 カテゴリはウィキページのみ設定します。各ページの配置パスをもとにカテゴリを導出します。

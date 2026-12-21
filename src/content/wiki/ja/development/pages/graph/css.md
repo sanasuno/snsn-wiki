@@ -6,6 +6,7 @@ tags: [CSS, グラフ]
 date: 2026-12-07
 updated: 2026-12-07
 isSubpage: true
+stableId: ad08dae6-9ea1-4423-9b1f-a013506f0cc4
 ---
 `@styles/graph.css` は、[[グラフページ]] のスタイルを記述するファイルです。グラフページでのみ読み込まれます。
 

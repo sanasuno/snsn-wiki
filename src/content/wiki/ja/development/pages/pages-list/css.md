@@ -6,6 +6,7 @@ tags: [CSS, 一覧]
 date: 2026-12-17
 updated: 2026-12-17
 isSubpage: true
+stableId: 0d504dec-bc95-47cd-9e52-51f9017f96c5
 ---
 `@styles/pages.css` は、[[ページ一覧]] の絞り込み・並び替えUIのスタイルを記述するファイルです。ページ一覧でのみ読み込まれます。一覧項目自体のスタイルは [[メインコンテンツ CSS]] が担当します。
 

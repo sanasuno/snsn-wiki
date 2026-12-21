@@ -5,6 +5,7 @@ order: 2
 tags: [開発記録]
 date: 2026-10-20
 updated: 2026-12-17
+stableId: b4b396d8-1fda-48ac-9609-e1f9b46fad71
 ---
 `@layouts/Header.astro` は、ヘッダーのレイアウトコンポーネントです。
 

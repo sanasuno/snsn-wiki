@@ -6,6 +6,7 @@ tags: [CSS]
 date: 2026-12-07
 updated: 2026-12-07
 isSubpage: true
+stableId: 30f59748-8c61-4160-a9f3-b3ec524fec8f
 ---
 `@styles/footer.css` は、[[フッター]] のスタイルを記述するファイルです。
 

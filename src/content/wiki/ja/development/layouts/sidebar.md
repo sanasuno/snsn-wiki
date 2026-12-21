@@ -5,6 +5,7 @@ order: 3
 tags: [開発記録]
 date: 2026-10-20
 updated: 2026-12-21
+stableId: 8af47035-e03c-4ba4-8002-29520983b215
 ---
 `@layouts/Sidebar.astro` は、サイドバーのレイアウトコンポーネントです。
 

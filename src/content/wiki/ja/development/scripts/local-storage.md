@@ -5,6 +5,7 @@ order: 5
 aliases: [localStorage.ts]
 tags: [開発]
 date: 2026-12-07
+stableId: c1ff5714-250e-49df-964e-d277dbb16ae1
 ---
 `@scripts/localStorage.ts` は、localStorage 操作用のユーティリティです。例外を握りつぶして安全に読み書きできるようにします。
 

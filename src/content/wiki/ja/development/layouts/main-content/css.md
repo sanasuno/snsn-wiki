@@ -6,6 +6,7 @@ tags: [CSS]
 date: 2026-12-07
 updated: 2026-12-07
 isSubpage: true
+stableId: 18db1fb8-9e8b-4f3a-859f-e6294f86147a
 ---
 `@styles/main-content.css` は、[[メインコンテンツ]] と本文のスタイルを記述するファイルです。CSS の中では最も大きいファイルです。
 

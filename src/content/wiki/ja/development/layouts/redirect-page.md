@@ -6,6 +6,7 @@ aliases: [RedirectPage.astro]
 tags: [レイアウト]
 date: 2026-12-02
 updated: 2026-12-17
+stableId: 5826db68-66f9-4e42-8e8a-f3f4e341ebb3
 ---
 `@layouts/RedirectPage.astro` は、OGP 情報を持つリダイレクトページのレイアウトコンポーネントです。トップページ（[[トップと404]]）で使います。クローラーは meta refresh を辿らないことがあるため、転送元ページ自体にも OGP 情報を出力します。
 

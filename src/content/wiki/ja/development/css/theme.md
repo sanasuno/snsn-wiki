@@ -6,6 +6,7 @@ aliases: [theme.css]
 tags: [CSS, レイアウト]
 date: 2026-11-02
 updated: 2026-12-20
+stableId: 9fdab049-0d2b-4a07-871c-fb561f985c64
 ---
 `theme.css` は、テーマカラーなどの CSS 変数を定義するファイルです。
 
