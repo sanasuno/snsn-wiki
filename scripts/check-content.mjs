@@ -150,9 +150,20 @@ function main() {
     const root = process.argv[2] ?? path.join(
         path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'wiki',
     );
+    // コンテンツ欠落を明示的に落とす。無いままビルドすると記事0件の
+    // サイトが「成功」として公開されてしまうため（コピー漏れ対策）。
+    if (!existsSync(root)) {
+        console.error(`check-content: コンテンツディレクトリがありません: ${root}`);
+        process.exit(1);
+    }
+    const files = listFiles(root);
+    if (!files.some((f) => f.endsWith('.md'))) {
+        console.error(`check-content: 記事（.md）が1件もありません: ${root}`);
+        process.exit(1);
+    }
     let failed = false;
     const stableIdEntries = [];
-    for (const file of listFiles(root)) {
+    for (const file of files) {
         const rel = path.relative(process.cwd(), file);
         if (file.endsWith('.mdx')) {
             console.error(`${rel}: .mdx は禁止です（.md にしてください）`);

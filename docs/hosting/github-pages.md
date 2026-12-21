@@ -28,7 +28,7 @@
 
 注意点が2つあります。
 
-- 2つのワークフローは並行して走るため、**deploy は ci の成功を待たずに公開します**。ビルド自体が通れば、test や check:content が落ちていても公開されえます。防ぎたい場合は、PR経由のマージに寄せてブランチ保護で ci の `verify`（と `hosting-matrix`）を必須チェックにするか、deploy.yml の build ジョブに `npm run check` / `npm run check:content` / `npm test` のステップを足してください。
+- 2つのワークフローは並行して走るため、**deploy は ci の成功を待たずに公開します**。テンプレートには最低限として `npm run check:content`（コンテンツ欠落・危険構文の検査）を含めてありますが、test や型チェックが落ちていても公開されえます。防ぎたい場合は、PR経由のマージに寄せてブランチ保護で ci の `verify`（と `hosting-matrix`）を必須チェックにするか、deploy.yml の build ジョブに `npm run check` / `npm test` のステップを足してください。
 - `main` へのpushではビルドが複数回走ります（ci の verify 1回＋マトリクス2回＋deploy 1回）。各18秒程度なので実害は小さいですが、気になる場合はマトリクスをPR時のみに絞る手もあります。
 
 ci.yml にデプロイジョブを統合する形も可能ですが、ci.yml が GitHub Pages 専用になり、ホスティング非依存の前提が崩れるため推奨しません。

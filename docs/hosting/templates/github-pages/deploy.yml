@@ -25,6 +25,8 @@ jobs:
                 node-version: '22'
                 cache: npm
             - run: npm ci
+            # コンテンツ欠落・危険構文のまま公開しないための最低限の検査
+            - run: npm run check:content
             - run: npm run build
               env:
                 # プロジェクトページ (https://<owner>.github.io/<repo>/) の場合。
