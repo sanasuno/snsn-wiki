@@ -1,0 +1,122 @@
+/**
+ * scripts/check-content.mjs
+ * コンテンツ（src/content/wiki/**）の危険構文を CI で弾く検査。
+ *
+ * コンテンツは .md（通常Markdown）のみ。MDX はビルド時コード実行になるため
+ * 新規追加を禁止し、生HTMLの危険タグ・イベント属性・危険URLもここで落とす。
+ * 描画側のサニタイザ（src/lib/sanitize.ts）が第二層として残る。
+ *
+ * 使い方: node scripts/check-content.mjs [対象ディレクトリ]
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** 子要素ごと禁止するタグ（sanitize.ts の DROP_TAGS と揃える） */
+const DROP_TAGS = [
+    'applet', 'area', 'audio', 'base', 'button', 'embed', 'form', 'frame',
+    'frameset', 'iframe', 'link', 'map', 'math', 'meta', 'noscript', 'object',
+    'option', 'script', 'select', 'source', 'style', 'svg', 'template',
+    'textarea', 'title', 'track', 'video',
+];
+
+/**
+ * フロントマター・コードフェンス・インラインコードを取り除く。
+ * コード引用の中の危険構文は実行されないため検査対象外。
+ * @param {string} text
+ * @returns {string} 行数を保ったまま対象部分を空白化した本文
+ */
+export function stripNonContent(text) {
+    const lines = text.split('\n');
+    const out = [];
+    let inFrontmatter = lines[0]?.trim() === '---';
+    let fence = null;
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (inFrontmatter) {
+            out.push('');
+            if (i > 0 && line.trim() === '---') inFrontmatter = false;
+            continue;
+        }
+        const fenceMatch = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+        if (fence) {
+            out.push('');
+            if (fenceMatch && fenceMatch[1][0] === fence[0] && fenceMatch[1].length >= fence.length) {
+                fence = null;
+            }
+            continue;
+        }
+        if (fenceMatch) {
+            fence = fenceMatch[1];
+            out.push('');
+            continue;
+        }
+        // インラインコードを空白化（同じ長さのバッククォート列で閉じるもの）
+        out.push(line.replace(/(`+)(?:(?!\1).)*\1/g, (m) => ' '.repeat(m.length)));
+    }
+    return out.join('\n');
+}
+
+/**
+ * 本文中の危険構文を列挙する。
+ * @param {string} text ファイル全文
+ * @returns {{ line: number, message: string }[]}
+ */
+export function findViolations(text) {
+    const body = stripNonContent(text);
+    const violations = [];
+    const check = (pattern, message) => {
+        for (const m of body.matchAll(pattern)) {
+            const line = body.slice(0, m.index).split('\n').length;
+            violations.push({ line, message: `${message}: ${m[0].slice(0, 60)}` });
+        }
+    };
+    check(new RegExp(`<\\s*(${DROP_TAGS.join('|')})\\b`, 'gi'), '禁止タグ');
+    check(/<\s*[a-z][^>]*\son[a-z]+\s*=/gi, 'イベント属性');
+    check(/<\s*[a-z][^>]*\sstyle\s*=/gi, 'style属性');
+    check(/<\s*[a-z][^>]*\s(?:href|src|cite|action|formaction|poster|background|ping)\s*=\s*["']?\s*(?:javascript|vbscript|data\s*:\s*text\/html)/gi, '危険URL');
+    check(/\]\(\s*(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, '危険URL（Markdownリンク）');
+    check(/<\s*[A-Z][A-Za-z0-9]*(?:\s|>|\/>)/g, 'コンポーネント風タグ（MDX構文）');
+    return violations.sort((a, b) => a.line - b.line);
+}
+
+/**
+ * @param {string} dir
+ * @returns {string[]} 再帰的に集めたファイルパス
+ */
+function listFiles(dir) {
+    const out = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...listFiles(full));
+        else out.push(full);
+    }
+    return out;
+}
+
+function main() {
+    const root = process.argv[2] ?? path.join(
+        path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'wiki',
+    );
+    let failed = false;
+    for (const file of listFiles(root)) {
+        const rel = path.relative(process.cwd(), file);
+        if (file.endsWith('.mdx')) {
+            console.error(`${rel}: .mdx は禁止です（.md にしてください）`);
+            failed = true;
+            continue;
+        }
+        if (!file.endsWith('.md')) continue;
+        if (!statSync(file).isFile()) continue;
+        for (const v of findViolations(readFileSync(file, 'utf-8'))) {
+            console.error(`${rel}:${v.line}: ${v.message}`);
+            failed = true;
+        }
+    }
+    if (failed) process.exit(1);
+    console.log('check-content: OK');
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+    main();
+}

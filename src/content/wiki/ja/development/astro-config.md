@@ -116,7 +116,7 @@ const wikiLinkReload = {
 ```
 1. `astro:server:setup` フックを使用してサーバーのセットアップ時にイベントリスナーを登録します。
 2. ウィキファイルの追加・変更・削除時に `onChange` 関数が実行されます。
-3. ファイルパスが `src/content/wiki/` ディレクトリ以下の `.md` または `.mdx` ファイルである場合のみに処理を実行します。
+3. ファイルパスが `src/content/wiki/` ディレクトリ以下の `.md` ファイルである場合のみに処理を実行します。
 4. <code>[[slug.ts#resetCache|resetCache()]]</code> を呼び出してキャッシュをリセットします。
 5. `server.environments` の各環境のモジュールグラフを無効化します。
 6. `server.ws.send({ type: 'full-reload' })` を呼び出してブラウザをリロードします。
@@ -195,11 +195,7 @@ routing: {
 ### integrations
 インテグレーションの設定を行います。
 
-#### mdx
-MDX 形式を利用するためのインテグレーションです。Markdown の中に JSX コンポーネントを記述できます。
-```ts
-mdx(),
-```
+コンテンツは通常Markdown（`.md`）のみで、MDX インテグレーションは入れていません。本文中の生HTMLは `markdown.processor` の hast プラグイン（`src/lib/sanitize.ts`）が許可リストで濾し、保存型XSSを防ぎます。
 
 #### wikiLinkReload
 開発環境でのウィキページの変更時に、WikiLink の解決結果を含むモジュールを無効化するためのインテグレーションです。

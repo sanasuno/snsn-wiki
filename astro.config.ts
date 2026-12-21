@@ -9,9 +9,9 @@ import { siteConfig } from './src/site.config';
 import { translations, defaultLocale } from './src/i18n/i18n.config';
 
 import { remarkWikiLinks } from './src/lib/wikilink';
+import { sanitizeRawHtml } from './src/lib/sanitize';
 import { buildCache, resetCache } from './src/lib/slug';
 
-import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 
@@ -64,7 +64,7 @@ const wikiLinkReload = {
     hooks: {
         'astro:server:setup': ({ server }: HookParameters<'astro:server:setup'>) => {
             const onChange = (file: string) => {
-                if (!/src[\\/]content[\\/]wiki[\\/].+\.(md|mdx)$/.test(file)) return;
+                if (!/src[\\/]content[\\/]wiki[\\/].+\.md$/.test(file)) return;
                 resetCache();
                 for (const env of Object.values(server.environments)) env.moduleGraph.invalidateAll();
                 server.ws.send({ type: 'full-reload' });
@@ -84,6 +84,13 @@ export default defineConfig({
             mdastPlugins: [
                 remarkWikiLinks({ base }),
             ],
+            // 生HTMLを要素化して許可リストで濾す（保存型XSS対策）
+            hastPlugins: [
+                sanitizeRawHtml(),
+            ],
+            features: {
+                rawHtml: true,
+            },
         }),
         shikiConfig: {
             themes: { light: 'github-light', dark: 'github-dark' },
@@ -97,7 +104,6 @@ export default defineConfig({
         }
     },
     integrations: [
-        mdx(),
         wikiLinkReload,
         sitemap({
             filter: (page) => {

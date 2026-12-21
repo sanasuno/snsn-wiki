@@ -1,0 +1,61 @@
+# Sveltia CMS 設定テンプレート
+# 使い方: public/admin/config.yml としてコピーし、<...> を自分の値に置き換える。
+# あわせて同ディレクトリの index.html を public/admin/index.html としてコピーする。
+# 認証経路の選び方は ../../cms-auth.md を参照。トークン等の秘密情報はここに書かない。
+backend:
+  name: github
+  repo: <owner>/<repo>
+  branch: main
+  # 認証プロキシ (sveltia-cms-auth 等) のURL。
+  # Netlify 配信で Netlify の OAuth プロバイダを使う場合はこの行を削除する
+  # (既定の base_url は https://api.netlify.com)。詳細は ../../cms-auth.md
+  base_url: https://<your-auth-proxy-domain>
+
+# 下書き → レビュー → 公開 の編集ワークフロー (PR 経由)
+publish_mode: editorial_workflow
+
+site_url: https://<your-domain>
+
+# アップロード画像の保存先 (リポジトリ内) と公開URL。
+# public/images が無くても初回アップロード時に作成される。
+# サブパス配信 (GitHub Pages プロジェクトページ等) では public_folder に
+# ベースパスを含めること (例: /<repo>/images)。
+media_folder: /public/images
+public_folder: /images
+
+# 空欄の任意フィールドを front matter に書き出さない。
+# 既定では空文字列等が書き出され、content.config.ts の Zod スキーマ
+# (optional は欠落のみ許容、date の空文字列は日付として不正) で
+# ビルドが落ちるため必須。
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: wiki-ja
+    label: Wiki (ja)
+    label_singular: Wiki ページ
+    folder: src/content/wiki/ja
+    create: true
+    extension: md
+    format: frontmatter
+    # 既存ページの大半はサブフォルダ内にあるため nested が必須。
+    # subfolders: false = 各ファイルが自分の名前を持ち、フォルダは単なるフォルダ
+    # (Docusaurus / MkDocs 向け公式ガイドと同じ形)。meta.path は
+    # 作成先フォルダの選択・移動用のピッカーを追加する。
+    nested:
+      subfolders: false
+    meta: { path: {} }
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - { name: description, label: 説明, widget: text, required: false }
+      - { name: order, label: 並び順, widget: number, default: 99999999, value_type: int }
+      - { name: aliases, label: 別名, widget: list, default: [] }
+      - { name: tags, label: タグ, widget: list, default: [] }
+      - { name: date, label: 作成日, widget: datetime, type: date, required: false }
+      - { name: updated, label: 更新日, widget: datetime, type: date, required: false }
+      - { name: draft, label: 下書き, widget: boolean, default: false }
+      - { name: showSubpanel, label: サブパネル表示, widget: boolean, default: true }
+      - { name: isSubpage, label: サブページ, widget: boolean, default: false }
+      # 本文は通常Markdown (.md) だが、ウィキリンク等の独自記法を壊さないため生テキスト編集に固定する。
+      # リッチテキスト/マークダウンウィジェットに変えると記法が書き換わる恐れがある。
+      - { name: body, label: 本文, widget: text }

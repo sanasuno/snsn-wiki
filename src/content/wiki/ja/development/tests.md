@@ -58,9 +58,10 @@ function withTsExtension(file) {
 | `tests/path.test.ts` | [[path.ts]] のロケール取得・スラッグ取得・末尾スラッシュ処理 | 7 |
 | `tests/search.test.ts` | [[search.ts]] のクエリ分割・AND・重み付け・正規化・コード保持（フェンスの長さ判定含む）・画像 alt/自動リンク保持・スニペット（書記素境界含む）・DTO検証・ページ分割 | 29 |
 | `tests/recent.test.ts` | [[recent.ts]] の最近の更新抽出（updated優先・日付なし除外・同日タイトル順・件数制限） | 4 |
+| `tests/sanitize.test.ts` | `src/lib/sanitize.ts` の生HTMLサニタイズと `scripts/check-content.mjs` の危険構文検出（XSS回帰） | 15 |
 | `tests/fontawesome-subset.test.ts` | `src/` で使う Font Awesome アイコン・ユーティリティがサブセットCSSにすべてあること | 2 |
 
-合計58件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。これは CI #38 のビルド失敗（トップページの空スラッグがサフィックス付きルートのパス生成を壊した）の再発防止です。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
+合計73件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。これは CI #38 のビルド失敗（トップページの空スラッグがサフィックス付きルートのパス生成を壊した）の再発防止です。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
 
 ## テストの追加
 1. `tests/` に `*.test.ts` を置きます。import は通常のコードと同じエイリアス（`@lib/...`）が使えます。

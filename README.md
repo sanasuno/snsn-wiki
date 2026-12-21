@@ -74,6 +74,13 @@
 
 ---
 
+## デプロイ
+
+静的サイトとして、任意の静的ホストに公開できます。ビルド成果物 `dist/` を配信し、環境変数 `SITE_URL`（公開URLのオリジン）を設定してください。
+Cloudflare / GitHub Pages / Netlify / Vercel / Azure Static Web Apps 向けの手順書と設定テンプレートを [`docs/hosting/`](docs/hosting/README.md) に用意しています。
+
+---
+
 ## ライセンス
 
 MIT

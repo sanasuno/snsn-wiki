@@ -94,10 +94,10 @@ export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, m
             scanWikiFiles(fullPath, slugs, `${prefix}/${entry.name}`, map);
             continue;
         }
-        if (!/\.(md|mdx)$/.test(entry.name)) continue;
+        if (!/\.md$/.test(entry.name)) continue;
         
         const [locale, ...dirs] = prefix.split('/');
-        const baseName = entry.name.replace(/\.(md|mdx)$/, '');
+        const baseName = entry.name.replace(/\.md$/, '');
         const baseSlug = normalizeSlugLike([...dirs, baseName].join('/'));
 
         try {
@@ -118,7 +118,7 @@ export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, m
 }
 
 /**
- * ディレクトリ内の MD / MDX ファイルパスを再帰的に取得する関数
+ * ディレクトリ内の MD ファイルパスを再帰的に取得する関数
  * @param dir ディレクトリパス
  * @param prefix プレフィックス
  * @returns パス配列
@@ -131,7 +131,7 @@ function listWikiFiles(dir: string, prefix=''): string[] {
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
             out.push(...listWikiFiles(fullPath, rel));
-        } else if (/\.(md|mdx)$/.test(entry.name)) {
+        } else if (/\.md$/.test(entry.name)) {
             out.push(rel);
         }
     }

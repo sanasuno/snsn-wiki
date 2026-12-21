@@ -1,0 +1,18 @@
+# セキュリティヘッダーとキャッシュ制御 (Cloudflare / Netlify 共通形式)
+# 注意: GitHub Pages / Vercel / Azure Static Web Apps ではこのファイルは効かない。
+# 各ホストでの代替設定は docs/hosting/ の手順書を参照。
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# ハッシュ付きビルドアセットは内容が変わればファイル名も変わるため長期キャッシュ可
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML (ディレクトリ形式URL /ja/.../ ) には個別ルールを置かない。
+# /*.html のようなパターンはディレクトリ形式URLにマッチしない。
+# Cloudflare は静的ファイルの既定が max-age=0, must-revalidate で再検証され、
+# Netlify はデプロイごとに CDN キャッシュが無効化されるため、
+# HTML の更新反映に個別ルールは不要。

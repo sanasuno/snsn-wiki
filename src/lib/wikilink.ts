@@ -4,7 +4,7 @@
  * ※ astro.config.ts から読み込まれるため、エイリアスおよびエイリアスを使う './i18n' は import 禁止
  */
 import type { Nodes, PhrasingContent } from 'mdast';
-import { markdownToMdast, mdxToMdast, type MdastPluginDefinition } from 'satteri';
+import { markdownToMdast, type MdastPluginDefinition } from 'satteri';
 import { fileURLToPath } from 'node:url';
 import { slug as githubSlug } from 'github-slugger';
 import { translations, defaultLocale } from '../i18n/i18n.config';
@@ -30,7 +30,7 @@ function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs:
  * 本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を返す（MiniGraph 用）
  * 描画側（remarkWikiLinks）と同じ AST を走査し、同じテキストノードだけを対象にする
  */
-export function extractWikiLinks(body: string, isMdx: boolean, slugs: Set<string>, slugMap: Record<string, string>): string[] {
+export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): string[] {
     const found = new Set<string>();
     const pattern = new RegExp(wikilinkPattern, 'g');
     const visit = (node: Nodes) => {
@@ -43,7 +43,7 @@ export function extractWikiLinks(body: string, isMdx: boolean, slugs: Set<string
         }
         if ('children' in node) (node.children as Nodes[]).forEach(visit);
     };
-    visit((isMdx ? mdxToMdast : markdownToMdast)(body) as Nodes);
+    visit(markdownToMdast(body) as Nodes);
     return [...found];
 }
 

@@ -50,8 +50,8 @@ const optionalDate = z.preprocess((v) => v ?? undefined, z.coerce.date().optiona
 ```ts
 loader: glob({
     base: './src/content/wiki',
-    pattern: '**/*.{md,mdx}',
-    generateId: ({ entry }) => entry.replace(/\.(md|mdx)$/, '')
+    pattern: '**/*.md',
+    generateId: ({ entry }) => entry.replace(/\.md$/, '')
 }),
 ```
 #### base
@@ -64,16 +64,16 @@ base: './src/content/wiki',
 #### pattern
 読み込むファイルの条件です。
 ```ts
-pattern: '**/*.{md,mdx}',
+pattern: '**/*.md',
 ```
-`wiki` 配下にあるすべての .md および .mdx ファイルを対象とします。
+`wiki` 配下にあるすべての .md ファイルを対象とします。MDX（`.mdx`）はビルド時コード実行になるため対象外で、CI検査（`scripts/check-content.mjs`）でも弾きます。
 
 #### generateId
 各記事に対して一意の ID を生成する関数です。`entry` が対象ファイルのパスを表します。
 ```ts
-generateId: ({ entry }) => entry.replace(/\.(md|mdx)$/, '')
+generateId: ({ entry }) => entry.replace(/\.md$/, '')
 ```
-各ファイルパスの拡張子（`.md` または `.mdx`）を削除したものを ID としています。ディレクトリ構造と ID が一致するので、記事の特定にファイルパスを用いることができます。
+各ファイルパスの拡張子（`.md`）を削除したものを ID としています。ディレクトリ構造と ID が一致するので、記事の特定にファイルパスを用いることができます。
 
 ### schema
 ウィキページのフロントマターに記述するメタデータの仕様を定義します。

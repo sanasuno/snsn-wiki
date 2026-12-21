@@ -71,8 +71,7 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
     for (const page of uniquePages) {
         const source = getNormalizedSlug(page.id);
         // extractWikiLinks は重複なしで返す
-        const isMdx = page.filePath?.endsWith('.mdx') ?? false;
-        for (const target of extractWikiLinks(page.body ?? '', isMdx, slugs, map)) {
+        for (const target of extractWikiLinks(page.body ?? '', slugs, map)) {
             const targetNode = nodeMap.get(target);
             if (!targetNode || target === source) continue;
             links.push({ source, target });
@@ -85,7 +84,7 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
 ```
 1. 公開済みページを取得し、<code>[[pages.ts#getUniquePagesByLocale|getUniquePagesByLocale()]]</code> で対象ロケール向けに一意化します。
 2. 各ページをノードに変換します。`category` は <code>[[category.ts#getCategory|getCategory()]]</code> で導出します。
-3. 各ページ本文から <code>[[wikilink.ts#extractWikiLinks|extractWikiLinks()]]</code> でリンク先を抽出します。MDX かどうかは `page.filePath` の拡張子で判定します。
+3. 各ページ本文から <code>[[wikilink.ts#extractWikiLinks|extractWikiLinks()]]</code> でリンク先を抽出します。
 4. ノードとして存在するページへのリンクだけを辺として登録します。自己リンクは除外し、リンク先の被リンク数を数えます。
 
 ## getGraphData()

@@ -1,0 +1,831 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 6a8cafb..b9b9b36 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -20,4 +20,39 @@ jobs:
+             - run: npm ci
+             - run: npm run check
+             - run: npm test
+-            - run: npm run build
+\ No newline at end of file
++            - run: npm run build
++            - run: node scripts/check-hosting-templates.mjs
++    # ホスティング非依存性の検証: ルート配信とサブパス配信の両方でビルドできること
++    hosting-matrix:
++        runs-on: ubuntu-latest
++        strategy:
++            fail-fast: false
++            matrix:
++                include:
++                    - name: root
++                      site_url: https://wiki.example.org
++                      base_path: /
++                      url_prefix: https://wiki.example.org
++                    - name: subpath
++                      site_url: https://owner.example.org
++                      base_path: /snsn-wiki
++                      url_prefix: https://owner.example.org/snsn-wiki
++        steps:
++            - uses: actions/checkout@v5
++            - uses: actions/setup-node@v5
++              with:
++                node-version: '22'
++                cache: npm
++            - run: npm ci
++            - run: npm run build
++              env:
++                SITE_URL: ${{ matrix.site_url }}
++                BASE_PATH: ${{ matrix.base_path }}
++            - name: 生成物の検証 (canonical / sitemap / robots にプレースホルダが残らないこと)
++              run: |
++                test -f dist/404.html
++                test -f dist/_headers
++                ! grep -q 'example\.com' dist/sitemap-index.xml dist/sitemap-0.xml dist/robots.txt dist/ja/index.html
++                grep -Fq '${{ matrix.url_prefix }}/sitemap-0.xml' dist/sitemap-index.xml
++                grep -Fq 'Sitemap: ${{ matrix.url_prefix }}/sitemap-index.xml' dist/robots.txt
++                grep -Fq 'rel="canonical" href="${{ matrix.url_prefix }}/ja/"' dist/ja/index.html
+diff --git a/README.md b/README.md
+index 13a7a7a..5737306 100644
+--- a/README.md
++++ b/README.md
+@@ -74,6 +74,13 @@
+ 
+ ---
+ 
++## デプロイ
++
++静的サイトとして、任意の静的ホストに公開できます。ビルド成果物 `dist/` を配信し、環境変数 `SITE_URL`（公開URLのオリジン）を設定してください。
++Cloudflare / GitHub Pages / Netlify / Vercel / Azure Static Web Apps 向けの手順書と設定テンプレートを [`docs/hosting/`](docs/hosting/README.md) に用意しています。
++
++---
++
+ ## ライセンス
+ 
+ MIT
+diff --git a/docs/hosting/README.md b/docs/hosting/README.md
+new file mode 100644
+index 0000000..6c006c8
+--- /dev/null
++++ b/docs/hosting/README.md
+@@ -0,0 +1,50 @@
++# ホスティング（デプロイ）ガイド
++
++snsn-wiki は純粋な静的サイトです。ビルド成果物 `dist/` を置けるホストであれば、どこでも公開できます。
++ホスティング先は利用者が自由に選べます。このディレクトリには主要候補の手順書と設定テンプレートを用意しています。
++
++最終確認日: 2026-12-21（手順は各ホストの公式ドキュメントに基づく。実アカウントでのデプロイ確認は未実施の候補を含む）
++
++## コア契約（全ホスト共通）
++
++- ビルド: `npm ci && npm run build`、出力: `dist/`、Node `>=22.23.4`（`package.json` の engines）
++- 配信先に依存する値は環境変数のみ:
++  - `SITE_URL`（必須）: 公開URLのオリジン（例 `https://wiki.example.org`）。未設定だと `src/site.config.ts` のプレースホルダ `https://example.com` が使われ、canonical / OGP / sitemap が誤ります
++  - `BASE_PATH`（既定 `/`）: サブパス配信する場合のみ（例 GitHub Pages プロジェクトページの `/<repo>`）
++- サーバー処理はコアにありません（検索・リンクグラフはビルド時生成の静的JSON）。ホストのFunctionsを使うのはCMS認証プロキシ等の任意の追加物に限ります
++- 実ドメイン・トークン等の利用者固有値はリポジトリにコミットせず、環境変数・Secretsで渡してください
++
++## 候補と対応表
++
++既定の推奨は **Cloudflare（新規は Workers Static Assets）** です。帯域・PRプレビュー・認証プロキシ同居のバランスが最も良いためです。
++ただし以下のいずれでも公開でき、機能差は主に「周辺機能」に限られます。
++
++| 観点 | Cloudflare Workers/Pages | GitHub Pages | Netlify | Vercel | Azure Static Web Apps |
++|---|---|---|---|---|---|
++| 手順書 | [cloudflare.md](cloudflare.md) | [github-pages.md](github-pages.md) | [netlify.md](netlify.md) | [vercel.md](vercel.md) | [azure-swa.md](azure-swa.md) |
++| ベースパス | ルート | プロジェクトページは `/<repo>/` | ルート | ルート | ルート |
++| PRプレビュー | 標準 | なし | 標準 | 標準 | 標準 |
++| `public/_headers` | 効く | 効かない | 効く | 効かない（vercel.jsonで代替） | 効かない（configで代替） |
++| アクセス制限 | Access（無料枠あり） | 不可 | 有料プラン | 有料プラン | 組み込み認証 |
++| Sveltia認証 | 公式auth Worker同居可 | 外部Worker必須 | Netlify OAuthでプロキシ不要 | 自前実装 | 自前実装 |
++
++その他の静的ホスト（Bunny、Surge、Firebase Hosting、S3+CloudFront等）でも、「ビルドして `dist/` を置き、`SITE_URL` を設定する」という汎用手順で公開できるはずですが、未検証のためテンプレートは同梱していません。
++
++## テンプレートの使い方
++
++`templates/<host>/` の設定ファイルは**有効化されていない状態**で同梱されています。
++選んだホストの手順書に従い、リポジトリのルート（または指定場所）にコピーして `<...>` のプレースホルダを自分の値に置き換えてください。
++全ホストの設定をルートに常時置くと、自動検出で意図せず有効化されるため避けています。
++
++例外は `public/_headers` で、Cloudflare / Netlify 共通形式のため常時同梱しています。
++GitHub Pages / Vercel / Azure では効きません（無害な静的ファイルとして配信されるだけです）。効いているつもりにならないよう注意してください。
++
++## CMS（ブラウザ編集）について
++
++Sveltia CMS でブラウザから編集する場合は [cms-auth.md](cms-auth.md) を参照してください。
++サイト配信ホストとCMS認証経路は独立に選べます。
++
++## プレビューと canonical
++
++PRプレビューでも本番 `SITE_URL` で canonical / sitemap が生成されます（SEO上は正しい挙動です）。
++プレビュー内のリンクは相対パスのため閲覧に問題はありません。
+diff --git a/docs/hosting/azure-swa.md b/docs/hosting/azure-swa.md
+new file mode 100644
+index 0000000..92de62b
+--- /dev/null
++++ b/docs/hosting/azure-swa.md
+@@ -0,0 +1,17 @@
++# Azure Static Web Apps へのデプロイ
++
++PRプレビューと組み込み認証（`/admin` 保護等）が無料枠で使えます。アカウント作成時にカード登録が必要です。
++
++最終確認日: 2026-12-21（実アカウントでのデプロイ確認は未実施）
++
++## 手順
++
++1. Azure ポータルで Static Web Apps リソースを作成し、デプロイトークンを取得する
++2. トークンを GitHub リポジトリの Secrets に `AZURE_STATIC_WEB_APPS_API_TOKEN` として登録する
++3. テンプレート `templates/azure/azure-static-web-apps.yml` を `.github/workflows/azure-static-web-apps.yml` としてコピーし、`SITE_URL` のプレースホルダを置き換える
++4. `main` へのpushで本番、PRでプレビュー環境が生成されることを確認する
++
++ワークフローはビルド後に `templates/azure/staticwebapp.config.json` を `dist/` へコピーしてからアップロードします（ヘッダー・`/admin` の認証ルールを含む）。
++存在しないパスには `responseOverrides` で `404.html` が 404 ステータスのまま返ります（SPA 用の `navigationFallback` は使いません。付けると存在しないアセットにも 200 で HTML が返る soft-404 になります）。
++`/admin` の認証ルールを使う場合は、Azure ポータルで認証プロバイダ（Microsoft Entra ID 等）を有効化してください。未設定のままでは誰もログインできず `/admin` に入れません。CMS を使わない場合は `/admin` のルールを削除して構いません。
++`public/_headers` は効きません。`BASE_PATH` はルート配信のため不要です。
+diff --git a/docs/hosting/cloudflare.md b/docs/hosting/cloudflare.md
+new file mode 100644
+index 0000000..25f3266
+--- /dev/null
++++ b/docs/hosting/cloudflare.md
+@@ -0,0 +1,28 @@
++# Cloudflare Workers / Pages へのデプロイ
++
++既定の推奨先です。新規構築では Pages ではなく **Workers（Static Assets）** から始めるのが将来の移行を避けられます（Pages も継続提供されています）。
++
++最終確認日: 2026-12-21（実アカウントでのデプロイ確認は未実施）
++
++## Workers（Static Assets）
++
++1. テンプレート `templates/cloudflare/wrangler.toml` をリポジトリのルートに `wrangler.toml` としてコピーし、`<your-project-name>` と `<your-domain>` を置き換える
++2. Cloudflare ダッシュボードで Workers & Pages → Git連携でリポジトリを接続する
++3. ビルド設定: build command `npm run build`、環境変数 `NODE_VERSION=22`、`SITE_URL=https://<your-domain>`
++4. `main` へのpushで本番、PRでプレビューが自動生成されることを確認する
++
++`BASE_PATH` はルート配信のため不要です。`public/_headers` はそのまま効きます。
++
++## Pages（Git連携）
++
++1. Workers & Pages → Pages → Git連携でリポジトリを接続する
++2. ビルドコマンド `npm run build`、出力ディレクトリ `dist`
++3. 環境変数 `NODE_VERSION=22`、`SITE_URL=https://<project>.pages.dev`（独自ドメインの場合はそのドメイン）
++
++## 独自ドメイン
++
++カスタムドメインを追加し、`SITE_URL` を実ドメインに更新してください。HTTPSは自動発行されます。
++
++## アクセス制限（任意）
++
++Cloudflare Access（Zero Trust無料枠）でプレビューURLや `/admin` にログインを掛けられます。プレビューURLはデフォルト公開のため、保護を推奨します。
+diff --git a/docs/hosting/cms-auth.md b/docs/hosting/cms-auth.md
+new file mode 100644
+index 0000000..e165eba
+--- /dev/null
++++ b/docs/hosting/cms-auth.md
+@@ -0,0 +1,26 @@
++# Sveltia CMS の認証経路
++
++ブラウザから編集できる Sveltia CMS を使う場合の設定です。**サイト配信ホストとCMS認証経路は独立に選べます。**
++配信先がどこでも、認証だけを別の場所に置く構成が可能です。
++
++最終確認日: 2026-12-21（実アカウントでの動作確認は未実施）
++
++## 前提
++
++- 設定テンプレート: `templates/sveltia/config.yml` → `public/admin/config.yml`、`templates/sveltia/index.html` → `public/admin/index.html` としてコピーし、`<owner>/<repo>`、`<your-domain>`、認証プロキシURLを置き換える
++- 既存ページの大半がサブフォルダ内にあるため、テンプレートには nested 設定（`subfolders: false` + `meta.path`）を含めています。これが無いとサブフォルダ内のページが CMS に表示されません
++- 新規ページのファイル名はタイトルから生成されます（日本語タイトルなら日本語ファイル名）。既存の英字ファイル名に揃えたい場合は作成時に Slug パネルで英字スラッグを入力してください
++- 本文フィールドは生テキスト編集に固定しています。本文は通常Markdown（`.md`）ですが、ウィキリンク等の独自記法をリッチテキストで編集すると書き換わる恐れがあるためです
++- `publish_mode: editorial_workflow` により、編集は下書き → レビュー（PR）→ 公開 の流れになります
++
++## 認証経路の選択肢（推奨順）
++
++1. **Netlify の OAuth プロバイダ**（Netlify 配信時のみ）: 認証プロキシ不要。Sveltia CMS は Netlify Identity / Git Gateway には非対応（対応予定なし）のため、そちらは使いません。GitHub で OAuth App を登録（Authorization callback URL は `https://api.netlify.com/auth/done`）し、Netlify ダッシュボードの Project configuration → Security → OAuth で GitHub プロバイダに Client ID/Secret を登録したうえで、`config.yml` の `base_url` 行を削除します（既定の `base_url` が Netlify の OAuth エンドポイントを指します）。編集者にはリポジトリへの Write 以上の GitHub 権限が必要です
++2. **Cloudflare Workers に公式 `sveltia-cms-auth` を単体デプロイ**（既定の推奨経路）: 配信ホストがどこでも使えます。GitHub App として登録してリポジトリにインストールし、Client ID/Secret と `ALLOWED_DOMAINS` は Worker 側の環境変数に置きます（リポジトリに書かない）。`config.yml` の `base_url` に Worker のURLを指定します
++3. **Azure / Vercel の Functions へ移植**（上級者向け・未検証）: 一社完結できますが自前実装になるため、セキュリティ保守は自己責任です
++
++## 注意
++
++- GitHub アカウントを持たない編集者を受け入れる構成（Open Authoring 等）も、ログイン自体は上記の認証経路を通ります
++- `/admin` 自体へのアクセス制限はホスト側機能（Cloudflare Access、Azure 組み込み認証等）で追加できます
++- トークン・Client Secret 等の秘密情報を `config.yml` やリポジトリに書かないでください
+diff --git a/docs/hosting/github-pages.md b/docs/hosting/github-pages.md
+new file mode 100644
+index 0000000..e7528c1
+--- /dev/null
++++ b/docs/hosting/github-pages.md
+@@ -0,0 +1,20 @@
++# GitHub Pages へのデプロイ
++
++最も単純な選択肢です。PRプレビュー・カスタムヘッダー・アクセス制限はありません。
++
++最終確認日: 2026-12-21（サブパス配信ビルドはローカルで検証済み。実アカウントでのデプロイ確認は未実施）
++
++## 手順
++
++1. テンプレート `templates/github-pages/deploy.yml` を `.github/workflows/deploy.yml` としてコピーする
++2. `SITE_URL` / `BASE_PATH` のプレースホルダを置き換える
++   - プロジェクトページ: `SITE_URL=https://<owner>.github.io`、`BASE_PATH=/<repo>`
++   - 独自ドメイン: `SITE_URL=https://<your-domain>`、`BASE_PATH=/`（あわせて `public/CNAME` にドメインを書く）
++3. リポジトリの Settings → Pages → Source を「GitHub Actions」に設定する
++4. `main` へのpushでデプロイされる
++
++## 注意
++
++- `public/_headers` は効きません。セキュリティヘッダーは付けられません
++- サイトは常時公開で、アクセス制限はできません
++- Sveltia CMS の認証には外部の認証プロキシ（Cloudflare Worker等）が必須です。[cms-auth.md](cms-auth.md) を参照
+diff --git a/docs/hosting/netlify.md b/docs/hosting/netlify.md
+new file mode 100644
+index 0000000..3861017
+--- /dev/null
++++ b/docs/hosting/netlify.md
+@@ -0,0 +1,17 @@
++# Netlify へのデプロイ
++
++Sveltia CMS の GitHub ログインを認証プロキシなしで使える候補です。一方、新規アカウントのクレジット制では本番デプロイ回数に上限があるため、頻繁な公開には注意してください。
++
++最終確認日: 2026-12-21（実アカウントでのデプロイ確認は未実施）
++
++## 手順
++
++1. テンプレート `templates/netlify/netlify.toml` をリポジトリのルートに `netlify.toml` としてコピーし、`SITE_URL` のプレースホルダを置き換える
++2. Netlify ダッシュボードで Git連携によりリポジトリを接続する（ビルド設定は `netlify.toml` から読まれる）
++3. `main` へのpushで本番、PRでプレビューが生成されることを確認する
++
++`BASE_PATH` はルート配信のため不要です。`public/_headers` はそのまま効きます。存在しないパスは `dist/404.html` が自動で返ります。
++
++## CMS認証
++
++Netlify の OAuth プロバイダ経由で GitHub ログインできるため、認証プロキシは不要です (Sveltia CMS は Netlify Identity / Git Gateway には非対応です)。GitHub OAuth App の登録と Netlify 側へのプロバイダ設定が必要です。手順は [cms-auth.md](cms-auth.md) を参照してください。
+diff --git a/docs/hosting/templates/azure/azure-static-web-apps.yml b/docs/hosting/templates/azure/azure-static-web-apps.yml
+new file mode 100644
+index 0000000..eb243b0
+--- /dev/null
++++ b/docs/hosting/templates/azure/azure-static-web-apps.yml
+@@ -0,0 +1,46 @@
++# Azure Static Web Apps 用デプロイワークフロー・テンプレート
++# 使い方: このファイルを .github/workflows/azure-static-web-apps.yml としてコピーし、
++# Azure ポータルで発行されたデプロイトークンをリポジトリの Secrets に
++# AZURE_STATIC_WEB_APPS_API_TOKEN として登録する。詳細は ../../azure-swa.md
++name: Deploy to Azure Static Web Apps
++on:
++    push:
++        branches: [main]
++    pull_request:
++        types: [opened, synchronize, reopened, closed]
++permissions:
++    contents: read
++    pull-requests: write
++jobs:
++    build_and_deploy:
++        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
++        runs-on: ubuntu-latest
++        steps:
++            - uses: actions/checkout@v5
++              with:
++                submodules: true
++            - uses: actions/setup-node@v5
++              with:
++                node-version: '22'
++                cache: npm
++            - run: npm ci
++            - run: npm run build
++              env:
++                SITE_URL: https://<your-domain>
++            - name: Copy SWA config into dist
++              run: cp docs/hosting/templates/azure/staticwebapp.config.json dist/staticwebapp.config.json
++            - uses: Azure/static-web-apps-deploy@v1
++              with:
++                  azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
++                  repo_token: ${{ secrets.GITHUB_TOKEN }}
++                  action: upload
++                  app_location: dist
++                  skip_app_build: true
++    close_pull_request:
++        if: github.event_name == 'pull_request' && github.event.action == 'closed'
++        runs-on: ubuntu-latest
++        steps:
++            - uses: Azure/static-web-apps-deploy@v1
++              with:
++                  azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
++                  action: close
+diff --git a/docs/hosting/templates/azure/staticwebapp.config.json b/docs/hosting/templates/azure/staticwebapp.config.json
+new file mode 100644
+index 0000000..9edd572
+--- /dev/null
++++ b/docs/hosting/templates/azure/staticwebapp.config.json
+@@ -0,0 +1,29 @@
++{
++    "responseOverrides": {
++        "404": {
++            "rewrite": "/404.html"
++        }
++    },
++    "globalHeaders": {
++        "X-Content-Type-Options": "nosniff",
++        "Referrer-Policy": "strict-origin-when-cross-origin",
++        "X-Frame-Options": "SAMEORIGIN",
++        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
++    },
++    "routes": [
++        {
++            "route": "/_astro/*",
++            "headers": {
++                "Cache-Control": "public, max-age=31536000, immutable"
++            }
++        },
++        {
++            "route": "/admin/index.html",
++            "allowedRoles": ["authenticated"]
++        },
++        {
++            "route": "/admin/*",
++            "allowedRoles": ["authenticated"]
++        }
++    ]
++}
+diff --git a/docs/hosting/templates/cloudflare/wrangler.toml b/docs/hosting/templates/cloudflare/wrangler.toml
+new file mode 100644
+index 0000000..d0c4d2a
+--- /dev/null
++++ b/docs/hosting/templates/cloudflare/wrangler.toml
+@@ -0,0 +1,18 @@
++# Cloudflare Workers (Static Assets) 用テンプレート
++# 使い方: このファイルをリポジトリのルートに wrangler.toml としてコピーし、
++# <...> のプレースホルダを自分の値に置き換える。詳細は ../../cloudflare.md
++name = "<your-project-name>"
++compatibility_date = "2026-01-01"
++
++# ビルド済み静的ファイル (dist/) をそのまま配信する。SSR は使わない。
++[assets]
++directory = "./dist"
++# 存在しないパスは dist/404.html を返す
++not_found_handling = "404-page"
++
++# ビルド設定は Workers Builds / ダッシュボード側で指定する:
++#   build command: npm run build
++#   ビルド環境変数: NODE_VERSION=22, SITE_URL=https://<your-domain>
++# SITE_URL はビルド時環境変数であり、wrangler.toml の [vars]
++# (Workers ランタイム変数) に書いてもビルドには渡らない。
++# BASE_PATH はルート配信のため不要 (既定 "/")。
+diff --git a/docs/hosting/templates/github-pages/deploy.yml b/docs/hosting/templates/github-pages/deploy.yml
+new file mode 100644
+index 0000000..1f537b7
+--- /dev/null
++++ b/docs/hosting/templates/github-pages/deploy.yml
+@@ -0,0 +1,44 @@
++# GitHub Pages 用デプロイワークフロー・テンプレート
++# 使い方: このファイルを .github/workflows/deploy.yml としてコピーする。
++# 事前にリポジトリの Settings > Pages > Source を "GitHub Actions" に設定すること。
++# 詳細は ../../github-pages.md
++name: Deploy to GitHub Pages
++on:
++    push:
++        branches: [main]
++    workflow_dispatch:
++permissions:
++    contents: read
++    pages: write
++    id-token: write
++concurrency:
++    group: pages
++    cancel-in-progress: false
++jobs:
++    build:
++        runs-on: ubuntu-latest
++        steps:
++            - uses: actions/checkout@v5
++            - uses: actions/setup-node@v5
++              with:
++                node-version: '22'
++                cache: npm
++            - run: npm ci
++            - run: npm run build
++              env:
++                # プロジェクトページ (https://<owner>.github.io/<repo>/) の場合。
++                # 独自ドメインを使う場合は SITE_URL をそのドメインにし、BASE_PATH は "/" にする。
++                SITE_URL: https://<owner>.github.io
++                BASE_PATH: /<repo>
++            - uses: actions/upload-pages-artifact@v4
++              with:
++                path: dist
++    deploy:
++        needs: build
++        runs-on: ubuntu-latest
++        environment:
++            name: github-pages
++            url: ${{ steps.deployment.outputs.page_url }}
++        steps:
++            - id: deployment
++              uses: actions/deploy-pages@v4
+diff --git a/docs/hosting/templates/netlify/netlify.toml b/docs/hosting/templates/netlify/netlify.toml
+new file mode 100644
+index 0000000..6cc1341
+--- /dev/null
++++ b/docs/hosting/templates/netlify/netlify.toml
+@@ -0,0 +1,14 @@
++# Netlify 用テンプレート
++# 使い方: このファイルをリポジトリのルートに netlify.toml としてコピーする。
++# 詳細は ../../netlify.md
++[build]
++  command = "npm run build"
++  publish = "dist"
++
++[build.environment]
++  NODE_VERSION = "22"
++  # 公開URLのオリジンに置き換える。BASE_PATH はルート配信のため不要。
++  SITE_URL = "https://<your-domain>"
++
++# 存在しないパスは dist/404.html が自動で返るため、リダイレクト設定は不要。
++# ヘッダーは public/_headers (Cloudflare と共通形式) がそのまま効く。
+diff --git a/docs/hosting/templates/sveltia/config.yml b/docs/hosting/templates/sveltia/config.yml
+new file mode 100644
+index 0000000..f4427cc
+--- /dev/null
++++ b/docs/hosting/templates/sveltia/config.yml
+@@ -0,0 +1,61 @@
++# Sveltia CMS 設定テンプレート
++# 使い方: public/admin/config.yml としてコピーし、<...> を自分の値に置き換える。
++# あわせて同ディレクトリの index.html を public/admin/index.html としてコピーする。
++# 認証経路の選び方は ../../cms-auth.md を参照。トークン等の秘密情報はここに書かない。
++backend:
++  name: github
++  repo: <owner>/<repo>
++  branch: main
++  # 認証プロキシ (sveltia-cms-auth 等) のURL。
++  # Netlify 配信で Netlify の OAuth プロバイダを使う場合はこの行を削除する
++  # (既定の base_url は https://api.netlify.com)。詳細は ../../cms-auth.md
++  base_url: https://<your-auth-proxy-domain>
++
++# 下書き → レビュー → 公開 の編集ワークフロー (PR 経由)
++publish_mode: editorial_workflow
++
++site_url: https://<your-domain>
++
++# アップロード画像の保存先 (リポジトリ内) と公開URL。
++# public/images が無くても初回アップロード時に作成される。
++# サブパス配信 (GitHub Pages プロジェクトページ等) では public_folder に
++# ベースパスを含めること (例: /<repo>/images)。
++media_folder: /public/images
++public_folder: /images
++
++# 空欄の任意フィールドを front matter に書き出さない。
++# 既定では空文字列等が書き出され、content.config.ts の Zod スキーマ
++# (optional は欠落のみ許容、date の空文字列は日付として不正) で
++# ビルドが落ちるため必須。
++output:
++  omit_empty_optional_fields: true
++
++collections:
++  - name: wiki-ja
++    label: Wiki (ja)
++    label_singular: Wiki ページ
++    folder: src/content/wiki/ja
++    create: true
++    extension: md
++    format: frontmatter
++    # 既存ページの大半はサブフォルダ内にあるため nested が必須。
++    # subfolders: false = 各ファイルが自分の名前を持ち、フォルダは単なるフォルダ
++    # (Docusaurus / MkDocs 向け公式ガイドと同じ形)。meta.path は
++    # 作成先フォルダの選択・移動用のピッカーを追加する。
++    nested:
++      subfolders: false
++    meta: { path: {} }
++    fields:
++      - { name: title, label: タイトル, widget: string }
++      - { name: description, label: 説明, widget: text, required: false }
++      - { name: order, label: 並び順, widget: number, default: 99999999, value_type: int }
++      - { name: aliases, label: 別名, widget: list, default: [] }
++      - { name: tags, label: タグ, widget: list, default: [] }
++      - { name: date, label: 作成日, widget: datetime, type: date, required: false }
++      - { name: updated, label: 更新日, widget: datetime, type: date, required: false }
++      - { name: draft, label: 下書き, widget: boolean, default: false }
++      - { name: showSubpanel, label: サブパネル表示, widget: boolean, default: true }
++      - { name: isSubpage, label: サブページ, widget: boolean, default: false }
++      # 本文は通常Markdown (.md) だが、ウィキリンク等の独自記法を壊さないため生テキスト編集に固定する。
++      # リッチテキスト/マークダウンウィジェットに変えると記法が書き換わる恐れがある。
++      - { name: body, label: 本文, widget: text }
+diff --git a/docs/hosting/templates/sveltia/index.html b/docs/hosting/templates/sveltia/index.html
+new file mode 100644
+index 0000000..5ed0d28
+--- /dev/null
++++ b/docs/hosting/templates/sveltia/index.html
+@@ -0,0 +1,14 @@
++<!DOCTYPE html>
++<!-- Sveltia CMS 管理画面テンプレート (公式 Getting Started の形)。
++     使い方: public/admin/index.html としてコピーする (config.yml と同じ場所)。
++     CSS の link は不要 (スタイルは JS に同梱)。バージョン固定は公式に非推奨。 -->
++<html>
++  <head>
++    <meta charset="utf-8" />
++    <meta name="robots" content="noindex" />
++    <title>Sveltia CMS</title>
++  </head>
++  <body>
++    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
++  </body>
++</html>
+diff --git a/docs/hosting/templates/vercel/vercel.json b/docs/hosting/templates/vercel/vercel.json
+new file mode 100644
+index 0000000..4c66291
+--- /dev/null
++++ b/docs/hosting/templates/vercel/vercel.json
+@@ -0,0 +1,27 @@
++{
++    "$schema": "https://openapi.vercel.sh/vercel.json",
++    "framework": "astro",
++    "buildCommand": "npm run build",
++    "outputDirectory": "dist",
++    "trailingSlash": true,
++    "headers": [
++        {
++            "source": "/_astro/(.*)",
++            "headers": [
++                {
++                    "key": "Cache-Control",
++                    "value": "public, max-age=31536000, immutable"
++                }
++            ]
++        },
++        {
++            "source": "/(.*)",
++            "headers": [
++                { "key": "X-Content-Type-Options", "value": "nosniff" },
++                { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
++                { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
++                { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
++            ]
++        }
++    ]
++}
+diff --git a/docs/hosting/vercel.md b/docs/hosting/vercel.md
+new file mode 100644
+index 0000000..b5375d0
+--- /dev/null
++++ b/docs/hosting/vercel.md
+@@ -0,0 +1,14 @@
++# Vercel へのデプロイ
++
++Astro の自動検出が効くため設定は最小限です。無料の Hobby プランは非商用限定です（広告等を付ける場合は有料プランが必要です）。
++
++最終確認日: 2026-12-21（実アカウントでのデプロイ確認は未実施）
++
++## 手順
++
++1. テンプレート `templates/vercel/vercel.json` をリポジトリのルートに `vercel.json` としてコピーする（ヘッダー設定を含む。無くても自動検出でデプロイ自体は可能）
++2. Vercel ダッシュボードで Git連携によりリポジトリを接続する
++3. 環境変数 `SITE_URL=https://<your-domain>` を設定する（Node バージョンは `package.json` の engines が参照される）
++4. `main` へのpushで本番、PRでプレビューが生成されることを確認する
++
++`BASE_PATH` はルート配信のため不要です。`public/_headers` は効かないため、ヘッダーは `vercel.json` 側で設定します（テンプレートに同等の内容を含めています）。
+diff --git a/public/_headers b/public/_headers
+new file mode 100644
+index 0000000..576b7f6
+--- /dev/null
++++ b/public/_headers
+@@ -0,0 +1,18 @@
++# セキュリティヘッダーとキャッシュ制御 (Cloudflare / Netlify 共通形式)
++# 注意: GitHub Pages / Vercel / Azure Static Web Apps ではこのファイルは効かない。
++# 各ホストでの代替設定は docs/hosting/ の手順書を参照。
++/*
++  X-Content-Type-Options: nosniff
++  Referrer-Policy: strict-origin-when-cross-origin
++  X-Frame-Options: SAMEORIGIN
++  Permissions-Policy: camera=(), microphone=(), geolocation=()
++
++# ハッシュ付きビルドアセットは内容が変わればファイル名も変わるため長期キャッシュ可
++/_astro/*
++  Cache-Control: public, max-age=31536000, immutable
++
++# HTML (ディレクトリ形式URL /ja/.../ ) には個別ルールを置かない。
++# /*.html のようなパターンはディレクトリ形式URLにマッチしない。
++# Cloudflare は静的ファイルの既定が max-age=0, must-revalidate で再検証され、
++# Netlify はデプロイごとに CDN キャッシュが無効化されるため、
++# HTML の更新反映に個別ルールは不要。
+diff --git a/scripts/check-hosting-templates.mjs b/scripts/check-hosting-templates.mjs
+new file mode 100644
+index 0000000..56aa765
+--- /dev/null
++++ b/scripts/check-hosting-templates.mjs
+@@ -0,0 +1,222 @@
++/**
++ * scripts/check-hosting-templates.mjs
++ * docs/hosting/templates/ のテンプレートと public/_headers の構文・整合チェック。
++ * 依存パッケージなしで動く簡易チェック (完全な YAML/TOML パーサではない)。
++ * 使い方: node scripts/check-hosting-templates.mjs
++ */
++import { readFileSync, existsSync } from 'node:fs';
++import { join, dirname } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const root = join(dirname(fileURLToPath(import.meta.url)), '..');
++const errors = [];
++const read = (rel) => {
++    const path = join(root, rel);
++    if (!existsSync(path)) {
++        errors.push(`${rel}: ファイルが存在しません`);
++        return '';
++    }
++    return readFileSync(path, 'utf8');
++};
++
++// package.json との整合基準
++const pkg = JSON.parse(read('package.json'));
++const nodeMajor = (pkg.engines?.node ?? '').match(/(\d+)/)?.[1] ?? '22';
++if (!pkg.scripts?.build) errors.push('package.json: build スクリプトがありません');
++
++// 秘密情報・実値らしき文字列の混入チェック
++const secretPatterns = [
++    [/ghp_[A-Za-z0-9]{20,}/, 'GitHub トークンらしき文字列'],
++    [/github_pat_[A-Za-z0-9_]{20,}/, 'GitHub トークンらしき文字列'],
++    [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, '秘密鍵'],
++    [/(api[_-]?key|client[_-]?secret|password)\s*[:=]\s*["']?[A-Za-z0-9_\-]{16,}/i, '秘密情報らしき代入'],
++];
++const checkSecrets = (rel, text) => {
++    for (const [re, label] of secretPatterns) {
++        if (re.test(text)) errors.push(`${rel}: ${label} が含まれています (プレースホルダに置き換えてください)`);
++    }
++};
++
++// JSON テンプレート
++for (const rel of [
++    'docs/hosting/templates/vercel/vercel.json',
++    'docs/hosting/templates/azure/staticwebapp.config.json',
++]) {
++    const text = read(rel);
++    if (!text) continue;
++    checkSecrets(rel, text);
++    try {
++        JSON.parse(text);
++    } catch (e) {
++        errors.push(`${rel}: JSON としてパースできません (${e.message})`);
++    }
++}
++
++// TOML テンプレート (キーとセクションの存在のみ確認)
++const tomlChecks = [
++    ['docs/hosting/templates/cloudflare/wrangler.toml', [/^name\s*=/m, /\[assets\]/, /directory\s*=\s*"\.\/dist"/]],
++    ['docs/hosting/templates/netlify/netlify.toml', [/\[build\]/, /command\s*=\s*"npm run build"/, /publish\s*=\s*"dist"/]],
++];
++for (const [rel, patterns] of tomlChecks) {
++    const text = read(rel);
++    if (!text) continue;
++    checkSecrets(rel, text);
++    for (const re of patterns) {
++        if (!re.test(text)) errors.push(`${rel}: 必須項目 ${re} が見つかりません`);
++    }
++    if (!text.includes(`NODE_VERSION = "${nodeMajor}"`) && !text.includes('npm run build')) {
++        errors.push(`${rel}: Node バージョンまたはビルドコマンドの記載がありません`);
++    }
++}
++
++// YAML テンプレート (タブ禁止・必須キー)
++const yamlChecks = [
++    ['docs/hosting/templates/github-pages/deploy.yml', [/^name:/m, /npm run build/, /SITE_URL:/, /BASE_PATH:/, /deploy-pages/]],
++    ['docs/hosting/templates/azure/azure-static-web-apps.yml', [/^name:/m, /npm run build/, /SITE_URL:/, /static-web-apps-deploy/]],
++    ['docs/hosting/templates/sveltia/config.yml', [/^backend:/m, /repo:\s*<owner>\/<repo>/, /publish_mode:/, /collections:/]],
++];
++for (const [rel, patterns] of yamlChecks) {
++    const text = read(rel);
++    if (!text) continue;
++    checkSecrets(rel, text);
++    if (/\t/.test(text)) errors.push(`${rel}: YAML にタブが含まれています`);
++    for (const re of patterns) {
++        if (!re.test(text)) errors.push(`${rel}: 必須項目 ${re} が見つかりません`);
++    }
++}
++
++// Node バージョン整合 (ワークフロー内 node-version)
++for (const rel of [
++    'docs/hosting/templates/github-pages/deploy.yml',
++    'docs/hosting/templates/azure/azure-static-web-apps.yml',
++]) {
++    const text = read(rel);
++    const m = text.match(/node-version:\s*'?(\d+)'?/);
++    if (m && m[1] !== nodeMajor) {
++        errors.push(`${rel}: node-version ${m[1]} が package.json engines (Node ${nodeMajor}) と不一致です`);
++    }
++}
++
++// public/_headers の形式チェック
++{
++    const rel = 'public/_headers';
++    const text = read(rel);
++    if (text) {
++        let inBlock = false;
++        for (const [i, line] of text.split('\n').entries()) {
++            if (!line.trim() || line.trim().startsWith('#')) continue;
++            if (/^\S/.test(line)) {
++                inBlock = line.trim().startsWith('/');
++                if (!inBlock) errors.push(`${rel}:${i + 1}: パスパターンでない行があります: ${line}`);
++            } else if (!inBlock || !/^\s+[\w-]+:\s*.+/.test(line)) {
++                errors.push(`${rel}:${i + 1}: ヘッダー行の形式が不正です: ${line}`);
++            }
++        }
++        if (!text.includes('X-Content-Type-Options')) {
++            errors.push(`${rel}: X-Content-Type-Options がありません`);
++        }
++    }
++}
++
++// 監査で見つかった実欠陥の回帰チェック (2026-12-21)
++// Sveltia: nested が無いとサブフォルダ内の既存ページが CMS に表示されない。
++// omit_empty_optional_fields が無いと空欄の任意フィールドが空文字列等で
++// 書き出され、Zod スキーマ (optional は欠落のみ許容) でビルドが落ちる。
++{
++    const rel = 'docs/hosting/templates/sveltia/config.yml';
++    const text = read(rel);
++    if (text) {
++        const required = [
++            [/^\s*nested:\s*\n\s*subfolders:\s*false/m, 'nested.subfolders: false がありません (サブフォルダ内のページが表示されません)'],
++            [/^\s*meta:\s*\{\s*path:\s*\{\s*\}\s*\}/m, 'meta: { path: {} } がありません (作成先フォルダを選べません)'],
++            [/^\s*omit_empty_optional_fields:\s*true/m, 'output.omit_empty_optional_fields: true がありません (空欄フィールドでビルドが落ちます)'],
++            [/widget:\s*datetime,\s*type:\s*date/, 'datetime フィールドは type: date 形式にしてください'],
++        ];
++        for (const [re, msg] of required) {
++            if (!re.test(text)) errors.push(`${rel}: ${msg}`);
++        }
++        if (/^locale:/m.test(text)) {
++            errors.push(`${rel}: locale は Sveltia では無視されるため削除してください`);
++        }
++    }
++    const indexRel = 'docs/hosting/templates/sveltia/index.html';
++    const indexText = read(indexRel);
++    if (indexText && !indexText.includes('@sveltia/cms/dist/sveltia-cms.js')) {
++        errors.push(`${indexRel}: Sveltia CMS 本体の script がありません`);
++    }
++}
++
++// Azure: navigationFallback は SPA 用。静的 MPA に付けると存在しない
++// アセットにも 200 で HTML が返る soft-404 になる。404 は responseOverrides で。
++{
++    const rel = 'docs/hosting/templates/azure/staticwebapp.config.json';
++    const text = read(rel);
++    if (text) {
++        let config;
++        try { config = JSON.parse(text); } catch { config = null; }
++        if (config) {
++            if (config.navigationFallback) {
++                errors.push(`${rel}: navigationFallback は soft-404 になるため使わないでください (responseOverrides を使う)`);
++            }
++            if (config.responseOverrides?.['404']?.rewrite !== '/404.html') {
++                errors.push(`${rel}: responseOverrides の 404 rewrite が /404.html になっていません`);
++            }
++            for (const header of ['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']) {
++                if (!config.globalHeaders?.[header]) {
++                    errors.push(`${rel}: globalHeaders に ${header} がありません (public/_headers と同等にすること)`);
++                }
++            }
++        }
++    }
++}
++
++// Cloudflare: wrangler.toml の [vars] はランタイム変数で、ビルド時
++// 環境変数 SITE_URL の代わりにはならない。
++{
++    const rel = 'docs/hosting/templates/cloudflare/wrangler.toml';
++    const text = read(rel);
++    if (text && /^\[vars\]/m.test(text)) {
++        errors.push(`${rel}: [vars] はビルド時環境変数ではないため置かないでください (SITE_URL はダッシュボード側で設定)`);
++    }
++}
++
++// Vercel: セキュリティヘッダーは public/_headers と同等にすること
++{
++    const rel = 'docs/hosting/templates/vercel/vercel.json';
++    const text = read(rel);
++    if (text) {
++        for (const header of ['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']) {
++            if (!text.includes(`"key": "${header}"`)) {
++                errors.push(`${rel}: ${header} がありません (public/_headers と同等にすること)`);
++            }
++        }
++    }
++}
++
++// Netlify: Sveltia CMS は Netlify Identity / Git Gateway 非対応。
++// 誤った認証手順を書かないこと。
++{
++    for (const rel of ['docs/hosting/netlify.md', 'docs/hosting/cms-auth.md', 'docs/hosting/README.md']) {
++        const text = read(rel);
++        if (text && /(Identity|Git Gateway)\s*経由|内蔵\s*OAuth/.test(text)) {
++            errors.push(`${rel}: Sveltia CMS は Netlify Identity / Git Gateway 非対応です。Netlify OAuth プロバイダ経由の手順にしてください`);
++        }
++    }
++}
++
++// _headers: /*.html はディレクトリ形式URL (/ja/.../) にマッチしない。
++// HTML は両ホストとも既定で再検証されるため個別ルールは置かない。
++{
++    const rel = 'public/_headers';
++    const text = read(rel);
++    if (text && /^\/\*\.html\s*$/m.test(text)) {
++        errors.push(`${rel}: /*.html はディレクトリ形式URLにマッチしません。HTML の再検証は既定動作に任せてください`);
++    }
++}
++
++if (errors.length > 0) {
++    console.error('ホスティングテンプレートのチェックに失敗しました:');
++    for (const e of errors) console.error(`  - ${e}`);
++    process.exit(1);
++}
++console.log('ホスティングテンプレートのチェックに合格しました。');

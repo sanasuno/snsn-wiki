@@ -31,6 +31,7 @@ jobs:
                 cache: npm
             - run: npm ci
             - run: npm run check
+            - run: npm run check:content
             - run: npm test
             - run: npm run build
 ```
@@ -43,8 +44,9 @@ jobs:
 2. `actions/setup-node@v5` で Node.js 22 をセットアップします。npm キャッシュを有効化します。
 3. `npm ci` で依存関係をクリーンインストールします。
 4. `npm run check`（`astro check`）で型チェックを行います。
-5. `npm test`（node:test）でユニットテストを実行します（[[テスト]]）。
-6. `npm run build` でビルドします。
+5. `npm run check:content` でコンテンツの危険構文（`.mdx`・禁止タグ・イベント属性・危険URL）を検査します。
+6. `npm test`（node:test）でユニットテストを実行します（[[テスト]]）。
+7. `npm run build` でビルドします。
 
 ルーティング衝突や親ページ欠落、`getStaticPaths` の不整合はビルドでのみ検出されるため、コミット前に `check`、`test`、`build` の3つを通します。テストは純関数の回帰防止（空スラッグの扱いなど）を担当し、ビルドはルート生成そのものを検証します。Node.js のバージョン要件は `package.json` の `engines`（`>=22.23.4`）です。
 

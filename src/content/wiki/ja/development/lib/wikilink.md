@@ -12,7 +12,7 @@ updated: 2026-12-07
 ## インポート
 ```ts
 import type { Nodes, PhrasingContent } from 'mdast';
-import { markdownToMdast, mdxToMdast, type MdastPluginDefinition } from 'satteri';
+import { markdownToMdast, type MdastPluginDefinition } from 'satteri';
 import { fileURLToPath } from 'node:url';
 import { slug as githubSlug } from 'github-slugger';
 import { translations, defaultLocale } from '../i18n/i18n.config';
@@ -71,11 +71,11 @@ export function extractWikiLinks(body: string, isMdx: boolean, slugs: Set<string
         }
         if ('children' in node) (node.children as Nodes[]).forEach(visit);
     };
-    visit((isMdx ? mdxToMdast : markdownToMdast)(body) as Nodes);
+    visit(markdownToMdast(body) as Nodes);
     return [...found];
 }
 ```
-1. 本文を mdast に変換します。MDX かどうかで `mdxToMdast` と `markdownToMdast` を使い分けます。
+1. 本文を mdast に変換します（コンテンツは通常Markdownのみ）。
 2. AST を再帰走査します。リンク要素（`link` / `linkReference`）の内部は走査しません。
 3. テキストノードの中のウィキリンクを `resolveTarget()` で解決し、存在するページだけを `Set` に集めます。
 - 描画側（`remarkWikiLinks()`）と同じ AST を走査し、同じテキストノードだけを対象にするため、グラフの辺と実際に描画されるリンクが一致します。

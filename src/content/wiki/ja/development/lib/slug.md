@@ -117,8 +117,8 @@ export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, m
 }
 ```
 1. エントリを名前順にソートして走査します（競合時の優先順位を安定させるため）。
-2. `.md` / `.mdx` 以外のファイルは読み飛ばします。
-3. `prefix` の先頭をロケール、残りをディレクトリとして、<code>[[slug-core.ts#normalizeSlugLike|normalizeSlugLike()]]</code> で正規化スラッグを作ります。トップページ（`index.mdx`）のスラッグは空文字 `''` になります。
+2. `.md` 以外のファイルは読み飛ばします。
+3. `prefix` の先頭をロケール、残りをディレクトリとして、<code>[[slug-core.ts#normalizeSlugLike|normalizeSlugLike()]]</code> で正規化スラッグを作ります。トップページ（`index.md`）のスラッグは空文字 `''` になります。
 4. フロントマターを読みます。下書き（`draft: true`）は登録しません。
 5. キーとして登録するのは、ファイル名（`index` を除く）、フロントマターの `title`、各 `aliases` を <code>[[slug-core.ts#slugify|slugify()]]</code> したものです。
 6. `<locale>/<slug>` をスラッグ集合に追加します。
@@ -126,7 +126,7 @@ export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, m
 フロントマターの解析は `parseNormalizedFrontmatter()` が行い、CRLF を LF に正規化してから `astro/markdown` の `parseFrontmatter` に渡します。
 
 ## listWikiFiles()
-ディレクトリ内の MD / MDX ファイルの相対パス一覧を再帰的に取得する内部関数です。ファイルの増減検出（`fileListKey`）に使います。
+ディレクトリ内の MD ファイルの相対パス一覧を再帰的に取得する内部関数です。ファイルの増減検出（`fileListKey`）に使います。
 
 ```ts
 function listWikiFiles(dir: string, prefix=''): string[] {

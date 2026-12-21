@@ -91,18 +91,6 @@ const normalizedIdOwners = new Map<string, Set<string>>();
 ```
 キーに正規化後、値に正規化前の ID を保存します。
 
-### ファイル名重複検出
-同名の .md と .mdx はローダーが片方を黙って捨てるため、ファイル側で検出します。
-```ts
-for (const { filePath } of wikiPages) {
-    if (!filePath) continue;
-    const sibling = filePath.endsWith('.mdx') ? filePath.slice(0, -1) : `${filePath}x`;
-    if (existsSync(sibling)) {
-        throw new Error(`[wiki routing] Both .md and .mdx exist: ${filePath}, ${sibling}`);
-    }
-}
-```
-
 ### 記事登録
 取得した記事を順番に処理し、2つの Map に登録します。
 

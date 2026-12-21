@@ -20,8 +20,8 @@ const optionalDate = z.preprocess((v) => v ?? undefined, z.coerce.date().optiona
 const wiki = defineCollection({
     loader: glob({
         base: './src/content/wiki',
-        pattern: '**/*.{md,mdx}',
-        generateId: ({ entry }) => entry.replace(/\.(md|mdx)$/, '')
+        pattern: '**/*.md',
+        generateId: ({ entry }) => entry.replace(/\.md$/, '')
     }),
     schema: z.strictObject({
         title: z.string(),

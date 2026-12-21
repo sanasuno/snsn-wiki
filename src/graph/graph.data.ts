@@ -35,8 +35,7 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
     for (const page of uniquePages) {
         const source = getNormalizedSlug(page.id);
         // extractWikiLinks は重複なしで返す
-        const isMdx = page.filePath?.endsWith('.mdx') ?? false;
-        for (const target of extractWikiLinks(page.body ?? '', isMdx, slugs, map)) {
+        for (const target of extractWikiLinks(page.body ?? '', slugs, map)) {
             const targetNode = nodeMap.get(target);
             if (!targetNode || target === source) continue;
             links.push({ source, target });

@@ -1,0 +1,14 @@
+# Netlify 用テンプレート
+# 使い方: このファイルをリポジトリのルートに netlify.toml としてコピーする。
+# 詳細は ../../netlify.md
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # 公開URLのオリジンに置き換える。BASE_PATH はルート配信のため不要。
+  SITE_URL = "https://<your-domain>"
+
+# 存在しないパスは dist/404.html が自動で返るため、リダイレクト設定は不要。
+# ヘッダーは public/_headers (Cloudflare と共通形式) がそのまま効く。

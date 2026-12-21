@@ -1,0 +1,18 @@
+# Cloudflare Workers (Static Assets) 用テンプレート
+# 使い方: このファイルをリポジトリのルートに wrangler.toml としてコピーし、
+# <...> のプレースホルダを自分の値に置き換える。詳細は ../../cloudflare.md
+name = "<your-project-name>"
+compatibility_date = "2026-01-01"
+
+# ビルド済み静的ファイル (dist/) をそのまま配信する。SSR は使わない。
+[assets]
+directory = "./dist"
+# 存在しないパスは dist/404.html を返す
+not_found_handling = "404-page"
+
+# ビルド設定は Workers Builds / ダッシュボード側で指定する:
+#   build command: npm run build
+#   ビルド環境変数: NODE_VERSION=22, SITE_URL=https://<your-domain>
+# SITE_URL はビルド時環境変数であり、wrangler.toml の [vars]
+# (Workers ランタイム変数) に書いてもビルドには渡らない。
+# BASE_PATH はルート配信のため不要 (既定 "/")。
