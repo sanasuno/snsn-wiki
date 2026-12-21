@@ -21,7 +21,8 @@ jobs:
             - run: npm run check
             - run: npm run check:content
             - run: npm test
-            - run: npm run build            - run: node scripts/check-hosting-templates.mjs
+            - run: npm run build
+            - run: node scripts/check-hosting-templates.mjs
     # ホスティング非依存性の検証: ルート配信とサブパス配信の両方でビルドできること
     hosting-matrix:
         runs-on: ubuntu-latest
