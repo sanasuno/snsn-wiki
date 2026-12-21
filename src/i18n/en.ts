@@ -29,6 +29,8 @@ export const en = {
     'search.error': 'Could not load the search index.',
     'search.noResults': 'No matching pages.',
     'search.resultsCount': '{count} pages found.',
+    'search.resultsCountOne': '{count} page found.',
+    'search.resultsCountCapped': '{count} pages found. Showing the first {shown}.',
     'search.viewAll': 'See all results',
     
     'sidebar.nav.title': 'Sidebar',

@@ -5,7 +5,7 @@ order: 1
 aliases: [MainLayout.astro, MainLayout]
 tags: [レイアウト]
 date: 2026-10-20
-updated: 2026-12-07
+updated: 2026-12-20
 ---
 `@layouts/MainLayout.astro` は、レイアウトの全体構造を記述するファイルです。主に `<head>` 部分を記述し、 `<body>` 部分の要素は個別のレイアウトコンポーネントに切り出します。
 
@@ -31,11 +31,12 @@ import Minigraph from '@layouts/Minigraph.astro';
 レイアウトコンポーネントです。
 
 ```ts
-import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
-import '@fortawesome/fontawesome-free/css/solid.min.css';
-import '@fortawesome/fontawesome-free/css/regular.min.css';
+import '@styles/fontawesome-subset.css';
 ```
-Font Awwesome の CSS です。
+Font Awesome のサブセット CSS です。使用中の34種のアイコン（solid 33 / regular 3）とユーティリティ（`fa-fw` / `fa-spin`）だけを含みます。生成は `scripts/subset-fontawesome.py` で行います。アイコンやユーティリティを追加したら、リポジトリのルートで次を実行して生成物（`src/styles/fontawesome-subset.css` と `src/assets/fonts/` の woff2）を差し替えてください。
+```sh
+python3 scripts/subset-fontawesome.py . .
+```
 
 ```ts
 import '@styles/theme.css';
@@ -44,7 +45,8 @@ import '@styles/layout.css';
 import '@styles/header.css';
 import '@styles/sidebar.css';
 import '@styles/main-content.css';
-import '@styles/subpanel.css';
+import '@styles/toc.css';
+import '@styles/minigraph.css';
 import '@styles/footer.css';
 import '@styles/custom.css';
 ```

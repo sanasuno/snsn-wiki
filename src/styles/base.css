@@ -53,6 +53,12 @@ body {
     display: none !important;
 }
 
+/* 検索一致部分のハイライト（ライト/ダークでトークンを切り替える） */
+mark {
+    background-color: var(--color-bg-mark);
+    color: var(--color-text-mark);
+}
+
 /* 視覚的には隠し、支援技術には読ませる */
 .visually-hidden {
     position: absolute;

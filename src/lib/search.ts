@@ -115,9 +115,11 @@ function getNormalizedEntry(entry: SearchEntry): NormalizedEntry {
  * 複数語は AND 条件。タイトル一致を最優先し、次にタグ、本文・コードの順で重み付けする。
  * @param index 検索インデックス
  * @param query 検索クエリ
+ * @param maxResults 最大件数
+ * @param locale 同点時のタイトル比較に使う表示ロケール
  * @returns 検索結果の配列（スコア順、同点はタイトル順）
  */
-export function searchIndex(index: SearchEntry[], query: string, maxResults: number = Infinity): SearchEntry[] {
+export function searchIndex(index: SearchEntry[], query: string, maxResults: number = Infinity, locale?: Locale): SearchEntry[] {
     const terms = tokenizeQuery(query);
     if (!index || index.length === 0 || terms.length === 0) return [];
     const scored: { entry: SearchEntry; score: number }[] = [];
@@ -137,9 +139,59 @@ export function searchIndex(index: SearchEntry[], query: string, maxResults: num
         if (matched) scored.push({ entry, score });
     }
     return scored
-        .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
+        .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, locale))
         .slice(0, maxResults)
         .map(({ entry }) => entry);
+}
+
+interface FenceBlock {
+    /** 開始フェンス行の先頭位置 */
+    start: number;
+    /** 終了フェンス行の末尾位置（改行は含めない。閉じていない場合は末尾まで） */
+    end: number;
+    /** フェンスの中身（開始・終了フェンス行は含めない） */
+    content: string;
+}
+
+/**
+ * マークダウン中のコードフェンスブロックを行単位で探す関数
+ * CommonMark に合わせ、終了フェンスは開始フェンスと同じ文字で
+ * 開始以上に長ければ閉じ、短いフェンスや別文字のフェンスでは閉じない。
+ * バッククォートフェンスの情報文字列にバッククォートを含む行は
+ * フェンス開始とみなさない。閉じていないフェンスは末尾までを中身とする。
+ * @param md マークダウンテキスト
+ * @returns フェンスブロックの配列
+ */
+function findFenceBlocks(md: string): FenceBlock[] {
+    const blocks: FenceBlock[] = [];
+    const lines = md.split('\n');
+    let offset = 0;
+    let open: { char: string; length: number; start: number; contentStart: number } | null = null;
+    for (const line of lines) {
+        const lineStart = offset;
+        offset += line.length + 1;
+        const trimmed = line.replace(/\r$/, '');
+        if (!open) {
+            const m = trimmed.match(/^[ \t]{0,3}(`{3,}|~{3,})(.*)$/);
+            if (m && !(m[1][0] === '`' && m[2].includes('`'))) {
+                open = { char: m[1][0], length: m[1].length, start: lineStart, contentStart: offset };
+            }
+        } else {
+            const m = trimmed.match(/^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/);
+            if (m && m[1][0] === open.char && m[1].length >= open.length) {
+                blocks.push({
+                    start: open.start,
+                    end: lineStart + line.length,
+                    content: md.slice(open.contentStart, lineStart),
+                });
+                open = null;
+            }
+        }
+    }
+    if (open) {
+        blocks.push({ start: open.start, end: md.length, content: md.slice(open.contentStart) });
+    }
+    return blocks;
 }
 
 /**
@@ -153,20 +205,19 @@ export function extractCodeText(md: string | undefined): string {
     if (!md) {
         return '';
     }
-    const blocks: string[] = [];
-    const fence = /^[ \t]{0,3}(`{3,}|~{3,})[^\n]*\n([\s\S]*?)(?:^[ \t]{0,3}\1[ \t]*$|(?![\s\S]))/gm;
-    for (const match of md.matchAll(fence)) {
-        blocks.push(match[2]);
-    }
-    return blocks.join('\n').replace(/\s+/g, ' ').trim();
+    return findFenceBlocks(md)
+        .map((block) => block.content)
+        .join('\n')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
 /**
  * マークダウンテキストを本文プレーンテキストに変換する関数
  * コードブロックは body からは外すが、extractCodeText() で別途
  * 検索対象に保持する（文字を取り除くわけではない）。
- * インラインコードは中身を残し、画像・HTMLタグは除去し、
- * リンクと wikilink は表示ラベルだけを残す。
+ * インラインコードは中身を残し、画像は alt テキストを残し、HTMLタグは除去し、
+ * リンクと wikilink は表示ラベル、自動リンクは URL・メールアドレス自体を残す。
  * @param md マークダウンテキスト
  * @returns テキスト
  */
@@ -175,15 +226,23 @@ export function mdToText(md: string | undefined): string {
         return '';
     }
     const inlineCode: string[] = [];
-    return md
-        .replace(/^[ \t]{0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]{0,3}\1[ \t]*$|(?![\s\S]))/gm, '') // コードブロックを body から外す（code 側に保持）
+    // コードブロックを body から外す（code 側に保持）
+    let withoutCode = '';
+    let cursor = 0;
+    for (const block of findFenceBlocks(md)) {
+        withoutCode += md.slice(cursor, block.start);
+        cursor = block.end;
+    }
+    withoutCode += md.slice(cursor);
+    return withoutCode
         .replace(/`([^`]+)`/g, (_, code: string) => `\uE000${inlineCode.push(code) - 1}\uE001`) // インラインコードは中身を残す
         .replace(/\[\[([^\]|#]+)#[^\]|]*\|([^\]]+)\]\]/g, '$2') // アンカー付き表示ラベルを残す
         .replace(/\[\[([^\]|#]+)#[^\]|]*\]\]/g, '$1') // アンカー付きページ名を残す
         .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2') // 表示ラベルを残す
         .replace(/\[\[([^\]]+)\]\]/g, '$1') // ページ名を残す
-        .replace(/!\[.*?\]\(.*?\)/g, '') // マークダウンの画像埋め込み (![alt](url)) を除去
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1') // マークダウンの画像埋め込み (![alt](url)) は alt テキストを残す
         .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // マークダウンの通常のハイパーリンク ([label](url)) を label ($1) に変換してURLテキストを除去
+        .replace(/<((?:https?|ftp):\/\/[^<>\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})>/g, '$1') // 自動リンク (<https://…> / <user@example.com>) は中身を残す
         .replace(/<\/?[A-Za-z][^<>]*>/g, '') // HTMLタグ (<script>や<div>など) を丸ごと除去
         .replace(/^#{1,6}\s+/gm, '') // 行頭の見出し記号 (#) とそれに続く空白を除去
         .replace(/(\*{1,2})([^*_]+)(\1)/g, '$2') // 太字・斜体 (* や **) を除去して中身のテキスト ($2) を残す
@@ -329,6 +388,33 @@ export function highlightMatches(text: string, query: string): string {
 }
 
 /**
+ * 切り取り範囲の端を書記素クラスタの境界へ広げる関数
+ * サロゲートペア（絵文字など）や結合文字・ZWJ 連結を途中で切って
+ * 孤立サロゲートや壊れた文字を作らないため。
+ * @param text 原文
+ * @param start 開始位置
+ * @param end 終了位置
+ * @returns 境界へ広げた [開始位置, 終了位置]
+ */
+function snapToGraphemeBoundaries(text: string, start: number, end: number): [number, number] {
+    if (typeof Intl.Segmenter === 'function') {
+        for (const { segment, index } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)) {
+            const segmentEnd = index + segment.length;
+            if (index < start && start < segmentEnd) start = index;
+            if (index < end && end < segmentEnd) end = segmentEnd;
+            if (index >= end) break;
+        }
+        return [start, end];
+    }
+    // Intl.Segmenter が無い環境向けのフォールバック（サロゲートペアだけ守る）
+    const isHigh = (code: number) => code >= 0xd800 && code <= 0xdbff;
+    const isLow = (code: number) => code >= 0xdc00 && code <= 0xdfff;
+    if (start > 0 && start < text.length && isLow(text.charCodeAt(start)) && isHigh(text.charCodeAt(start - 1))) start -= 1;
+    if (end > 0 && end < text.length && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) end += 1;
+    return [start, end];
+}
+
+/**
  * 検索結果のスニペットを抽出する関数
  * @param text テキスト
  * @param query 検索クエリ（複数語可。最初に見つかった語の周辺を取る）
@@ -338,10 +424,16 @@ export function highlightMatches(text: string, query: string): string {
 export function extractSnippet(text: string, query: string, contextLength: number = 100): string {
     const terms = tokenizeQuery(query);
     const ranges = findMatchRanges(text, terms);
-    if (ranges.length === 0) return text.slice(0, contextLength * 2);
+    if (ranges.length === 0) {
+        const [, end] = snapToGraphemeBoundaries(text, 0, Math.min(text.length, contextLength * 2));
+        return text.slice(0, end);
+    }
     const best = ranges[0];
-    const start = Math.max(0, best.start - contextLength);
-    const end = Math.min(text.length, best.end + contextLength);
+    const [start, end] = snapToGraphemeBoundaries(
+        text,
+        Math.max(0, best.start - contextLength),
+        Math.min(text.length, best.end + contextLength),
+    );
     return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
 }
 

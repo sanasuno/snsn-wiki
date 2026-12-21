@@ -41,6 +41,8 @@
     --color-bg-accent: #c8e6c9;
     --color-bg-accent-hover: #a5d6a7;
     --color-bg-code: #f8f8f8;
+    --color-bg-mark: #ffec99;
+    --color-text-mark: #303030;
 
     /* 文字色 */
     --color-text: #303030;
@@ -92,6 +94,8 @@
     --color-bg-accent: #1f3a2b;
     --color-bg-accent-hover: #1a3224;
     --color-bg-code: #1e1e1e;
+    --color-bg-mark: #6d5c00;
+    --color-text-mark: #fff8e1;
 
     /* 文字色 */
     --color-text: #f0f0f0;

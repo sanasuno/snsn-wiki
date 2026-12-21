@@ -5,7 +5,7 @@ order: 3
 aliases: [astro.config.ts]
 tags: [開発, 設定]
 date: 2026-10-20
-updated: 2026-12-05
+updated: 2026-12-20
 ---
 `astro.config.ts` はサイト設定を管理するファイルです。非常に重要なファイルのため、ユーザーの編集対象は別ファイルに分離します。
 - [[site.config.ts]] : サイトの基本設定を管理するファイル
@@ -212,7 +212,7 @@ mdx(),
 ```ts
 filter: (page) => {
     const path = relativePath(page);
-    if (/(^|\/)404$/.test(path) || path === '' || locales.includes(path)) return false;
+    if (/(^|\/)(404|search)$/.test(path) || path === '') return false;
     let slugs: Set<string> | undefined;
     const getSlugs = () => (slugs ??= buildCache().slugs);
     const m = path.match(/^([^/]+)\/wiki(?:\/(.*))?$/);
@@ -223,10 +223,10 @@ filter: (page) => {
 },
 ```
 1. ページの相対パスを取得します。
-2. 404ページ、サイトのルート、各ロケールのトップページを除外します。
+2. 404ページ、検索ページ、サイトのルート（`/`）を除外します。各ロケールのトップページは除外しません。
 3. スラッグ一覧のキャッシュを作成します。
 4. ページがウィキページの場合、スラッグが存在するか確認してからサイトマップに追加します。
-5. ウィキページ以外のページはすべてサイトマップに含めます。
+5. ウィキページ以外のページは、2. で除外したものを除いてサイトマップに含めます。
 
 ##### i18n
 サイトマップの多言語情報設定です。

@@ -4,7 +4,7 @@
  */
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
 import type { Locale } from '@lib/i18n';
-import { getLocale, getNormalizedSlug } from '@lib/path';
+import { getLocale } from '@lib/path';
 import { extractCodeText, mdToText, type SearchEntry } from '@lib/search';
 
 /** body に含める本文プレーンテキストの最大文字数（全文検索。極端に長い記事への歯止め） */

@@ -123,6 +123,23 @@ describe('mdToText / extractCodeText', () => {
         assert.equal(mdToText('[[ページ名|表示]] と [ラベル](https://example.com)'), '表示 と ラベル');
     });
 
+    it('開始より長い終了フェンスでも閉じ、短いフェンスや別文字では閉じない', () => {
+        assert.equal(extractCodeText('```ts\nconst a = 1;\n````\n後'), 'const a = 1;');
+        assert.equal(mdToText('前\n```ts\nconst a = 1;\n````\n後'), '前\n\n後');
+        // 開始4つに対して3つでは閉じず、その行もコードの中身になる
+        assert.equal(extractCodeText('````\n```\ninner\n````'), '``` inner');
+        // ~~~ の中では ``` では閉じない
+        assert.equal(extractCodeText('~~~\n```\ninner\n~~~'), '``` inner');
+    });
+
+    it('画像の alt テキストと自動リンクの中身を残す', () => {
+        assert.equal(mdToText('![図の説明](/img/a.png) と ![](b.png)'), '図の説明 と');
+        assert.equal(
+            mdToText('<https://example.com/path> と <user@example.com> と <span>本文</span>'),
+            'https://example.com/path と user@example.com と 本文',
+        );
+    });
+
     it('見出し・強調記号を除去する', () => {
         assert.equal(mdToText('# 見出し\n**太字**'), '見出し\n太字');
     });
@@ -166,6 +183,17 @@ describe('splitMatches / highlightMatches / extractSnippet', () => {
         assert.ok(snippet.startsWith('…'));
         assert.ok(snippet.includes('ＡＢＣ'));
         assert.ok(snippet.endsWith('…'));
+    });
+
+    it('スニペットの切り取りでサロゲートペアを割らない', () => {
+        const text = `あ${'😀'.repeat(20)}検索${'😀'.repeat(20)}`;
+        const snippet = extractSnippet(text, '検索', 11);
+        assert.ok(snippet.includes('検索'));
+        // 孤立サロゲートが無いこと
+        assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(snippet));
+        // 一致なしの先頭切り取りでも割らない
+        const head = extractSnippet('😀'.repeat(30), '無い語', 5);
+        assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(head));
     });
 
     it('HTML をエスケープしてから mark で囲む', () => {

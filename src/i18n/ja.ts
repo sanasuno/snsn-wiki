@@ -30,6 +30,8 @@ export const ja = {
     'search.error': '検索インデックスを読み込めませんでした。',
     'search.noResults': '一致するページがありません。',
     'search.resultsCount': '{count} 件のページが見つかりました。',
+    'search.resultsCountOne': '{count} 件のページが見つかりました。',
+    'search.resultsCountCapped': '{count} 件のページが見つかりました。最初の {shown} 件を表示しています。',
     'search.viewAll': 'すべての結果を見る',
 
     'sidebar.nav.title': 'サイドバー',

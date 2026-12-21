@@ -35,6 +35,8 @@ const alternateLinks = locales.map((loc) => ({
         data-msg-error={t('search.error', locale)}
         data-msg-no-results={t('search.noResults', locale)}
         data-msg-results-count={t('search.resultsCount', locale)}
+        data-msg-results-count-one={t('search.resultsCountOne', locale)}
+        data-msg-results-count-capped={t('search.resultsCountCapped', locale)}
     >
         <form class="search-bar" role="search" aria-label={t('search.label', locale)} action={getLocalePathUrl(locale, 'search')} method="get">
             <label class="visually-hidden" for="search-input">{t('search.label', locale)}</label>

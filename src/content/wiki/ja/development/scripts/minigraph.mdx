@@ -5,7 +5,7 @@ order: 9
 aliases: [minigraph.ts]
 tags: [グラフ]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-20
 ---
 `@scripts/minigraph.ts` は、[[ミニグラフ]] の描画と操作を担当するスクリプトです。D3 の force simulation で canvas に描画します。[[ミニグラフ]] コンポーネントから読み込まれます。
 
@@ -81,7 +81,7 @@ container.after(list);
 
 list.setAttribute('aria-label', container.dataset.linksLabel ?? '');
 ```
-- キーボード・スクリーンリーダー向けに、隣接ページへのリンク一覧を DOM にも出力します。表示はフォーカス時のみです（[[サブパネル CSS]]）。
+- キーボード・スクリーンリーダー向けに、隣接ページへのリンク一覧を DOM にも出力します。表示はフォーカス時のみです（[[ミニグラフ CSS]]）。
 
 ## 描画
 ```ts

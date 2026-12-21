@@ -97,6 +97,21 @@
     color: var(--color-text-muted);
 }
 
+.search-result-fallback {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 0.5rem;
+    padding: 1px 6px;
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
 .search-result-snippet {
     margin: 0.25rem 0;
     color: var(--color-text-muted);

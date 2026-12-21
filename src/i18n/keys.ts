@@ -27,6 +27,8 @@ export const structuralKeys = [
     'search.error',
     'search.noResults',
     'search.resultsCount',
+    'search.resultsCountOne',
+    'search.resultsCountCapped',
     'search.viewAll',
 
     'sidebar.nav.title',

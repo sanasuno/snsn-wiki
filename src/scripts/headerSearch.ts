@@ -6,8 +6,9 @@
  */
 import { defaultLocale } from '@i18n/i18n.config';
 import type { Locale } from '@lib/i18n';
-import { getLocaleBaseUrl, getLocalePathUrl } from '@lib/path';
-import { extractEntrySnippet, parseSearchIndex, searchIndex, type SearchEntry } from '@lib/search';
+import { getLocalePathUrl } from '@lib/path';
+import { extractEntrySnippet, searchIndex, type SearchEntry } from '@lib/search';
+import { loadSearchIndex } from '@scripts/searchIndex';
 import { appendHighlighted, searchEntryUrl } from '@scripts/searchRender';
 
 const MAX_DROPDOWN_RESULTS = 8;
@@ -19,7 +20,6 @@ export function setupHeaderSearch(): void {
     if (!root || !input || !dropdown) return;
 
     const locale = (root.getAttribute('data-locale') || defaultLocale) as Locale;
-    const indexUrl = `${getLocaleBaseUrl(locale)}api/search.json`;
     const noResultsText = root.getAttribute('data-no-results') || '';
     const viewAllText = root.getAttribute('data-view-all') || '';
 
@@ -29,13 +29,11 @@ export function setupHeaderSearch(): void {
 
     function loadIndex(): Promise<void> {
         if (index) return Promise.resolve();
-        loading ??= fetch(indexUrl)
-            .then((response) => {
-                if (!response.ok) throw new Error(`Failed to fetch search index: ${response.status}`);
-                return response.json();
-            })
-            .then((json) => {
-                index = parseSearchIndex(json);
+        // 共有ローダー（searchIndex.ts）を使う。失敗時はキャッシュが破棄され、
+        // ここでも loading を戻すので、次回のフォーカス・入力で再試行する
+        loading ??= loadSearchIndex(locale)
+            .then((entries) => {
+                index = entries;
             })
             .catch((error) => {
                 console.error('[HeaderSearch] Failed to load search index:', error);
@@ -70,7 +68,7 @@ export function setupHeaderSearch(): void {
             closeDropdown();
             return;
         }
-        const results = searchIndex(index, query, MAX_DROPDOWN_RESULTS);
+        const results = searchIndex(index, query, MAX_DROPDOWN_RESULTS, locale);
         if (results.length === 0) {
             const li = document.createElement('li');
             li.className = 'header-search-empty';
@@ -125,7 +123,17 @@ export function setupHeaderSearch(): void {
     input.addEventListener('keydown', (event) => {
         if (event.isComposing || event.key === 'Process') return;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            if (dropdown.hidden) return;
+            if (dropdown.hidden) {
+                // 閉じている状態で ArrowDown を押したら、クエリがあれば再び開く
+                if (event.key === 'ArrowDown' && input.value.trim()) {
+                    event.preventDefault();
+                    void loadIndex().then(() => {
+                        render(input.value);
+                        if (!dropdown.hidden) setActive(0);
+                    });
+                }
+                return;
+            }
             event.preventDefault();
             const delta = event.key === 'ArrowDown' ? 1 : -1;
             setActive(activeIndex < 0 ? (delta > 0 ? 0 : -1) : activeIndex + delta);
@@ -141,5 +149,16 @@ export function setupHeaderSearch(): void {
     });
     document.addEventListener('click', (event) => {
         if (!root.contains(event.target as Node)) closeDropdown();
+    });
+    // フォーカスが検索欄の外へ移ったら閉じる。relatedTarget が無い場合
+    // （リンクをクリックしてもフォーカスしないブラウザ等）は閉じず、
+    // 外側クリック側の判定に任せる（クリック前に候補が消えるのを防ぐ）
+    root.addEventListener('focusout', (event) => {
+        const next = event.relatedTarget as Node | null;
+        if (next && !root.contains(next)) closeDropdown();
+    });
+    // フォーカスが入力欄に無くても、開いているドロップダウンは Escape で閉じる
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !dropdown.hidden) closeDropdown();
     });
 }

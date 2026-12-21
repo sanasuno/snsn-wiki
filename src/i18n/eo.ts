@@ -30,6 +30,8 @@ export const eo = {
     'search.error': 'Ne eblis ŝargi la serĉindekson.',
     'search.noResults': 'Neniuj kongruaj paĝoj.',
     'search.resultsCount': '{count} paĝoj trovitaj.',
+    'search.resultsCountOne': '{count} paĝo trovita.',
+    'search.resultsCountCapped': '{count} paĝoj trovitaj. Montras la unuajn {shown}.',
     'search.viewAll': 'Vidi ĉiujn rezultojn',
 
     'sidebar.nav.title': 'Flanka Strio',
