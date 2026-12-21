@@ -1,6 +1,7 @@
 # GitHub Pages 用デプロイワークフロー・テンプレート
 # 使い方: このファイルを .github/workflows/deploy.yml としてコピーする。
 # 事前にリポジトリの Settings > Pages > Source を "GitHub Actions" に設定すること。
+# 既存の ci.yml（検証専用）とは別に併用する。deploy は ci の成功を待たずに公開する点に注意。
 # 詳細は ../../github-pages.md
 name: Deploy to GitHub Pages
 on:
