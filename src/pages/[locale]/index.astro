@@ -7,6 +7,7 @@ import { t, locales, type Locale } from '@lib/i18n';
 import { getLocalePathUrl } from '@lib/path';
 import MainLayout from '@layouts/MainLayout.astro';
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import { getRecentPages } from '@lib/recent';
 import ListPageItem from '@layouts/ListPageItem.astro';
 
 export const getStaticPaths = () => {
@@ -24,11 +25,7 @@ const alternateLinks = locales.map((loc) => ({
 
 const wikiPages = await getPublishedWikiPages();
 const uniqueWikiPages = getUniquePagesByLocale(wikiPages, locale);
-const timeOf = (p: (typeof uniqueWikiPages)[number]) => (p.data.updated ?? p.data.date)?.getTime();
-const recentWikiPages = uniqueWikiPages
-    .filter((p) => timeOf(p) !== undefined)
-    .sort((a, b) => timeOf(b)! - timeOf(a)!)
-    .slice(0, 10);
+const recentWikiPages = getRecentPages(uniqueWikiPages, 10, locale).map(({ page }) => page);
 ---
 <MainLayout
     title={t('homepage.title', locale)}

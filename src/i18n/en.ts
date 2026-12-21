@@ -44,6 +44,7 @@ export const en = {
     'sidebar.tag': 'Tags',
     'sidebar.graph': 'Graph',
     'sidebar.pages': 'Pages',
+    'sidebar.recent': 'Recent Updates',
     
     'fallback.notice': 'This page does not have an English translation yet.',
     'fallback.badge': 'Untranslated',

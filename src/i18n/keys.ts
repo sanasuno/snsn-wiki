@@ -42,6 +42,7 @@ export const structuralKeys = [
     'sidebar.tag',
     'sidebar.graph',
     'sidebar.pages',
+    'sidebar.recent',
 
     'fallback.notice',
     'fallback.badge',

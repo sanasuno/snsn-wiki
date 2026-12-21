@@ -4,7 +4,7 @@ description: サイドバーの開発記録です。
 order: 3
 tags: [開発記録]
 date: 2026-10-20
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 `@layouts/Sidebar.astro` は、サイドバーのレイアウトコンポーネントです。
 
@@ -34,13 +34,16 @@ export type SortMode = 'title' | 'order' | 'date' | 'updated';
 
 ### サイドバーナビゲーションセクション定義
 サイドバーナビゲーションのセクションを定義します。
-セクション名、カテゴリ、ナビゲーションアイテム、ソートモード、アイコン、折りたたみ状態を指定します。
+セクション名、カテゴリ、ナビゲーションアイテム、最近の更新の件数、ソートモード、アイコン、折りたたみ状態を指定します。
+`recent` を指定したセクションは、最近更新されたページ（[[recent.ts]] の `getRecentPages()`、フロントマターの `updated ?? date` の新しい順）を指定件数だけ自動表示します。トップページは除き、サブページも含みます。各リンクには日付（`YYYY-MM-DD`）を併記します。
 
 ```ts
 export type SidebarNavSection = {
     titleKey: TranslationKey;
     category?: string;
     items?: SidebarNavItem[];
+    /** 最近更新されたページを指定件数だけ自動表示する（updated ?? date の新しい順） */
+    recent?: number;
     sort?: SortMode;
     icon?: string;
     collapsed?: boolean;
@@ -69,6 +72,12 @@ export const sidebarNavItems: SidebarNavSection[] = [
             { path: '/pages', i18nKey: 'pages.title', icon: 'fas fa-list' },
             { path: '/graph', i18nKey: 'sidebar.graph', icon: 'fas fa-diagram-project' }
         ]
+    },
+    {
+        titleKey: 'sidebar.recent',
+        recent: 5,
+        icon: 'fas fa-clock-rotate-left',
+        collapsed: false
     },
     {
         titleKey: 'category.development',

@@ -45,6 +45,7 @@ export const ja = {
     'sidebar.tag': 'タグ',
     'sidebar.graph': 'グラフ',
     'sidebar.pages': 'ページ',
+    'sidebar.recent': '最近の更新',
 
     'fallback.notice': 'このページには現在日本語訳がありません。',
     'fallback.badge': '未翻訳',

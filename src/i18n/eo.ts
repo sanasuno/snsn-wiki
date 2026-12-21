@@ -45,6 +45,7 @@ export const eo = {
     'sidebar.tag': 'Etikedoj',
     'sidebar.graph': 'Grafiko',
     'sidebar.pages': 'Paĝoj',
+    'sidebar.recent': 'Lastaj Ĝisdatigoj',
     
     'fallback.notice': 'Ĉi tiu paĝo ankoraŭ ne havas esperantan tradukon.',
     'fallback.badge': 'Ne tradukita',

@@ -18,6 +18,8 @@ export type SidebarNavSection = {
     titleKey: TranslationKey;
     category?: string;
     items?: SidebarNavItem[];
+    /** 最近更新されたページを指定件数だけ自動表示する（updated ?? date の新しい順） */
+    recent?: number;
     sort?: SortMode;
     icon?: string;
     collapsed?: boolean;
@@ -36,6 +38,12 @@ export const sidebarNavItems: SidebarNavSection[] = [
             { path: '/pages', i18nKey: 'pages.title', icon: 'fas fa-list' },
             { path: '/graph', i18nKey: 'sidebar.graph', icon: 'fas fa-diagram-project' }
         ]
+    },
+    {
+        titleKey: 'sidebar.recent',
+        recent: 5,
+        icon: 'fas fa-clock-rotate-left',
+        collapsed: false
     },
     {
         titleKey: 'category.development',

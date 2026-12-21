@@ -8,6 +8,7 @@ import { sidebarNavItems, autoAddUnknownCategories, type SortMode } from '@layou
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
 import { getLocale, normalizeSlugLike, getNormalizedSlug, getParentSlug, getWikiUrl, getCurrentPath, getLocalePathUrl, isPathActive, decodePath, getCategoryUrl } from '@lib/path';
 import { getCategory, translateCategoryPath } from '@lib/category';
+import { getRecentPages } from '@lib/recent';
 import { t, type Locale } from '@lib/i18n';
 
 interface Props {
@@ -23,6 +24,8 @@ type SidebarLink = {
     current: boolean;
     external: boolean;
     lang?: string;
+    /** 最近の更新セクション用。表示日付（YYYY-MM-DD） */
+    date?: string;
 };
 type SidebarSectionView = {
     title: string;
@@ -98,7 +101,26 @@ for (const section of sidebarNavItems) {
     const title = t(section.titleKey, locale);
     const collapsed = section.collapsed ?? false;
 
-    if (section.category) {
+    if (section.recent) {
+        // トップページ（空スラッグ）は除く。サブページも更新対象として含める
+        const recentPages = getRecentPages(
+            uniquePages.filter((page) => getNormalizedSlug(page.id) !== ''),
+            section.recent,
+            locale,
+        );
+        if (!recentPages.length) continue;
+        const links = recentPages.map(({ page, date }) => ({
+            ...toPageLink(page),
+            icon: 'fas fa-clock-rotate-left',
+            date: date.toISOString().slice(0, 10),
+        }));
+        sections.push({
+            title,
+            icon: section.icon,
+            collapsed: collapsed && !links.some((link) => link.current),
+            links,
+        });
+    } else if (section.category) {
         const pages = pagesByCategory.get(section.category);
         if (!pages?.length) continue;
         const links = sortPages(pages, section.sort ?? 'title').map(toPageLink);
@@ -181,7 +203,8 @@ if (rootPages.length > 0) {
                     {section.links.map((link) => (
                         <a href={link.href} lang={link.lang} rel={link.external ? 'noopener noreferrer' : undefined} aria-current={link.current ? 'page' : undefined}>
                             <i class={`${link.icon} fa-fw`} aria-hidden="true"></i>
-                            {link.label}
+                            <span class="sidebar-link-label">{link.label}</span>
+                            {link.date && <time class="sidebar-link-date" datetime={link.date}>{link.date}</time>}
                         </a>
                     ))} 
                 </div>
