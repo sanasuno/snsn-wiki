@@ -45,17 +45,19 @@ collections:
     nested:
       subfolders: false
     meta: { path: {} }
+    # スキーマで任意（optional / default あり）の項目には required: false が必須。
+    # 無いと空欄が検証エラーになり、Editorial Workflow のステータス変更が止まる。
     fields:
       - { name: title, label: タイトル, widget: string }
       - { name: description, label: 説明, widget: text, required: false }
-      - { name: order, label: 並び順, widget: number, default: 99999999, value_type: int }
-      - { name: aliases, label: 別名, widget: list, default: [] }
-      - { name: tags, label: タグ, widget: list, default: [] }
+      - { name: order, label: 並び順, widget: number, default: 99999999, value_type: int, required: false }
+      - { name: aliases, label: 別名, widget: list, default: [], required: false }
+      - { name: tags, label: タグ, widget: list, default: [], required: false }
       - { name: date, label: 作成日, widget: datetime, type: date, required: false }
       - { name: updated, label: 更新日, widget: datetime, type: date, required: false }
-      - { name: draft, label: 下書き, widget: boolean, default: false }
-      - { name: showSubpanel, label: サブパネル表示, widget: boolean, default: true }
-      - { name: isSubpage, label: サブページ, widget: boolean, default: false }
+      - { name: draft, label: 下書き, widget: boolean, default: false, required: false }
+      - { name: showSubpanel, label: サブパネル表示, widget: boolean, default: true, required: false }
+      - { name: isSubpage, label: サブページ, widget: boolean, default: false, required: false }
       # 不変ページID。UUID欄は readonly が既定で、新規作成時に自動生成され、
       # 複製時には新しいUUIDが発行される。手で書き換えないこと
       # (コメント対応付けが外れる。docs/comments.md 参照)。
@@ -83,18 +85,20 @@ collections:
         label: 対象記事のページID（stableId）
         widget: string
         pattern: ['^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'UUID形式で入力してください']
-      - { name: draft, label: 下書き, widget: boolean, default: false }
+      - { name: draft, label: 下書き, widget: boolean, default: false, required: false }
       - name: topics
         label: 話題
         widget: list
         default: []
+        required: false
         fields:
           - { name: title, label: 話題の見出し, widget: string }
-          - { name: resolved, label: 解決済み, widget: boolean, default: false }
+          - { name: resolved, label: 解決済み, widget: boolean, default: false, required: false }
           - name: posts
             label: 投稿
             widget: list
             default: []
+            required: false
             fields:
               - { name: author, label: 投稿者, widget: string }
               - { name: date, label: 日付, widget: datetime, type: date }
