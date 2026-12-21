@@ -122,13 +122,27 @@
     --color-wikilink-missing: #ef5350;
 }
 
-:root[data-theme="dark"] .astro-code {
+/* Shiki 二重テーマ（github-light / github-dark）。
+   Sätteri プロセッサの出力は Astro 標準と違い pre に .astro-code クラスが
+   付かず data-language 属性だけが付くため、セレクタはそちらに合わせる。
+   ライト側の色はインライン style、ダーク側は --shiki-dark* 変数で上書きする。 */
+pre[data-language],
+pre[data-language] span {
+    font-weight: var(--shiki-light-font-weight);
+    font-style: var(--shiki-light-font-style);
+    text-decoration: var(--shiki-light-text-decoration);
+}
+
+:root[data-theme="dark"] pre[data-language] {
     background-color: var(--shiki-dark-bg) !important;
 }
 
-:root[data-theme="dark"] .astro-code,
-:root[data-theme="dark"] .astro-code span {
+:root[data-theme="dark"] pre[data-language],
+:root[data-theme="dark"] pre[data-language] span {
     color: var(--shiki-dark) !important;
+    font-weight: var(--shiki-dark-font-weight);
+    font-style: var(--shiki-dark-font-style);
+    text-decoration: var(--shiki-dark-text-decoration);
 }
 
 :root {

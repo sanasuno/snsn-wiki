@@ -67,4 +67,4 @@ updated: 2026-12-20
 - `--font-mono` : 等幅フォント
 - `--font-serif` : セリフフォント
 
-コードブロック（`.astro-code`）の配色は、ダークテーマ時にシンタックスハイライトの変数を上書きします。
+コードブロック（`pre[data-language]`。Sätteri 出力には `.astro-code` クラスが付かない）の配色は、ダークテーマ時に `--shiki-dark*` 変数で上書きします。
