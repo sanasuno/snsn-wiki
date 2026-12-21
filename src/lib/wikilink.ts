@@ -50,7 +50,7 @@ export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Reco
 /**
  * ウィキリンクを HTML リンクに変換する Sätteri mdast プラグイン
  */
-export function remarkWikiLinks(options: { base?: string } = {}): MdastPluginDefinition {
+export function remarkWikiLinks(options: { base?: string; locale?: string } = {}): MdastPluginDefinition {
     const base = options.base?.replace(/\/$/, '') ?? '';
     return {
         name: 'remark-wiki-links',
@@ -60,7 +60,10 @@ export function remarkWikiLinks(options: { base?: string } = {}): MdastPluginDef
 
             const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
             const rawLocale = filePath.match(/src[\\/]content[\\/]wiki[\\/]([^\\/]+)/)?.[1];
-            const currentLocale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+            // トーク投稿などファイルに紐付かない Markdown では locale を明示する
+            const currentLocale = isLocale(options.locale)
+                ? options.locale
+                : isLocale(rawLocale) ? rawLocale : defaultLocale;
 
             const { map: slugMap, slugs } = buildCache();
             const text = node.value;

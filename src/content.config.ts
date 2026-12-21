@@ -42,4 +42,38 @@ const wiki = defineCollection({
     }),
 });
 
-export const collections = { wiki };
+// トークページ（編集議論）。記事とは別コレクションにし、検索・最近の更新・
+// サイドバー等の記事向け導線には載せない。対応付けは記事の stableId で行う
+// ため、記事ファイルのリネームで議論が切り離されない。ファイル配置は
+// src/content/talk/<locale>/<記事と同名>.md を慣例とするが、対応付けの
+// 正はパスではなく articleStableId である（ロケールは配置ディレクトリで決まる）。
+const talkPost = z.strictObject({
+    author: z.string().min(1),
+    date: z.coerce.date(),
+    // 投稿本文（Markdown）。描画時に記事本文と同じサニタイザを通す
+    body: z.string().min(1),
+});
+
+const talkTopic = z.strictObject({
+    title: z.string().min(1),
+    // 解決済み話題は折りたたんで表示する（アーカイブ表示）
+    resolved: z.boolean().default(false),
+    posts: z.array(talkPost).default([]),
+});
+
+const talk = defineCollection({
+    loader: glob({
+        base: './src/content/talk',
+        pattern: '**/*.md',
+        generateId: ({ entry }) => entry.replace(/\.md$/, '')
+    }),
+    schema: z.strictObject({
+        // 対象記事の stableId。存在しないID・同一ロケール内の重複は
+        // check:content とビルド時検証が落とす
+        articleStableId: z.uuid(),
+        draft: z.boolean().default(false),
+        topics: z.array(talkTopic).default([]),
+    }),
+});
+
+export const collections = { wiki, talk };

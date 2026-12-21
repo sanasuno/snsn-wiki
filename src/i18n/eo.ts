@@ -59,6 +59,17 @@ export const eo = {
 
     'comments.title': 'Komentoj',
     'comments.giscus.notice': 'GitHub-konto necesas por afiŝi. Komentoj publikiĝas en GitHub Discussions.',
+
+    'talk.title': 'Redakta diskuto',
+    'talk.notice': 'Ĉi tiu paĝo estas loko, kie redaktantoj diskutas pri plibonigo de la artikolo. Ĝi ne estas komentsekcio por legantoj. Afiŝoj iras laŭ la sama vojo kiel artikolaj redaktoj (CMS / pull request).',
+    'talk.backToArticle': 'Reen al la artikolo',
+    'talk.link': 'Redakta diskuto',
+    'talk.link.unresolved': 'Redakta diskuto ({count} nesolvitaj)',
+    'talk.link.none': 'Redakta diskuto (ankoraŭ neniuj temoj)',
+    'talk.empty': 'Ankoraŭ neniuj temoj.',
+    'talk.create': 'Por komenci diskuton, kreu la sekvan dosieron. Vi ankaŭ povas krei ĝin el la kolekto de redakta diskuto en la CMS.',
+    'talk.resolved': 'Solvita',
+    'talk.posts': '{count} afiŝoj',
     
     'subpanel.open': 'Malfermi enhavtabelon',
     'subpanel.close': 'Fermi enhavtabelon',

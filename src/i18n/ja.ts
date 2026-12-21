@@ -59,6 +59,17 @@ export const ja = {
 
     'comments.title': 'コメント',
     'comments.giscus.notice': '投稿にはGitHubアカウントが必要です。コメントはGitHub Discussionsに公開されます。',
+
+    'talk.title': '編集議論',
+    'talk.notice': 'このページは記事の改善について編集者同士で議論するための場所です。読者向けのコメント欄ではありません。投稿は記事編集と同じ経路（CMS／プルリクエスト）で行います。',
+    'talk.backToArticle': '記事に戻る',
+    'talk.link': '編集議論',
+    'talk.link.unresolved': '編集議論（未解決{count}件）',
+    'talk.link.none': '編集議論（話題なし）',
+    'talk.empty': 'まだ話題がありません。',
+    'talk.create': '議論を始めるには、次のファイルを新規作成してください。CMSの「編集議論」コレクションからも作成できます。',
+    'talk.resolved': '解決済み',
+    'talk.posts': '{count}件の投稿',
     
     'subpanel.open': '目次を開く',
     'subpanel.close': '目次を閉じる',

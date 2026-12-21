@@ -63,3 +63,41 @@ collections:
       # 本文は通常Markdown (.md) だが、ウィキリンク等の独自記法を壊さないため生テキスト編集に固定する。
       # リッチテキスト/マークダウンウィジェットに変えると記法が書き換わる恐れがある。
       - { name: body, label: 本文, widget: text }
+
+  # トークページ（編集議論）。記事とは別コレクションで、対応付けは
+  # articleStableId（対象記事の stableId を貼る）で行う。他ロケール分は
+  # folder を src/content/talk/<locale> に変えて複製する。docs/talk.md 参照。
+  - name: talk-ja
+    label: 編集議論 (ja)
+    label_singular: 編集議論ページ
+    folder: src/content/talk/ja
+    create: true
+    extension: md
+    format: frontmatter
+    nested:
+      subfolders: false
+    meta: { path: {} }
+    fields:
+      # 貼り間違い（存在しないID・重複）は check:content が落とす
+      - name: articleStableId
+        label: 対象記事のページID（stableId）
+        widget: string
+        pattern: ['^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'UUID形式で入力してください']
+      - { name: draft, label: 下書き, widget: boolean, default: false }
+      - name: topics
+        label: 話題
+        widget: list
+        default: []
+        fields:
+          - { name: title, label: 話題の見出し, widget: string }
+          - { name: resolved, label: 解決済み, widget: boolean, default: false }
+          - name: posts
+            label: 投稿
+            widget: list
+            default: []
+            fields:
+              - { name: author, label: 投稿者, widget: string }
+              - { name: date, label: 日付, widget: datetime, type: date }
+              # 本文は通常Markdown。ウィキリンク等の独自記法を壊さないため生テキスト編集
+              - { name: body, label: 本文, widget: text }
+      - { name: body, label: 前書き, widget: text, required: false }

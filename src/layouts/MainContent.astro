@@ -4,11 +4,12 @@
  * メインコンテンツレイアウト
  */
 import { t, type Locale } from '@lib/i18n';
-import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl, getLocale, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
+import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl, getTalkUrl, getLocale, getNormalizedSlug, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
 import { findPageBySlug, getPublishedWikiPages, getCategoryId, getSubpages } from '@lib/pages';
 import { getCategory, getCategoryArray, getTranslatedCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
 import Comments from '@components/comments/Comments.astro';
+import { getTalkSummary } from '@lib/talk-collection';
 
 interface Props {
     title: string;
@@ -68,6 +69,19 @@ const parentLabel = type === 'wiki'
             : '';
 
 const subpages = self ? getSubpages(self.id, wikiPages, locale) : [];
+
+// トークページ（編集議論）へのリンク。stableId の無い記事には出さない
+const talkSummary = (type === 'wiki' && stableId)
+    ? await getTalkSummary(stableId, locale)
+    : undefined;
+const talkHref = (type === 'wiki' && stableId && id)
+    ? getTalkUrl(locale, getNormalizedSlug(id))
+    : undefined;
+const talkLabel = !talkSummary || talkSummary.topics === 0
+    ? t('talk.link.none', locale)
+    : talkSummary.unresolved > 0
+        ? t('talk.link.unresolved', locale).replace('{count}', String(talkSummary.unresolved))
+        : t('talk.link', locale);
 
 const categoryCrumbs: Crumb[] = categoryId
     ? getCategoryArray(categoryId).map((path) => ({
@@ -149,7 +163,7 @@ const crumbIcons = {
                 </ul>
             </div>
         )}
-        {((type === 'wiki' && id) || date || updated) && (
+        {((type === 'wiki' && id) || date || updated || talkHref) && (
             <div class="page-meta">
                 {(type === 'wiki' && id) && (
                     <div class="page-meta-category">
@@ -159,6 +173,11 @@ const crumbIcons = {
                                 : getTranslatedCategory(categoryId!, locale)
                             }
                         </a>
+                    </div>
+                )}
+                {talkHref && (
+                    <div class="page-meta-talk">
+                        <a href={talkHref}>{talkLabel}</a>
                     </div>
                 )}
                 {( date || updated) && (

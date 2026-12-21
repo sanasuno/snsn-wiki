@@ -56,6 +56,17 @@ export const structuralKeys = [
 
     'comments.title',
     'comments.giscus.notice',
+
+    'talk.title',
+    'talk.notice',
+    'talk.backToArticle',
+    'talk.link',
+    'talk.link.unresolved',
+    'talk.link.none',
+    'talk.empty',
+    'talk.create',
+    'talk.resolved',
+    'talk.posts',
     
     'subpanel.open',
     'subpanel.close',

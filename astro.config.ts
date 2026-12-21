@@ -114,6 +114,8 @@ export default defineConfig({
             filter: (page) => {
                 const path = relativePath(page);
                 if (/(^|\/)(404|search)$/.test(path) || path === '') return false;
+                // トークページ（編集議論）は noindex とし sitemap にも載せない
+                if (/^[^/]+\/talk(\/|$)/.test(path)) return false;
                 let slugs: Set<string> | undefined;
                 const getSlugs = () => (slugs ??= buildCache().slugs);
                 const m = path.match(/^([^/]+)\/wiki(?:\/(.*))?$/);

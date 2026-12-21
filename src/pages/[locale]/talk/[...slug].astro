@@ -1,0 +1,173 @@
+---
+/**
+ * ./src/pages/[locale]/talk/[...slug].astro
+ * トークページ（編集議論）の動的ルーティング用ページ。
+ * 記事ごとに生成し、トークファイルが無い記事では空状態（作成案内）を出す。
+ * 対応付けは記事の stableId で行うため、URL は記事の現在のスラッグに追随する。
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import { locales, t, type Locale } from '@lib/i18n';
+import { resolveWikiPages } from '@lib/pages';
+import { getBaseUrl, getTalkUrl, getWikiUrl } from '@lib/path';
+import { optionalRouteSlug } from '@lib/slug-core';
+import { sortPosts } from '@lib/talk';
+import { getTalkForArticle, validateTalkPages } from '@lib/talk-collection';
+import { renderTalkPost } from '@lib/talk-render';
+import { formatDate } from '@lib/date';
+import MainLayout from '@layouts/MainLayout.astro';
+
+import '@styles/talk.css';
+
+interface Props {
+    page: CollectionEntry<'wiki'>;
+    locale: Locale;
+    slug: string;
+    talk: CollectionEntry<'talk'> | undefined;
+    talkLocales: Locale[];
+}
+
+/**
+ * Astroの静的パス生成関数
+ * @returns パスとプロパティの配列
+ */
+export async function getStaticPaths() {
+    await validateTalkPages();
+    const resolvedPages = await resolveWikiPages();
+    const paths = [];
+    for (const { locale, slug, page } of resolvedPages) {
+        const stableId = page.data.stableId;
+        // stableId の無い記事は対応付けできないためトークページを作らない
+        // （付与は npm run assign-stable-ids / Sveltia の UUID 欄）
+        if (!stableId) continue;
+        const talk = await getTalkForArticle(stableId, locale);
+        const talkLocales: Locale[] = [];
+        for (const loc of locales) {
+            if (await getTalkForArticle(stableId, loc)) talkLocales.push(loc);
+        }
+        paths.push({
+            params: { locale, slug: optionalRouteSlug(slug) },
+            props: { page, locale, slug, talk, talkLocales },
+        });
+    }
+    return paths;
+}
+
+const { page, locale, slug, talk, talkLocales } = Astro.props;
+const stableId = page.data.stableId!;
+const topics = talk?.data.topics ?? [];
+const unresolved = topics.filter((topic) => !topic.resolved);
+const resolved = topics.filter((topic) => topic.resolved);
+
+// トークファイル本文は前書き（議論の前提・結論の要約など）として表示する
+const preamble = talk ? await render(talk) : undefined;
+const Preamble = preamble?.Content;
+
+const articleHref = getWikiUrl(page.id, locale);
+const canonicalHref = getTalkUrl(locale, slug);
+const alternateLinks = talkLocales.map((loc) => ({
+    locale: loc,
+    href: getTalkUrl(loc, slug),
+}));
+const switchLinks = locales.map((loc) => ({
+    locale: loc,
+    href: getTalkUrl(loc, slug),
+}));
+
+// 空状態の作成案内。ファイル配置は記事と同名が慣例（対応付けの正は stableId）
+const talkFilePath = `src/content/talk/${locale}/${slug || 'index'}.md`;
+const talkTemplate = [
+    '---',
+    `articleStableId: ${stableId}`,
+    'topics:',
+    '  - title: 話題の見出し',
+    '    resolved: false',
+    '    posts:',
+    '      - author: 名前',
+    `        date: ${new Date().toISOString().slice(0, 10)}`,
+    '        body: |',
+    '          本文（Markdown）',
+    '---',
+    '',
+].join('\n');
+
+const postCountLabel = (count: number) =>
+    t('talk.posts', locale).replace('{count}', String(count));
+---
+<MainLayout
+    title={`${t('talk.title', locale)}: ${page.data.title}`}
+    locale={locale}
+    alternateLinks={alternateLinks}
+    type='other'
+    switchLinks={switchLinks}
+    canonicalHref={canonicalHref}
+    noindex={true}
+    showSubpanel={false}
+>
+    <div class="talk-page">
+        <p class="talk-back">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <a href={articleHref}>{t('talk.backToArticle', locale)}: {page.data.title}</a>
+        </p>
+        <div class="talk-notice" role="note">
+            {t('talk.notice', locale)}
+        </div>
+        {Preamble && (
+            <div class="talk-preamble">
+                <Preamble />
+            </div>
+        )}
+        {topics.length === 0 ? (
+            <div class="talk-empty">
+                <p>{t('talk.empty', locale)}</p>
+                <p>{t('talk.create', locale)}</p>
+                <p><code>{talkFilePath}</code></p>
+                <pre><code>{talkTemplate}</code></pre>
+            </div>
+        ) : (
+            <>
+                {unresolved.map((topic) => (
+                    <section class="talk-topic">
+                        <h2>{topic.title}</h2>
+                        {sortPosts(topic.posts).map((post) => (
+                            <article class="talk-post">
+                                <header class="talk-post-meta">
+                                    <span class="talk-post-author">{post.author}</span>
+                                    <time datetime={post.date.toISOString().slice(0, 10)}>
+                                        {formatDate(post.date, locale)}
+                                    </time>
+                                </header>
+                                <div
+                                    class="talk-post-body"
+                                    set:html={renderTalkPost(post.body, locale, getBaseUrl())}
+                                />
+                            </article>
+                        ))}
+                    </section>
+                ))}
+                {resolved.map((topic) => (
+                    <details class="talk-topic talk-topic-resolved">
+                        <summary>
+                            <span class="talk-resolved-badge">{t('talk.resolved', locale)}</span>
+                            {topic.title}
+                            <span class="talk-topic-count">({postCountLabel(topic.posts.length)})</span>
+                        </summary>
+                        {sortPosts(topic.posts).map((post) => (
+                            <article class="talk-post">
+                                <header class="talk-post-meta">
+                                    <span class="talk-post-author">{post.author}</span>
+                                    <time datetime={post.date.toISOString().slice(0, 10)}>
+                                        {formatDate(post.date, locale)}
+                                    </time>
+                                </header>
+                                <div
+                                    class="talk-post-body"
+                                    set:html={renderTalkPost(post.body, locale, getBaseUrl())}
+                                />
+                            </article>
+                        ))}
+                    </details>
+                ))}
+            </>
+        )}
+    </div>
+</MainLayout>

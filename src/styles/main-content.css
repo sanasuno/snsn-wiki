@@ -625,3 +625,14 @@ li.listpage-item {
     color: var(--color-text-muted);
     white-space: nowrap;
 }
+
+/* 記事ページの議論リンク（MainContent の page-meta 内） */
+.page-meta-talk a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+.page-meta-talk a:hover {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+}

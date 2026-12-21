@@ -58,6 +58,17 @@ export const en = {
 
     'comments.title': 'Comments',
     'comments.giscus.notice': 'A GitHub account is required to post. Comments are published to GitHub Discussions.',
+
+    'talk.title': 'Editorial discussion',
+    'talk.notice': 'This page is where editors discuss how to improve the article. It is not a reader comment section. Posts go through the same route as article edits (CMS / pull request).',
+    'talk.backToArticle': 'Back to article',
+    'talk.link': 'Editorial discussion',
+    'talk.link.unresolved': 'Editorial discussion ({count} unresolved)',
+    'talk.link.none': 'Editorial discussion (no topics yet)',
+    'talk.empty': 'No topics yet.',
+    'talk.create': 'To start a discussion, create the following file. You can also create it from the editorial discussion collection in the CMS.',
+    'talk.resolved': 'Resolved',
+    'talk.posts': '{count} posts',
     
     'subpanel.open': 'Open table of contents',
     'subpanel.close': 'Close table of contents',
