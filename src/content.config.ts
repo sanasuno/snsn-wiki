@@ -4,8 +4,26 @@
  */
 
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { buildCache, resetCache } from './lib/slug';
+
+// 本文の描画結果は他ファイル（リンク先の有無・タイトル・alias）にも依存するため、
+// リンク索引を digest に混ぜて、索引が変わったら再描画させる
+const withLinkIndex = (loader: Loader): Loader => ({
+    ...loader,
+    load: (context) => {
+        resetCache();
+        const { slugs, map } = buildCache();
+        const key = JSON.stringify([[...slugs], map]);
+        return loader.load({
+            ...context,
+            generateDigest: (data) => context.generateDigest(
+                (typeof data === 'string' ? data : JSON.stringify(data)) + key,
+            ),
+        });
+    },
+});
 
 const tag = z.string()
     .transform((s) => s.normalize('NFKC').toLowerCase().trim())
@@ -18,11 +36,11 @@ const tag = z.string()
 const optionalDate = z.preprocess((v) => v ?? undefined, z.coerce.date().optional());
 
 const wiki = defineCollection({
-    loader: glob({
+    loader: withLinkIndex(glob({
         base: './src/content/wiki',
         pattern: '**/*.md',
         generateId: ({ entry }) => entry.replace(/\.md$/, '')
-    }),
+    })),
     schema: z.strictObject({
         title: z.string(),
         description: z.string().optional(),
@@ -62,11 +80,11 @@ const talkTopic = z.strictObject({
 });
 
 const talk = defineCollection({
-    loader: glob({
+    loader: withLinkIndex(glob({
         base: './src/content/talk',
         pattern: '**/*.md',
         generateId: ({ entry }) => entry.replace(/\.md$/, '')
-    }),
+    })),
     schema: z.strictObject({
         // 対象記事の stableId。存在しないID・同一ロケール内の重複は
         // check:content とビルド時検証が落とす

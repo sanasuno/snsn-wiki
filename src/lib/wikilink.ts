@@ -59,7 +59,7 @@ export function remarkWikiLinks(options: { base?: string; locale?: string } = {}
             if (parent && (parent.type === 'link' || parent.type === 'linkReference')) return; // ネスト防止
 
             const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
-            const rawLocale = filePath.match(/src[\\/]content[\\/]wiki[\\/]([^\\/]+)/)?.[1];
+            const rawLocale = filePath.match(/src[\\/]content[\\/](?:wiki|talk)[\\/]([^\\/]+)/)?.[1];
             // トーク投稿などファイルに紐付かない Markdown では locale を明示する
             const currentLocale = isLocale(options.locale)
                 ? options.locale

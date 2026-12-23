@@ -8,6 +8,7 @@ import { t, type Locale } from '@lib/i18n';
 import { getWikiUrl, getCategoryUrl, getTagUrl, getLocale } from '@lib/path';
 import { getCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
+import { getPublishedWikiPages, getCategoryId } from '@lib/pages';
 
 interface Props {
     page: CollectionEntry<'wiki'>;
@@ -16,7 +17,8 @@ interface Props {
 
 const { page, locale } = Astro.props;
 const shown = page.data.updated ?? page.data.date;
-const category = getCategory(page.id, page.data.isSubpage);
+const wikiPages = await getPublishedWikiPages();
+const category = getCategory(getCategoryId(page, wikiPages));
 
 // 表示ロケールに記事がなく、別ロケールの記事で代替しているか
 const pageLocale = getLocale(page.id);

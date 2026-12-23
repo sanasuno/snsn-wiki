@@ -67,10 +67,11 @@ const relativePath = (page: string) => {
 const wikiLinkReload = {
     name: 'wikilink-reload',
     hooks: {
-        'astro:server:setup': ({ server }: HookParameters<'astro:server:setup'>) => {
-            const onChange = (file: string) => {
+        'astro:server:setup': ({ server, refreshContent }: HookParameters<'astro:server:setup'>) => {
+            const onChange = async (file: string) => {
                 if (!/src[\\/]content[\\/]wiki[\\/].+\.md$/.test(file)) return;
                 resetCache();
+                await refreshContent?.({ loaders: ['glob-loader'] });
                 for (const env of Object.values(server.environments)) env.moduleGraph.invalidateAll();
                 server.ws.send({ type: 'full-reload' });
             };
@@ -113,7 +114,7 @@ export default defineConfig({
         sitemap({
             filter: (page) => {
                 const path = relativePath(page);
-                if (/(^|\/)(404|search)$/.test(path) || path === '') return false;
+                if (/^[^/]+\/(404|search)$/.test(path) || path === '') return false;
                 // トークページ（編集議論）は noindex とし sitemap にも載せない
                 if (/^[^/]+\/talk(\/|$)/.test(path)) return false;
                 let slugs: Set<string> | undefined;

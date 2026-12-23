@@ -6,7 +6,7 @@
 import { defaultLocale } from '@i18n/i18n.config';
 import { t, type Locale } from '@lib/i18n';
 import { getTagUrl, getCategoryUrl } from '@lib/path';
-import { getCategory, translateCategory } from '@lib/category';
+import { translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
 import { extractEntrySnippet, getPageNumbers, paginate, searchIndex, type SearchEntry } from '@lib/search';
 import { loadSearchIndex } from '@scripts/searchIndex';
@@ -58,7 +58,7 @@ if (root && input && status && resultsList) {
             li.appendChild(titleLink);
 
             const categoryLink = document.createElement('a');
-            const category = getCategory(entry.id, entry.isSubpage);
+            const category = entry.category ?? '';
             categoryLink.href = getCategoryUrl(locale, category);
             categoryLink.className = 'search-result-category';
             // カテゴリ名は表示ロケールの文言なので lang は付けない

@@ -22,7 +22,7 @@ const CATEGORY_COLORS = [
 /** ノード半径（被リンク数に応じて大きくなる） */
 const radius = (n: Node) => 7 + Math.min(n.linkCount * 1.5, 14);
 /** カテゴリでグルーピングする */
-const groupOf = (n: Node) => n.category.split('/').at(-1) ?? '';
+const groupOf = (n: Node) => n.category;
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 
 async function main() {

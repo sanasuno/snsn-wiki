@@ -64,7 +64,8 @@ export function setupHeaderSearch(): void {
         dropdown!.replaceChildren();
         activeIndex = -1;
         input!.removeAttribute('aria-activedescendant');
-        if (!query.trim() || !index) {
+        // 読み込みや debounce の完了前にフォーカスが離れた場合は開かない
+        if (!query.trim() || !index || !root!.contains(document.activeElement)) {
             closeDropdown();
             return;
         }

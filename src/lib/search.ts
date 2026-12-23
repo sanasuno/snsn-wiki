@@ -18,6 +18,8 @@ export interface SearchEntry {
     locale: Locale;
     /** サブページかどうか */
     isSubpage: boolean;
+    /** 末端カテゴリのパス（サブページは親ページ基準） */
+    category?: string;
     /** ページタイトル */
     title: string;
     /** 別名（スラッグや他の表記） */
@@ -47,6 +49,7 @@ export function isSearchEntry(value: unknown): value is SearchEntry {
         typeof e.locale === 'string' && isLocale(e.locale) &&
         typeof e.isSubpage === 'boolean' &&
         typeof e.title === 'string' &&
+        (e.category === undefined || typeof e.category === 'string') &&
         (e.aliases === undefined || Array.isArray(e.aliases) && e.aliases.every((alias) => typeof alias === 'string')) &&
         typeof e.body === 'string' &&
         (e.code === undefined || typeof e.code === 'string') &&

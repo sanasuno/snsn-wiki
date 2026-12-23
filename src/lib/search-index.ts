@@ -2,7 +2,8 @@
  * @lib/search-index
  * ビルド時の検索インデックス構築（サーバー専用）
  */
-import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import { getPublishedWikiPages, getUniquePagesByLocale, getCategoryId } from '@lib/pages';
+import { getCategory } from '@lib/category';
 import type { Locale } from '@lib/i18n';
 import { getLocale } from '@lib/path';
 import { extractCodeText, mdToText, type SearchEntry } from '@lib/search';
@@ -35,6 +36,7 @@ export async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
             locale: getLocale(page.id),
             isSubpage: page.data.isSubpage,
             title: page.data.title,
+            category: getCategory(getCategoryId(page, wikiPages)),
             ...(page.data.aliases.length ? { aliases: page.data.aliases } : {}),
             body: mdToText(page.body).substring(0, BODY_LENGTH),
             ...(code ? { code } : {}),

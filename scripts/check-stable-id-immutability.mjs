@@ -36,13 +36,13 @@ function git(args) {
 function baseEntries() {
     let listing;
     try {
-        listing = git(['ls-tree', '-r', '--name-only', baseRef, '--', contentRel]);
+        listing = git(['ls-tree', '-r', '-z', '--name-only', baseRef, '--', contentRel]);
     } catch {
         console.error(`base-ref を解決できません: ${baseRef}（履歴を取得できているか確認してください）`);
         process.exit(2);
     }
     const entries = new Map();
-    for (const file of listing.split('\n').filter((f) => f.endsWith('.md'))) {
+    for (const file of listing.split('\0').filter((f) => f.endsWith('.md'))) {
         const text = git(['show', `${baseRef}:${file}`]);
         entries.set(file, parseStableId(text).value);
     }
