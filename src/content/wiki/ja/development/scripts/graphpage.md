@@ -5,7 +5,7 @@ order: 10
 aliases: [graphpage.ts]
 tags: [グラフ]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-25
 stableId: 2f13a3c2-993f-4477-a0cb-922ba5062fb8
 ---
 `@scripts/graphpage.ts` は、[[グラフページ]] の描画と操作を担当するスクリプトです。D3 の force simulation で canvas に描画します。[[グラフページ]] から読み込まれます。
@@ -21,12 +21,12 @@ const CATEGORY_COLORS = [
 
 /** ノード半径（被リンク数に応じて大きくなる） */
 const radius = (n: Node) => 7 + Math.min(n.linkCount * 1.5, 14);
-/** 最上位カテゴリでグルーピングする */
-const groupOf = (n: Node) => n.category.split('/')[0] ?? '';
+/** カテゴリでグルーピングする */
+const groupOf = (n: Node) => n.category;
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 ```
 - ノード半径は被リンク数で決まります（`7 + min(linkCount * 1.5, 14)`）。
-- カテゴリ別カラーモードでは、最上位カテゴリ（`category` の最初のセグメント）でグループ化し、`CATEGORY_COLORS` を順に割り当てます。
+- カテゴリ別カラーモードでは、末端カテゴリのパス全体（`category`）でグループ化し、`CATEGORY_COLORS` を順に割り当てます。
 
 ## データ取得
 ```ts
@@ -54,7 +54,7 @@ const saved = getLocalStorage(STORAGE_KEY);
 let colorMode: ColorMode = saved === 'category' || saved === 'tag' ? 'category' : 'simple';
 ```
 - `simple` : 全ノードを単色（[[graph.color.ts]] の `node`）で表示します。
-- `category` : 最上位カテゴリごとに色分けします。凡例のサンプル色はグラデーションになります。
+- `category` : 末端カテゴリごとに色分けします。凡例のサンプル色はグラデーションになります。
 - 選択は localStorage（`snsn-graph-colormode`）に保存されます。旧値 `tag` は `category` として扱います。切り替えボタン（`toggle-color`）の `aria-pressed` も同期します。
 
 ## 描画

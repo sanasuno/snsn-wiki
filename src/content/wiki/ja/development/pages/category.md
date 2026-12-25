@@ -4,7 +4,7 @@ description: カテゴリページのルーティングの開発メモです。
 order: 4
 tags: [カテゴリ, ルーティング]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-25
 stableId: bde392e2-44dd-437a-b728-3558cb24d357
 ---
 `./src/pages/[locale]/category/[...category].astro` は、カテゴリ別の一覧ページを表示するファイルです。カテゴリはページの配置パスから導出されます（[[カテゴリ]]）。
@@ -13,7 +13,7 @@ stableId: bde392e2-44dd-437a-b728-3558cb24d357
 ```ts
 import { getCategoryArray, getCategory, translateCategory, matchCategory, getChildCategory } from '@lib/category';
 import { getCategoryUrl } from '@lib/path';
-import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import { getPublishedWikiPages, getUniquePagesByLocale, getCategoryId } from '@lib/pages';
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
 import { t, locales, type Locale } from '@lib/i18n';
@@ -27,7 +27,7 @@ export async function getStaticPaths() {
     const pages = await getPublishedWikiPages();
     const categorySet = new Set<string>(['']);
     for (const page of pages) {
-        const categoryArray = getCategoryArray(page.id, page.data.isSubpage);
+        const categoryArray = getCategoryArray(getCategoryId(page, pages));
         for (const category of categoryArray) {
             categorySet.add(category);
         }
@@ -58,13 +58,13 @@ export async function getStaticPaths() {
 ```ts
 const wikiPages = await getPublishedWikiPages();
 const inCategory = getUniquePagesByLocale(wikiPages, locale).filter((page) => {
-    const pageCategory = getCategory(page.id, page.data.isSubpage);
+    const pageCategory = getCategory(getCategoryId(page, wikiPages));
     return matchCategory(pageCategory, category);
 })
 const sortedPages = [...inCategory].sort((a, b) =>
     (a.data.order - b.data.order) || a.data.title.localeCompare(b.data.title, locale)
 );
-const directPages = sortedPages.filter((page) => getCategory(page.id, page.data.isSubpage) === category);
+const directPages = sortedPages.filter((page) => getCategory(getCategoryId(page, wikiPages)) === category);
 ```
 1. <code>[[pages.ts#getUniquePagesByLocale|getUniquePagesByLocale()]]</code> で対象ロケールを優先して一意化し、<code>[[category.ts#matchCategory|matchCategory()]]</code> で対象カテゴリ配下のページだけに絞ります。
 2. 並び順は `order` の昇順、同順位はタイトルのロケール順です。
@@ -73,7 +73,7 @@ const directPages = sortedPages.filter((page) => getCategory(page.id, page.data.
 ```ts
 const pagesByChild = new Map<string, typeof sortedPages>();
 for (const page of sortedPages) {
-    const child = getChildCategory(getCategory(page.id, page.data.isSubpage), category);
+    const child = getChildCategory(getCategory(getCategoryId(page, wikiPages)), category);
     if (!child) continue;
     const list = pagesByChild.get(child) ?? [];
     list.push(page);

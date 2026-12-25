@@ -5,7 +5,7 @@ order: 3
 aliases: [astro.config.ts]
 tags: [開発, 設定]
 date: 2026-10-20
-updated: 2026-12-20
+updated: 2026-12-25
 stableId: 6c0b040f-063d-497b-9b1d-f888acffa7c0
 ---
 `astro.config.ts` はサイト設定を管理するファイルです。非常に重要なファイルのため、ユーザーの編集対象は別ファイルに分離します。
@@ -19,16 +19,18 @@ import { defineConfig } from 'astro/config';
 import type { HookParameters } from 'astro';
 
 import { siteConfig } from './src/site.config';
+import { validateCommentsConfig } from './src/lib/comments';
 import { translations, defaultLocale } from './src/i18n/i18n.config';
 
 import { remarkWikiLinks } from './src/lib/wikilink';
+import { sanitizeRawHtml } from './src/lib/sanitize';
 import { buildCache, resetCache } from './src/lib/slug';
 
-import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 ```
 - `astro.config.ts` およびここでインポートされるファイルではエイリアスを使用できません。相対パスを使用する必要があります。
+- コメント設定は読み込み直後に `validateCommentsConfig(siteConfig.comments)`（[[コメントライブラリ]]）で検証し、giscus の必須値欠落などはページ生成を待たずビルドエラーにします。
 
 ## site
 サイトのオリジンを決定する変数です。
@@ -103,10 +105,11 @@ const relativePath = (page: string) => {
 const wikiLinkReload = {
     name: 'wikilink-reload',
     hooks: {
-        'astro:server:setup': ({ server }: HookParameters<'astro:server:setup'>) => {
-            const onChange = (file: string) => {
-                if (!/src[\\/]content[\\/]wiki[\\/].+\.(md|mdx)$/.test(file)) return;
+        'astro:server:setup': ({ server, refreshContent }: HookParameters<'astro:server:setup'>) => {
+            const onChange = async (file: string) => {
+                if (!/src[\\/]content[\\/]wiki[\\/].+\.md$/.test(file)) return;
                 resetCache();
+                await refreshContent?.({ loaders: ['glob-loader'] });
                 for (const env of Object.values(server.environments)) env.moduleGraph.invalidateAll();
                 server.ws.send({ type: 'full-reload' });
             };
@@ -118,7 +121,7 @@ const wikiLinkReload = {
 1. `astro:server:setup` フックを使用してサーバーのセットアップ時にイベントリスナーを登録します。
 2. ウィキファイルの追加・変更・削除時に `onChange` 関数が実行されます。
 3. ファイルパスが `src/content/wiki/` ディレクトリ以下の `.md` ファイルである場合のみに処理を実行します。
-4. <code>[[slug.ts#resetCache|resetCache()]]</code> を呼び出してキャッシュをリセットします。
+4. <code>[[slug.ts#resetCache|resetCache()]]</code> を呼び出してキャッシュをリセットし、`refreshContent` でコンテンツコレクションを再読み込みします（リンク索引の digest 変化で本文が再描画されます。[[コレクションローダー]]）。
 5. `server.environments` の各環境のモジュールグラフを無効化します。
 6. `server.ws.send({ type: 'full-reload' })` を呼び出してブラウザをリロードします。
 7. `server.watcher.on()` を使用して、ファイルの追加・変更・削除イベントをリッスンします。
@@ -155,9 +158,15 @@ processor: satteri({
     mdastPlugins: [
         remarkWikiLinks({ base }),
     ],
+    hastPlugins: [
+        sanitizeRawHtml(),
+    ],
+    features: {
+        rawHtml: true,
+    },
 }),
 ```
-プロセッサに `satteri` を指定し、独自の処理プラグインとして [[wikilink.ts#remarkwikilinks|remarkWikiLinks]] を設定しています。
+プロセッサに `satteri` を指定し、mdast プラグインとして [[wikilink.ts#remarkwikilinks|remarkWikiLinks]]、hast プラグインとして [[サニタイザ]] の `sanitizeRawHtml()` を設定しています。生HTMLを要素化するため `features.rawHtml: true` が必要です。
 
 #### shikiConfig
 コードブロックのシンタックスハイライトの設定です。
@@ -209,7 +218,8 @@ routing: {
 ```ts
 filter: (page) => {
     const path = relativePath(page);
-    if (/(^|\/)(404|search)$/.test(path) || path === '') return false;
+    if (/^[^/]+\/(404|search)$/.test(path) || path === '') return false;
+    if (/^[^/]+\/talk(\/|$)/.test(path)) return false;
     let slugs: Set<string> | undefined;
     const getSlugs = () => (slugs ??= buildCache().slugs);
     const m = path.match(/^([^/]+)\/wiki(?:\/(.*))?$/);
@@ -220,7 +230,7 @@ filter: (page) => {
 },
 ```
 1. ページの相対パスを取得します。
-2. 404ページ、検索ページ、サイトのルート（`/`）を除外します。各ロケールのトップページは除外しません。
+2. 404ページ、検索ページ、サイトのルート（`/`）と、トークページ（`noindex` の編集議論）を除外します。各ロケールのトップページは除外しません。
 3. スラッグ一覧のキャッシュを作成します。
 4. ページがウィキページの場合、スラッグが存在するか確認してからサイトマップに追加します。
 5. ウィキページ以外のページは、2. で除外したものを除いてサイトマップに含めます。

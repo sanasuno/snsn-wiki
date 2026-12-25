@@ -4,7 +4,7 @@ description: サイドバーの開発記録です。
 order: 3
 tags: [開発記録]
 date: 2026-10-20
-updated: 2026-12-21
+updated: 2026-12-25
 stableId: 8af47035-e03c-4ba4-8002-29520983b215
 ---
 `@layouts/Sidebar.astro` は、サイドバーのレイアウトコンポーネントです。
@@ -162,7 +162,9 @@ for (const section of sidebarNavItems) {
     const title = t(section.titleKey, locale);
     const collapsed = section.collapsed ?? false;
 
-    if (section.category) {
+    if (section.recent) {
+        // 最近の更新（getRecentPages()。トップページは除く）
+    } else if (section.category) {
         const pages = pagesByCategory.get(section.category);
         if (!pages?.length) continue;
         const links = sortPages(pages, section.sort ?? 'title').map(toPageLink);

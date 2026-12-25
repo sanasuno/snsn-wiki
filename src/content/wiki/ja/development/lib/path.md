@@ -5,7 +5,7 @@ order: 2
 aliases: [path.ts]
 tags: [パス, ルーティング]
 date: 2026-10-23
-updated: 2026-12-07
+updated: 2026-12-25
 stableId: 607e6174-8546-460b-81de-d6443ba727bd
 ---
 `@lib/path.ts` は、パス関連のライブラリです。
@@ -68,6 +68,9 @@ export function getNormalizedSlug(pageId: string): string {
 }
 ```
 
+## getParentSlug()
+ページ ID から親ページの正規化スラッグを取得する関数です。サブページの親判定（[[pages.ts]]）で使います。
+
 ## getBaseUrl()
 サイトのベース URL を取得する関数です。
 - 環境変数から `BASE_URL` を取得し、`ensureTrailingSlash()` 関数で末尾のスラッシュを確保して返します。
@@ -112,8 +115,16 @@ export function getWikiUrl(pageId: string, locale: Locale = getLocale(pageId)): 
     if (/[?#%\\]/.test(slug)) {
         throw new Error(`[wiki routing] Unsafe characters in slug: ${pageId}`);
     }
-    return ensureTrailingSlash(`${getWikiBaseUrl(locale)}${slug}`);
+    const encoded = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    return ensureTrailingSlash(`${getWikiBaseUrl(locale)}${encoded}`);
 }
+```
+
+## getTalkUrl()
+記事スラッグからトークページ（編集議論、[[トークページ]]）の URL を取得する関数です。トークURLは記事の現在のスラッグに追随します（対応付け自体は `stableId`）。危険文字を含むスラッグは例外になり、セグメントごとにエンコードします。
+
+```ts
+export function getTalkUrl(locale: Locale, slug: string): string
 ```
 
 ## getTagUrl()

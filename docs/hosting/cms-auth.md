@@ -3,7 +3,7 @@
 ブラウザから編集できる Sveltia CMS を使う場合の設定です。**サイト配信ホストとCMS認証経路は独立に選べます。**
 配信先がどこでも、認証だけを別の場所に置く構成が可能です。
 
-最終確認日: 2026-12-21（実アカウントでの動作確認は未実施）
+最終確認日: 2026-12-25（2026-12-21 に実機確認済み: PAT ログイン、下書き保存→PR→公開の Editorial Workflow 一巡、および下記 Additions 経由のログイン・下書き保存。公式 `sveltia-cms-auth` と Netlify OAuth は未確認）
 
 ## 前提
 
@@ -18,6 +18,8 @@
 1. **Netlify の OAuth プロバイダ**（Netlify 配信時のみ）: 認証プロキシ不要。Sveltia CMS は Netlify Identity / Git Gateway には非対応（対応予定なし）のため、そちらは使いません。GitHub で OAuth App を登録（Authorization callback URL は `https://api.netlify.com/auth/done`）し、Netlify ダッシュボードの Project configuration → Security → OAuth で GitHub プロバイダに Client ID/Secret を登録したうえで、`config.yml` の `base_url` 行を削除します（既定の `base_url` が Netlify の OAuth エンドポイントを指します）。編集者にはリポジトリへの Write 以上の GitHub 権限が必要です
 2. **Cloudflare Workers に公式 `sveltia-cms-auth` を単体デプロイ**（既定の推奨経路）: 配信ホストがどこでも使えます。GitHub App として登録してリポジトリにインストールし、Client ID/Secret と `ALLOWED_DOMAINS` は Worker 側の環境変数に置きます（リポジトリに書かない）。`config.yml` の `base_url` に Worker のURLを指定します
 3. **Azure / Vercel の Functions へ移植**（上級者向け・未検証）: 一社完結できますが自前実装になるため、セキュリティ保守は自己責任です
+
+実機確認では、公式 `sveltia-cms-auth` の代替として Sveltia CMS Additions（認証・管理機能付きの Worker）を Cloudflare Workers にデプロイする経路も確認済みです。管理者アカウントと GitHub 接続をウィザードで設定し、許可ドメインに配信ドメインを登録します。管理用シークレットはリポジトリやチャットに書かず、デプロイ先の環境変数等で管理してください。新規記事の UUID 自動生成・画像アップロード・トーク編集は未確認です。
 
 ## 注意
 

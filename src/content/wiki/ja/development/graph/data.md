@@ -5,7 +5,7 @@ order: 1
 aliases: [graph.data.ts, graph.types.ts]
 tags: [グラフ]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-25
 stableId: 661b9eb3-eee6-4984-96e0-13cba18a0f17
 ---
 `@graph/graph.data.ts` は、ウィキリンクからグラフデータ（ノードと辺）を生成するファイルです。型定義は `@graph/graph.types.ts` にあります。
@@ -13,7 +13,7 @@ stableId: 661b9eb3-eee6-4984-96e0-13cba18a0f17
 ## インポート
 ```ts
 import type { Locale } from '@lib/i18n';
-import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
+import { getPublishedWikiPages, getUniquePagesByLocale, getCategoryId } from '@lib/pages';
 import { buildCache } from '@lib/slug';
 import { getCategory } from '@lib/category';
 import { getNormalizedSlug, getWikiUrl } from '@lib/path';
@@ -63,7 +63,7 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
             url: getWikiUrl(page.id, locale),
             label: page.data.title,
             tags: page.data.tags,
-            category: getCategory(page.id, page.data.isSubpage),
+            category: getCategory(getCategoryId(page, pages)),
             linkCount: 0,
         });
     }
@@ -84,7 +84,7 @@ async function buildGraphData(locale: Locale): Promise<GraphData> {
 }
 ```
 1. 公開済みページを取得し、<code>[[pages.ts#getUniquePagesByLocale|getUniquePagesByLocale()]]</code> で対象ロケール向けに一意化します。
-2. 各ページをノードに変換します。`category` は <code>[[category.ts#getCategory|getCategory()]]</code> で導出します。
+2. 各ページをノードに変換します。`category` は [[pages.ts]] の `getCategoryId()`（サブページは親ページ基準）から <code>[[category.ts#getCategory|getCategory()]]</code> で導出します。
 3. 各ページ本文から <code>[[wikilink.ts#extractWikiLinks|extractWikiLinks()]]</code> でリンク先を抽出します。
 4. ノードとして存在するページへのリンクだけを辺として登録します。自己リンクは除外し、リンク先の被リンク数を数えます。
 

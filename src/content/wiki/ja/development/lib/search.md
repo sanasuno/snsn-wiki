@@ -5,7 +5,7 @@ order: 11
 aliases: [search.ts, search-index.ts]
 tags: [開発, 検索]
 date: 2026-12-16
-updated: 2026-12-21
+updated: 2026-12-25
 stableId: e5209cf2-e690-4a5a-bd1a-22546e155bfd
 ---
 検索は、ビルド時に生成する静的インデックス JSON（`/<locale>/api/search.json`）をクライアントで読み、部分一致で絞り込む方式です。サーバー側の検索エンジンは持ちません。
@@ -26,9 +26,10 @@ stableId: e5209cf2-e690-4a5a-bd1a-22546e155bfd
 
 ```ts
 export interface SearchEntry {
-    id: string;          // ページID（URL 生成とカテゴリ導出に使う）
+    id: string;          // ページID（URL 生成に使う）
     locale: Locale;      // 記事本文のロケール（表示ロケールと異なる場合はフォールバック）
-    isSubpage: boolean;  // サブページかどうか（カテゴリ導出に使う）
+    isSubpage: boolean;  // サブページかどうか
+    category?: string;   // 末端カテゴリのパス（サブページは親ページ基準。ビルド時に導出済み）
     title: string;
     aliases?: string[];  // 別名（スラッグや他の表記。無ければ省略）
     body: string;        // Markdown 除去済み本文プレーンテキスト全文（上限20000字）

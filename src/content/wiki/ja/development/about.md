@@ -4,7 +4,7 @@ description: snsn-wikiについての説明です。
 order: 0
 tags: [snsn-wiki]
 date: 2026-08-16
-updated: 2026-12-17
+updated: 2026-12-25
 stableId: d4ec00e0-8e0f-4fbe-b534-85e1f4b992d2
 ---
 ## 目的
@@ -25,6 +25,10 @@ DocusaurusやAstro Starlightなども検討したのですが、やはり自由�
 - ページ一覧（[[ページ一覧]]）でのタグ絞り込みと並び替え。
 - OGP 画像の自動生成（[[OGP画像]]）、サイトマップ、robots.txt。
 - ライト/ダークテーマ、レスポンシブレイアウト（[[PostCSS]] のトークンで寸法を管理）。
+- 本文中の生HTMLは許可リストで濾すサニタイザ（[[サニタイザ]]）と、CI のコンテンツ検査で保存型XSSを防ぎます。
+- コメント（任意、既定オフ。[[コメントライブラリ]]）。GitHub 利用時は giscus、それ以外は各自の埋め込み（custom）か無効を選べます。対応付けはフロントマターの不変ID `stableId` で行います。
+- トークページ（編集議論。[[トークページ]]）。記事ごとの議論をリポジトリ内Markdownで持ち、配信ホストやフォージに依存しません。表示有無は `site.config.ts` の `talkPage` で切り替えられます。
+- ホスティング非依存の静的出力。Cloudflare / GitHub Pages / Netlify / Vercel / Azure 向け手順書とテンプレート、Sveltia CMS によるブラウザ編集の認証経路を同梱しています（リポジトリの `docs/hosting/`）。
 - 静的出力のみで動作します。サーバー処理はビルド時のみです。
 
 ## 開発ドキュメント

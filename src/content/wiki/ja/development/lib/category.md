@@ -5,6 +5,7 @@ order: 5
 aliases: [category.ts]
 tags: [開発記録]
 date: 2026-10-20
+updated: 2026-12-25
 stableId: a37a16ff-e10b-477e-91d7-d1fdbc58275a
 ---
 ## カテゴリ
@@ -18,7 +19,7 @@ stableId: a37a16ff-e10b-477e-91d7-d1fdbc58275a
 
 ```ts
 export function getCategoryArray(pageId: string, isSubpage: boolean = false): string[] {
-    const parts = pageId.split('/').slice(1, isSubpage ? -2 : -1);
+    const parts = pageId.split('/').slice(1, isSubpage ? -2 : -1).map(slugify);
     return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
 }
 ```
@@ -35,7 +36,7 @@ export function getCategory(pageId: string, isSubpage: boolean = false): string 
 
 ### translateCategory()
 カテゴリを翻訳する関数です。
-- カテゴリを `.` で分割し、先頭に `category.` をつけた文字列を翻訳キーとして使用します。
+- カテゴリを `/` で分割し、`.` でつないで先頭に `category.` を付けた文字列を翻訳キーとして使用します。
 
 ```ts
 export function translateCategory(category: string, locale: Locale): string {

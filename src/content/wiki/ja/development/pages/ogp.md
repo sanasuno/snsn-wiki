@@ -5,7 +5,7 @@ order: 2
 aliases: [...slug.png.ts]
 tags: [OGP]
 date: 2026-10-20
-updated: 2026-12-02
+updated: 2026-12-25
 stableId: 456bf1cf-a8a5-4cca-9fcf-7e051045948e
 ---
 `./src/pages/[locale]/og/[...slug].png.ts` は、OGP 画像を配信するエンドポイントです。
@@ -26,7 +26,7 @@ OGP 画像用の URL を生成する関数です。`locale`（ロケール）と
 ```ts
 const resolvedPages = await resolveWikiPages();
 const wikiPaths = resolvedPages.map(({ locale, slug, page }) => {
-    const category = getTranslatedCategory(page.id, locale, page.data.isSubpage);
+    const category = getTranslatedCategory(getCategoryId(page, pages), locale);
     return {
         params: {
             locale,
@@ -48,7 +48,7 @@ const wikiPaths = resolvedPages.map(({ locale, slug, page }) => {
 5. 画像生成に必要な情報を `props` として設定します。
 
 ### ウィキページ以外用 OGP 画像
-ウィキページ以外のページでは、ロケールごとに共通の OGP 画像を使用します。
+ウィキページ以外のページでは、ロケールごとに共通の OGP 画像を使用します。ただしトークページ（[[トークページ]]）は対応するウィキページと同一の OGP 画像 URL を指します（[[メインレイアウト]] の `ogSlug` 判定）。トーク専用の画像は生成しません。
 ```ts
 const indexPaths = locales.map((locale) => ({
     params: {

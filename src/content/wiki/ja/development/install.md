@@ -4,7 +4,7 @@ description: Astroの環境構築の開発記録です。
 order: 1
 tags: [環境構築]
 date: 2026-10-20
-updated: 2026-12-17
+updated: 2026-12-25
 stableId: bbd9e7ea-f40b-4c59-ad22-5a91d863cf83
 ---
 ## 前提
@@ -26,6 +26,9 @@ npm create astro@latest
 ./
 ├─ .github/workflows/ci.yml
 ├─ .gitignore
+├─ docs/                 # コメント・トーク・stableId・ホスティング手順書
+├─ scripts/              # コンテンツ検査・stableId 付与等
+├─ tests/                # node:test ユニットテスト
 ├─ AGENTS.md
 ├─ astro.config.ts
 ├─ LICENSE
@@ -35,15 +38,19 @@ npm create astro@latest
 ├─ tsconfig.json
 ├─ public/
 │   ├─ favicon.ico
-│   └─ favicon.svg
+│   ├─ favicon.svg
+│   └─ _headers          # Cloudflare / Netlify 用ヘッダー
 └─ src/
     ├─ assets/
     │   └─ fonts/
+    ├─ components/
+    │   └─ comments/     # 任意コメント欄
     ├─ content/
-    │   └─ wiki/
-    │       └─ ja/          # ロケール別（現状は ja のみ。en / eo はフォールバック表示）
-    │           └─ development/
-    │               └─ ...
+    │   ├─ wiki/
+    │   │   └─ ja/          # ロケール別（現状は ja のみ。en / eo はフォールバック表示）
+    │   │       └─ development/
+    │   │           └─ ...
+    │   └─ talk/         # トークページ（編集議論）
     ├─ content.config.ts
     ├─ graph/
     ├─ i18n/
@@ -58,6 +65,7 @@ npm create astro@latest
     │       ├─ index.astro
     │       ├─ 404.astro
     │       ├─ wiki/[...slug].astro
+    │       ├─ talk/[...slug].astro
     │       ├─ pages.astro, search.astro
     │       ├─ category/[...category].astro
     │       ├─ tag/index.astro, [tag].astro
@@ -91,12 +99,8 @@ npm install @types/node --save-dev
 npx astro add sitemap
 ```
 
-### mdx
-mdx を利用するためのインテグレーションです。
-
-```sh
-npx astro add mdx
-```
+### Markdown（MDX は使わない）
+コンテンツは通常Markdown（`.md`）のみです。MDX インテグレーションは入れていません（ビルド時コード実行を避けるため）。本文中の生HTMLは [[サニタイザ]] が許可リストで濾します。
 
 ### Font Awesome
 `Font Awesome` のパッケージです。

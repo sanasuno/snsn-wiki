@@ -5,7 +5,7 @@ order: 9
 aliases: [ListPageItem.astro]
 tags: [レイアウト]
 date: 2026-12-07
-updated: 2026-12-17
+updated: 2026-12-25
 stableId: 36ad5b8a-4477-41fb-81d4-efd07b96b296
 ---
 `@layouts/ListPageItem.astro` は、トップの最近更新一覧、[[ページ一覧]]、カテゴリページ、タグページで使うページ項目コンポーネントです。
@@ -18,6 +18,8 @@ interface Props {
 }
 const { page, locale } = Astro.props;
 const shown = page.data.updated ?? page.data.date;
+const wikiPages = await getPublishedWikiPages();
+const category = getCategory(getCategoryId(page, wikiPages));
 const pageLocale = getLocale(page.id);
 const isFallback = pageLocale !== locale;
 const contentLang = isFallback ? pageLocale : undefined;
@@ -61,7 +63,7 @@ const contentLang = isFallback ? pageLocale : undefined;
 </li>
 ```
 1. タイトルは `fa-file-lines` アイコン付きで、ウィキページへのリンクとして表示します。URL は <code>[[path.ts#getWikiUrl|getWikiUrl()]]</code> で生成します。
-2. タグは `#タグ名` 形式でタグページへのリンクを表示します。
+2. カテゴリ（サブページは親ページ基準、[[pages.ts]] の `getCategoryId()`）へのリンクと、タグ（`#タグ名` 形式でタグページへのリンク）を表示します。
 3. `description` がある場合に説明文を表示します。
 4. 日付は右側に表示します。アイコンは更新日で `fa-clock-rotate-left`、作成日で `fa-calendar-plus` を使い分け、日付は <code>[[date.ts#formatDate|formatDate()]]</code> で整形します。作成日は `hidden` 付きの別要素（`.listpage-item-date-created`）としても描画し、ページ一覧で作成日順に並び替えたときにスクリプトが表示を切り替えます（作成日がないページはその間日付なしになります）。
 

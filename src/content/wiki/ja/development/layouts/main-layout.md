@@ -5,7 +5,7 @@ order: 1
 aliases: [MainLayout.astro, MainLayout]
 tags: [レイアウト]
 date: 2026-10-20
-updated: 2026-12-20
+updated: 2026-12-25
 stableId: c8b8535a-084c-4978-bddf-3141ca6e02de
 ---
 `@layouts/MainLayout.astro` は、レイアウトの全体構造を記述するファイルです。主に `<head>` 部分を記述し、 `<body>` 部分の要素は個別のレイアウトコンポーネントに切り出します。
@@ -34,7 +34,7 @@ import Minigraph from '@layouts/Minigraph.astro';
 ```ts
 import '@styles/fontawesome-subset.css';
 ```
-Font Awesome のサブセット CSS です。使用中の34種のアイコン（solid 33 / regular 3）とユーティリティ（`fa-fw` / `fa-spin`）だけを含みます。生成は `scripts/subset-fontawesome.py` で行います。アイコンやユーティリティを追加したら、リポジトリのルートで次を実行して生成物（`src/styles/fontawesome-subset.css` と `src/assets/fonts/` の woff2）を差し替えてください。
+Font Awesome のサブセット CSS です。使用中の34種のアイコンとユーティリティ（`fa-fw` / `fa-spin`）だけを含みます。生成は `scripts/subset-fontawesome.py` で行います。アイコンやユーティリティを追加したら、リポジトリのルートで次を実行して生成物（`src/styles/fontawesome-subset.css` と `src/assets/fonts/` の woff2）を差し替えてください。
 ```sh
 python3 scripts/subset-fontawesome.py . .
 ```
@@ -61,7 +61,7 @@ interface Props {
     description?: string;
     locale?: Locale;
     alternateLinks?: { locale: Locale; href: string }[];
-    type: 'wiki' | 'category' | 'tag' | 'other';
+    type: 'home' | 'wiki' | 'talk' | 'category' | 'tag' | 'list' | 'other';
     isFallback?: boolean;
     fallbackLocale?: Locale;
     switchLinks?: { locale: Locale; href: string }[];
@@ -74,13 +74,14 @@ interface Props {
     headings?: { depth: number; slug: string; text: string }[];
     showSubpanel?: boolean;
     noindex?: boolean;
+    stableId?: string;
 }
 ```
 - `title` : ページタイトル（必須項目）
 - `description` : ページ説明（任意）
 - `locale` : ロケール（任意）
 - `alternateLinks` : 他言語版ページへのリンク（任意、ロケールとリンクのセット）
-- `type` : ページの種類（`wiki` `category` `tag` `other` の4種類）
+- `type` : ページの種類（`home` `wiki` `talk` `category` `tag` `list` `other` の7種類）
 - `isFallback` : 代替言語で表示しているかどうか
 - `fallbackLocale` : 実際のページ内容のロケール
 - `switchLinks` : 言語切り替え用リンク（任意、ロケールとリンクのセット）
@@ -93,6 +94,7 @@ interface Props {
 - `headings` 見出し情報
 - `showSubpanel` : サブパネルを表示するかどうか
 - `noindex` : 検索エンジンにインデックスさせないかどうか
+- `stableId` : フロントマターの不変ページID（[[メインコンテンツ]] へ渡し、トークリンクとコメント対応付けに使う）
 
 ### Astro.props
 `Astro.props` から必要な情報を取り出します。デフォルト値はここで設定します。
@@ -147,11 +149,13 @@ OGP で使用するための URL を生成します。
 ##### ogSlug
 OGP 画像のスラッグです。
 ```ts
-const ogSlug = currentPath.startsWith(wikiBaseUrl)
+const ogSlug = type === 'wiki' && currentPath.startsWith(wikiBaseUrl)
     ? removeTrailingSlash(`${currentPath.slice(localeBaseUrl.length)}`)
-    : 'index';
+    : type === 'talk' && currentPath.startsWith(`${localeBaseUrl}talk/`)
+        ? removeTrailingSlash(`wiki/${currentPath.slice(`${localeBaseUrl}talk/`.length)}`)
+        : 'index';
 ```
-ウィキページの場合はそのスラッグを、ウィキページ以外のページでは `index` を使用します。
+ウィキページの場合はそのスラッグを、トークページの場合は対応するウィキページと同一の OGP 画像（`wiki/<スラッグ>`）を、それ以外のページでは `index` を使用します。
 
 ##### ogImageUrl
 ```ts

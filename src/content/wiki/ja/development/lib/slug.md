@@ -5,7 +5,7 @@ order: 8
 aliases: [slug.ts]
 tags: [スラッグ]
 date: 2026-12-07
-updated: 2026-12-17
+updated: 2026-12-25
 stableId: 2dded4d1-e290-45b1-98f0-050cae22bc64
 ---
 `@lib/slug.ts` は、ウィキファイルの走査と、リンク解決用スラッグマップの構築・キャッシュを行うライブラリです。正規化そのものは [[slug-core.ts]] が担当します。
@@ -94,10 +94,10 @@ export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, m
             scanWikiFiles(fullPath, slugs, `${prefix}/${entry.name}`, map);
             continue;
         }
-        if (!/\.(md|mdx)$/.test(entry.name)) continue;
+        if (!/\.md$/.test(entry.name)) continue;
 
         const [locale, ...dirs] = prefix.split('/');
-        const baseName = entry.name.replace(/\.(md|mdx)$/, '');
+        const baseName = entry.name.replace(/\.md$/, '');
         const baseSlug = normalizeSlugLike([...dirs, baseName].join('/'));
 
         try {
@@ -138,7 +138,7 @@ function listWikiFiles(dir: string, prefix=''): string[] {
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
             out.push(...listWikiFiles(fullPath, rel));
-        } else if (/\.(md|mdx)$/.test(entry.name)) {
+        } else if (/\.md$/.test(entry.name)) {
             out.push(rel);
         }
     }

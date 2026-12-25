@@ -5,18 +5,21 @@ order: 4
 aliases: [MainContent.astro]
 tags: [レイアウト]
 date: 2026-12-07
-updated: 2026-12-17
+updated: 2026-12-25
 stableId: d9a6a7ea-fb32-48fb-a3e5-0834ebddd996
 ---
 `@layouts/MainContent.astro` は、本文領域（タイトル・メタ情報・本文）を表示するレイアウトコンポーネントです。[[MainLayout.astro]] から使われます。
 
 ## インポート
 ```ts
+import { siteConfig } from '../../src/site.config';
 import { t, type Locale } from '@lib/i18n';
-import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl, getLocale, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
+import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl, getTalkUrl, getLocale, getNormalizedSlug, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
 import { findPageBySlug, getPublishedWikiPages, getCategoryId, getSubpages } from '@lib/pages';
 import { getCategory, getCategoryArray, getTranslatedCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
+import Comments from '@components/comments/Comments.astro';
+import { getTalkSummary } from '@lib/talk-collection';
 ```
 
 ## Props
@@ -24,7 +27,7 @@ import { formatDate } from '@lib/date';
 interface Props {
     title: string;
     locale: Locale;
-    type: 'home' | 'wiki' | 'category' | 'tag' | 'list' | 'other';
+    type: 'home' | 'wiki' | 'talk' | 'category' | 'tag' | 'list' | 'other';
     tags?: string[];
     date?: Date;
     updated?: Date;
@@ -32,11 +35,13 @@ interface Props {
     isSubpage?: boolean;
     isFallback?: boolean;
     fallbackLocale?: Locale;
+    stableId?: string;
 }
 ```
 - `type` : ページ種別。パンくずやメタ情報の表示条件に使います。
 - `id` : ページ ID（ウィキページ）またはカテゴリパス（カテゴリページ）。
 - `isFallback` / `fallbackLocale` : フォールバック表示かどうかと、実際に表示している記事のロケール。
+- `stableId` : フロントマターの不変ページID。トークリンクとコメント欄（[[コメントライブラリ]]）の対応付けに使います。
 
 ## パンくずリスト
 ```ts
@@ -110,3 +115,5 @@ const parentLabel = type === 'wiki'
 - メタ情報は、ウィキページではカテゴリ（カテゴリページへのリンク、未分類の場合は「未分類」表示）、作成日（`fa-calendar-plus`）と更新日（`fa-clock-rotate-left`）を表示します。日付は <code>[[date.ts#formatDate|formatDate()]]</code> で整形します。
 - 直下のサブページがある場合は、タイトルの下にサブページへのリンク一覧を表示します（[[pages.ts]] の `getSubpages()`、order → タイトル順）。
 - 本文は `<slot />` で受け取ります。トップ・カテゴリ・タグ・ページ一覧では `listpage-body`、それ以外は `article-content` クラスを付けます。本文の末尾にはタグ（`#タグ名` 形式のリンク）を表示します。
+- ウィキページでは、メタ情報にトークページ（編集議論、[[トークページ]]）へのリンクを表示します。`siteConfig.talkPage` が `false` の場合と、`stableId` の無い記事では表示しません。ラベルは [[トークライブラリ]] の `getTalkSummary()` で未解決件数を出し分けます。
+- ウィキページの本文末尾にはコメント欄（`Comments` コンポーネント）を置きます。provider が `none`（既定）のときは何も描画されません。

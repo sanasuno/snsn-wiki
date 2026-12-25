@@ -4,7 +4,7 @@ description: ヘッダーの開発記録です。
 order: 2
 tags: [開発記録]
 date: 2026-10-20
-updated: 2026-12-17
+updated: 2026-12-25
 stableId: b4b396d8-1fda-48ac-9609-e1f9b46fad71
 ---
 `@layouts/Header.astro` は、ヘッダーのレイアウトコンポーネントです。
@@ -277,13 +277,6 @@ const navItems = headerNavItems.map((item) => ({
 - 動作（インデックスの遅延読み込み、上位8件のドロップダウン、上下キー選択、IME変換中のキー無視）は [[検索スクリプト]] の `setupHeaderSearch()` が担当します。検索の仕様は [[検索ライブラリ]] を参照してください。
 
 ## テーマ切り替え
-### ヘッダー検索
-サイトタイトルとナビゲーションの間に検索フォーム（`#header-search`、`role="search"`）を置きます。送信先はそのロケールの [[検索ページ]] で、入力欄の `name="q"` が初期クエリになります。JavaScript が無効でも Enter で検索ページへ遷移できます。
-
-- 入力欄は `role="combobox"` で、`aria-expanded` / `aria-controls` / `aria-autocomplete="list"` を付けます。候補は `role="listbox"` のドロップダウン（初期状態は `hidden`）に表示します。
-- ロケール、無結果文言、「すべての結果を見る」文言は `data-locale` / `data-no-results` / `data-view-all` 属性でスクリプトへ渡します。
-- 動作（インデックスの遅延読み込み、上位8件のドロップダウン、上下キー選択、IME変換中のキー無視）は [[検索スクリプト]] の `setupHeaderSearch()` が担当します。検索の仕様は [[検索ライブラリ]] を参照してください。
-
 ## テーマ切り替えボタン
 テーマ切り替え用のボタンを配置します。
 

@@ -4,7 +4,7 @@ description: ウィキページのルーティングの開発メモです。
 order: 1
 tags: [ウィキページ]
 date: 2026-10-20
-updated: 2026-11-20
+updated: 2026-12-25
 stableId: ad3e3e46-107c-4407-a4c8-7825f984de96
 ---
 `./src/pages/[locale]/wiki/[...slug].astro` は、動的ルーティングによってウィキページを表示するためのファイルです。ページの URL とレイアウトを決定します。
@@ -16,6 +16,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import { locales, type Locale } from '@lib/i18n';
 import { resolveWikiPages } from '@lib/pages';
 import { getWikiBaseUrl, getWikiUrl, ensureTrailingSlash } from '@lib/path';
+import { optionalRouteSlug } from '@lib/slug-core';
 import MainLayout from '@layouts/MainLayout.astro';
 ```
 
@@ -49,7 +50,7 @@ export async function getStaticPaths() {
     return resolvedPages.map(({ locale, slug, page, isFallback, fallbackLocale, availableLocales }) => ({
         params: {
             locale,
-            slug: slug === '' ? undefined : slug,
+            slug: optionalRouteSlug(slug),
         },
         props: { page, locale, slug, isFallback, fallbackLocale, availableLocales },
     }));
@@ -126,12 +127,15 @@ const { Content, headings } = await render(page);
     type='wiki'
     isFallback={isFallback}
     fallbackLocale={fallbackLocale}
+    switchLinks={switchLinks}
+    canonicalHref={canonicalHref}
     tags={page.data.tags}
     date={page.data.date}
     updated={page.data.updated}
     id={page.id}
     isSubpage={page.data.isSubpage}
     showSubpanel={page.data.showSubpanel}
+    stableId={page.data.stableId}
     headings={headings}
 >
     <Content />

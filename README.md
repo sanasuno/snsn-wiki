@@ -15,7 +15,7 @@
 - **ページ一覧**: 全ページの一覧（`/<locale>/pages/`）で、タグによる絞り込み（AND / OR）とタイトル・作成日・更新日での並び替えができます。
 - **OGP画像の自動生成**: ページごとに OGP 画像（1200×630 PNG）を生成します。サイトマップと robots.txt も生成されます。
 - **コメント（任意、既定オフ）**: GitHub 利用時は giscus を設定だけで接続でき、それ以外は各自の埋め込み（custom）か無効を選べます。対応付けは frontmatter の不変ID `stableId` で行い、誤編集はCI検査が落とします。手順は [`docs/comments.md`](docs/comments.md) を参照してください。
-- **トークページ（編集議論）**: 記事ごとに編集者同士の議論をリポジトリ内Markdownで持てます。読者コメントとは別で、配信ホストやフォージに依存しません。対応付けは `stableId` で行い、解決済み話題は折りたたんで表示されます。手順は [`docs/talk.md`](docs/talk.md) を参照してください。
+- **トークページ（編集議論）**: 記事ごとに編集者同士の議論をリポジトリ内Markdownで持てます。読者コメントとは別で、配信ホストやフォージに依存しません。対応付けは `stableId` で行い、解決済み話題は折りたたんで表示されます。表示有無は `src/site.config.ts` の `talkPage` で切り替えられます（既定は表示）。手順は [`docs/talk.md`](docs/talk.md) を参照してください。
 - **テーマとレイアウト**: ライト/ダークテーマと、PostCSS トークンで寸法を管理するレスポンシブレイアウト（サイドバー・本文・サブパネル）。
 
 ---
@@ -24,20 +24,24 @@
 
 ```text
 /
-├── .github/workflows/ci.yml    # CI（check + test + build）
-├── public/                     # 静的アセット（ファビコン等）
+├── .github/workflows/ci.yml    # CI（check + check:content + test + build + ホスティングマトリクス等）
+├── docs/                       # コメント・トーク・stableId・ホスティングの手順書
+├── public/                     # 静的アセット（ファビコン、_headers 等）
+├── scripts/                    # コンテンツ検査・stableId 付与等のスクリプト
 ├── src/
 │   ├── assets/fonts/           # OGP画像生成用フォント
+│   ├── components/comments/    # 任意コメント欄（giscus / custom）
 │   ├── content/wiki/           # Wikiのコンテンツ（ロケール別。現状は ja のみで、en / eo はフォールバック表示）
+│   ├── content/talk/           # トークページ（編集議論）のコンテンツ
 │   ├── content.config.ts       # コンテンツコレクション定義（フロントマターのスキーマ）
 │   ├── graph/                  # グラフデータ生成と配色
 │   ├── i18n/                   # 翻訳キー・翻訳ファイル・ロケール設定
 │   ├── layouts/                # レイアウトコンポーネントとナビゲーション設定
 │   ├── layout.tokens.json      # レイアウト寸法トークン（PostCSSで展開）
 │   ├── lib/                    # スラッグ解決、WikiLink解析、ルーティング、OGP生成などの主要ロジック
-│   ├── pages/                  # ルーティング（wiki / pages / search / category / tag / graph / og / api / 404 / robots）
+│   ├── pages/                  # ルーティング（wiki / talk / pages / search / category / tag / graph / og / api / 404 / robots）
 │   ├── scripts/                # クライアントサイドの動作スクリプト（テーマ、サイドバー、目次、グラフ描画等）
-│   ├── site.config.ts          # サイト基本設定（URL、ベースパス、開始年）
+│   ├── site.config.ts          # サイト基本設定（URL、ベースパス、開始年、トーク表示、コメント）
 │   └── styles/                 # グローバルCSS、テーマ変数
 ├── astro.config.ts             # Astro全体の統合設定
 ├── postcss.config.cjs          # PostCSS設定（カスタムメディアと寸法変数の注入）
@@ -61,7 +65,10 @@
 | `npm run build` | 本番用静的サイトのビルド (`dist/` ディレクトリに出力されます) |
 | `npm run preview` | ビルドされた静的ファイルをローカルでプレビュー起動 |
 | `npm run check` | TypeScript の型チェックを実行 |
+| `npm run check:content` | コンテンツ検査（危険構文・stableId・トーク対応付け。`build` の前にも自動実行） |
 | `npm test` | ユニットテストを実行 |
+| `npm run assign-stable-ids` | `stableId` が無い記事に UUID を付与（既存値は上書きしない） |
+| `npm run check:stable-id` | `stableId` の差分不変性検査（引数にマージベース等の ref） |
 
 ---
 

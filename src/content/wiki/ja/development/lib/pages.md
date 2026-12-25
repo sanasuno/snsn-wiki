@@ -5,7 +5,7 @@ order: 3
 aliases: [pages.ts]
 tags: [ルーティング]
 date: 2026-10-23
-updated: 2026-12-07
+updated: 2026-12-25
 stableId: e65c1a5c-6604-4883-808b-fed3c8c08f60
 ---
 `@lib/pages.ts` は、ページルーティング関連のライブラリです。
@@ -15,7 +15,7 @@ stableId: e65c1a5c-6604-4883-808b-fed3c8c08f60
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { defaultLocale } from '@i18n/i18n.config';
 import { locales, type Locale } from '@lib/i18n';
-import { getLocale, getNormalizedSlug, normalizeSlugLike } from '@lib/path';
+import { getLocale, getNormalizedSlug, getParentSlug, normalizeSlugLike } from '@lib/path';
 ```
 
 ## ResolvedWikiPage
@@ -144,16 +144,15 @@ normalizedIdOwners.get(normalizedId)!.add(page.id);
 ```ts
 for (const page of wikiPages) {
     if (!page.data.isSubpage) continue;
-    const locale = getLocale(page.id);
-    const parentSlug = getNormalizedSlug(page.id.split('/').slice(0, -1).join('/'));
-    if (!pagesBySlugLocale.get(parentSlug)?.[locale]) {
+    // 親はどれかのロケールにあればよい（他ロケールは fallback ページになる）
+    if (!pagesBySlugLocale.has(getParentSlug(page.id))) {
         throw new Error(`[wiki routing] Parent page not found for subpage: ${page.id}`);
     }
 }
 ```
 1. サブページフラグが設定されているか検証します。サブページでなければこのループ処理を終了し、次に進みます。
 2. ID の最後の階層を取り除き、正規化したものを親ページのスラッグとします。
-3. `pagesBySlugLocale` に親ページのスラッグが登録されていなければ、エラーをスローします。
+3. 親ページがどのロケールにも存在しなければ、エラーをスローします（他ロケールではフォールバック表示になるため、同一ロケールにある必要はありません）。
 
 ### 衝突検知
 `normalizedIdOwners`に登録したすべての正規化 ID について、正規化前の ID の登録数を検証します。登録数が1より多ければ衝突とみなし、エラーをスローします。
@@ -285,3 +284,16 @@ export async function findPageBySlug(slug: string, locale: Locale) {
 1. 公開済み記事を取得します。
 2. 指定ロケールを優先し、スラッグのロケールを1つに絞ります。
 3. スラッグが一致する記事を検索し、返します。存在しなければ `undefined` になります。
+## getCategoryId()
+カテゴリ導出に使うページIDを返す関数です。サブページは親ページのIDを使います（親もサブページなら再帰します）。カテゴリ表示・検索インデックス・グラフデータのカテゴリは、ページIDそのものではなくこの関数の結果から導出します。
+
+```ts
+export function getCategoryId(page: CollectionEntry<'wiki'>, pages: CollectionEntry<'wiki'>[]): string
+```
+
+## getSubpages()
+直下のサブページを `order` → タイトル順で返す関数です。[[メインコンテンツ]] のサブページ一覧で使います。
+
+```ts
+export function getSubpages(parentId: string, pages: CollectionEntry<'wiki'>[], locale: Locale): CollectionEntry<'wiki'>[]
+```

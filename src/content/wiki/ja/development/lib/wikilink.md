@@ -5,7 +5,7 @@ order: 7
 aliases: [wikilink.ts]
 tags: [ウィキページ, スラッグ]
 date: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-25
 stableId: 02a23d38-8410-4052-a966-7339b96e5e41
 ---
 `@lib/wikilink.ts` は、本文中のウィキリンク記法を HTML リンクに変換する Sätteri mdast プラグインと、グラフ生成用のリンク抽出を提供するライブラリです。
@@ -59,7 +59,7 @@ function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs:
 本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を重複なしで返す関数です。グラフデータ生成（[[graph.data.ts]]）で使います。
 
 ```ts
-export function extractWikiLinks(body: string, isMdx: boolean, slugs: Set<string>, slugMap: Record<string, string>): string[] {
+export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): string[] {
     const found = new Set<string>();
     const pattern = new RegExp(wikilinkPattern, 'g');
     const visit = (node: Nodes) => {
@@ -85,7 +85,7 @@ export function extractWikiLinks(body: string, isMdx: boolean, slugs: Set<string
 ウィキリンクを HTML リンクに変換する Sätteri mdast プラグインです。[[astro.config.ts]] の `markdown.processor` に登録されています。
 
 ```ts
-export function remarkWikiLinks(options: { base?: string } = {}): MdastPluginDefinition {
+export function remarkWikiLinks(options: { base?: string; locale?: string } = {}): MdastPluginDefinition {
     const base = options.base?.replace(/\/$/, '') ?? '';
     return {
         name: 'remark-wiki-links',
@@ -94,8 +94,11 @@ export function remarkWikiLinks(options: { base?: string } = {}): MdastPluginDef
             if (parent && (parent.type === 'link' || parent.type === 'linkReference')) return; // ネスト防止
 
             const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
-            const rawLocale = filePath.match(/src[\/]content[\/]wiki[\/]([^\/]+)/)?.[1];
-            const currentLocale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+            const rawLocale = filePath.match(/src[\/]content[\/](?:wiki|talk)[\/]([^\/]+)/)?.[1];
+            // トーク投稿などファイルに紐付かない Markdown では locale を明示する
+            const currentLocale = isLocale(options.locale)
+                ? options.locale
+                : isLocale(rawLocale) ? rawLocale : defaultLocale;
 
             const { map: slugMap, slugs } = buildCache();
             // ...（後述）
@@ -104,7 +107,7 @@ export function remarkWikiLinks(options: { base?: string } = {}): MdastPluginDef
 }
 ```
 1. テキストノードの親がリンク要素の場合は何もしません（リンクのネスト防止）。
-2. 現在のロケールは、処理中ファイルのパス（`src/content/wiki/<locale>/...`）から判定します。判定できない場合はデフォルトロケールを使います。
+2. 現在のロケールは、`options.locale` が指定されればそれを、なければ処理中ファイルのパス（`src/content/wiki/<locale>/...` または `src/content/talk/<locale>/...`）から判定します。判定できない場合はデフォルトロケールを使います。トーク投稿本文（[[トークライブラリ]]）のようにファイルに紐付かない Markdown では `locale` を明示します。
 3. <code>[[slug.ts#buildCache|buildCache()]]</code> でスラッグマップとスラッグ集合を取得します。
 
 マッチごとの置換処理は次のとおりです。
