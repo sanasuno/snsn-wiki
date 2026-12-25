@@ -9,6 +9,7 @@ import { setUpToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
 import { localizeFallbackLinks } from '@scripts/fallbackLinks';
 import { setupHeaderSearch } from '@scripts/headerSearch';
+import { setupCodeBlockCopy } from '@scripts/codeBlock';
 
 themeToggle();
 sidebarToggle();
@@ -19,3 +20,4 @@ setUpToc();
 setupSubpanelDrawer();
 localizeFallbackLinks();
 setupHeaderSearch();
+setupCodeBlockCopy();

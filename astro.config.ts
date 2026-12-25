@@ -11,6 +11,7 @@ import { translations, defaultLocale } from './src/i18n/i18n.config';
 
 import { remarkWikiLinks } from './src/lib/wikilink';
 import { sanitizeRawHtml } from './src/lib/sanitize';
+import { codeBlockHeader } from './src/lib/code-block';
 import { buildCache, resetCache } from './src/lib/slug';
 
 import { satteri } from '@astrojs/markdown-satteri';
@@ -92,7 +93,10 @@ export default defineConfig({
             ],
             // 生HTMLを要素化して許可リストで濾す（保存型XSS対策）
             hastPlugins: [
-                sanitizeRawHtml(),
+                ...sanitizeRawHtml(),
+                // コードブロックの言語名＋コピーボタン（button を落とす
+                // サニタイザの後段に置く）
+                codeBlockHeader(),
             ],
             features: {
                 rawHtml: true,

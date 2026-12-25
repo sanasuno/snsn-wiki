@@ -69,6 +69,10 @@ export const en = {
     'talk.create': 'To start a discussion, create the following file. You can also create it from the editorial discussion collection in the CMS.',
     'talk.resolved': 'Resolved',
     'talk.posts': '{count} posts',
+
+    'code.copy': 'Copy',
+    'code.copied': 'Copied',
+    'code.copyFailed': 'Copy failed',
     
     'subpanel.open': 'Open table of contents',
     'subpanel.close': 'Close table of contents',

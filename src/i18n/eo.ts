@@ -70,6 +70,10 @@ export const eo = {
     'talk.create': 'Por komenci diskuton, kreu la sekvan dosieron. Vi ankaŭ povas krei ĝin el la kolekto de redakta diskuto en la CMS.',
     'talk.resolved': 'Solvita',
     'talk.posts': '{count} afiŝoj',
+
+    'code.copy': 'Kopii',
+    'code.copied': 'Kopiita',
+    'code.copyFailed': 'Kopiado malsukcesis',
     
     'subpanel.open': 'Malfermi enhavtabelon',
     'subpanel.close': 'Fermi enhavtabelon',

@@ -70,6 +70,10 @@ export const ja = {
     'talk.create': '議論を始めるには、次のファイルを新規作成してください。CMSの「編集議論」コレクションからも作成できます。',
     'talk.resolved': '解決済み',
     'talk.posts': '{count}件の投稿',
+
+    'code.copy': 'コピー',
+    'code.copied': 'コピーしました',
+    'code.copyFailed': 'コピーに失敗しました',
     
     'subpanel.open': '目次を開く',
     'subpanel.close': '目次を閉じる',

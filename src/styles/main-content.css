@@ -394,6 +394,91 @@ code {
     font-size: inherit;
 }
 
+/* コードブロックのヘッダー（言語名＋コピーボタン）。
+   構造は @lib/code-block がビルド時に付け、ボタンは @scripts/codeBlock が
+   有効化（.is-ready）するまで隠す。トーク投稿内のコードブロックにも効くよう
+   .article-content の外にも置く。 */
+.code-block {
+    display: flex;
+    flex-direction: column;
+    margin: 1.25em 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.code-block pre {
+    overflow-x: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 1em;
+    background: var(--color-bg-code);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    font-family: var(--font-mono);
+}
+
+.code-block pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    font-family: inherit;
+}
+
+/* wrapNode の都合で DOM 上は pre の後ろにあるため order で上へ回す */
+.code-block-header {
+    order: -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 2em;
+    padding: 2px 6px 2px 1em;
+    background: var(--color-bg-secondary);
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* 言語名が無くボタンも有効化されていない（JS無効）場合はヘッダーごと隠す */
+.code-block:not(.has-lang):not(.is-ready) .code-block-header {
+    display: none;
+}
+
+.code-block-lang {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.code-block-copy {
+    display: none;
+    margin-left: auto;
+    padding: 2px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.code-block.is-ready .code-block-copy {
+    display: inline-block;
+}
+
+.code-block-copy:hover {
+    background: var(--color-bg-hover);
+    border-color: var(--color-border-hover);
+}
+
+.code-block-copy.is-copied {
+    color: var(--color-accent-text);
+    border-color: var(--color-accent);
+}
+
 .article-content table {
     border-collapse: collapse;
     margin: 1.25em 0;

@@ -114,7 +114,10 @@ const graphPageId = type === 'wiki' ? id : undefined;
 const hasSubpanel = showSubpanel && (hasToc || graphPageId !== undefined);
 ---
 <!DOCTYPE html>
-<html lang={locale} data-lang={locale}>
+<html lang={locale} data-lang={locale}
+    data-copy-label={t('code.copy', locale)}
+    data-copied-label={t('code.copied', locale)}
+    data-copy-failed-label={t('code.copyFailed', locale)}>
     <head prefix={ogPrefix}>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">

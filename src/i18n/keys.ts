@@ -67,6 +67,10 @@ export const structuralKeys = [
     'talk.create',
     'talk.resolved',
     'talk.posts',
+
+    'code.copy',
+    'code.copied',
+    'code.copyFailed',
     
     'subpanel.open',
     'subpanel.close',

@@ -61,12 +61,13 @@ function withTsExtension(file) {
 | `tests/recent.test.ts` | [[recent.ts]] の最近の更新抽出（updated優先・日付なし除外・同日タイトル順・件数制限） | 4 |
 | `tests/sanitize.test.ts` | `src/lib/sanitize.ts` の生HTMLサニタイズと `scripts/check-content.mjs` の危険構文検出（XSS回帰） | 15 |
 | `tests/code-theme.test.ts` | コードブロックの二重テーマCSSが Sätteri 出力（`pre[data-language]`）に一致すること | 2 |
+| `tests/code-block.test.ts` | [[コードブロック]] の言語名変換・ヘッダー付与・サニタイザとの順序 | 5 |
 | `tests/fontawesome-subset.test.ts` | `src/` で使う Font Awesome アイコン・ユーティリティがサブセットCSSにすべてあること | 2 |
 | `tests/comments.test.ts` | [[コメントライブラリ]] の設定検証・対応付けキー・言語フォールバック | 10 |
 | `tests/stable-id.test.ts` | `scripts/stable-id-lib.mjs` の付与・重複/廃止ID検査・差分不変性 | 17 |
 | `tests/talk.test.ts` | [[トークライブラリ]] の対応付け・集計・投稿描画と、check-content のトーク検査 | 15 |
 
-合計117件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
+合計122件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
 
 ## テストの追加
 1. `tests/` に `*.test.ts` を置きます。import は通常のコードと同じエイリアス（`@lib/...`）が使えます。
