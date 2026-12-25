@@ -32,7 +32,7 @@ interface Props {
     description?: string;
     locale?: Locale;
     alternateLinks?: { locale: Locale; href: string }[];
-    type: 'home' | 'wiki' | 'category' | 'tag' | 'list' | 'other';
+    type: 'home' | 'wiki' | 'talk' | 'category' | 'tag' | 'list' | 'other';
     isFallback?: boolean;
     fallbackLocale?: Locale;
     switchLinks?: { locale: Locale; href: string }[];
@@ -82,9 +82,11 @@ const currentPath = getCurrentPath(Astro.url);
 const canonicalUrl = new URL(canonicalHref ?? currentPath, Astro.url).href;
 
 // OGP 用スラッグ
-const ogSlug = currentPath.startsWith(wikiBaseUrl)
+const ogSlug = type === 'wiki' && currentPath.startsWith(wikiBaseUrl)
     ? removeTrailingSlash(`${currentPath.slice(localeBaseUrl.length)}`)
-    : 'index';
+    : type === 'talk' && currentPath.startsWith(`${localeBaseUrl}talk/`)
+        ? removeTrailingSlash(`wiki/${currentPath.slice(`${localeBaseUrl}talk/`.length)}`)
+        : 'index';
 const ogImageUrl = new URL(`${localeBaseUrl}og/${ogSlug}.png`, Astro.url).href;
 
 // デフォルトの代替リンク

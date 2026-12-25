@@ -10,7 +10,7 @@ export const siteConfig = {
     basePath: '/', // 配信パス（サブディレクトリ配信する場合に記述します。不要なら '/' のままです）
     startYear: 2026, // サイト開始年、フッターの表示に利用します。
 
-    talkPage: false, // トークページの表示有無
+    talkPage: true, // トークページの表示有無
 
     // 任意コメント機能。既定は無効（コメント欄も外部scriptも一切出ません）。
     // GitHub を使う場合は giscus、それ以外は custom（各自用意）か無効のままにします。
