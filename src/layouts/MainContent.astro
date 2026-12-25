@@ -3,6 +3,7 @@
  * @layouts/MainContent.astro
  * メインコンテンツレイアウト
  */
+import { siteConfig } from '../../src/site.config';
 import { t, type Locale } from '@lib/i18n';
 import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl, getTalkUrl, getLocale, getNormalizedSlug, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
 import { findPageBySlug, getPublishedWikiPages, getCategoryId, getSubpages } from '@lib/pages';
@@ -175,7 +176,7 @@ const crumbIcons = {
                         </a>
                     </div>
                 )}
-                {talkHref && (
+                {siteConfig.talkPage && talkHref && (
                     <div class="page-meta-talk">
                         <a href={talkHref}>{talkLabel}</a>
                     </div>

@@ -6,6 +6,7 @@
  * 対応付けは記事の stableId で行うため、URL は記事の現在のスラッグに追随する。
  */
 import { render, type CollectionEntry } from 'astro:content';
+import { siteConfig } from '../../../site.config';
 import { locales, t, type Locale } from '@lib/i18n';
 import { resolveWikiPages } from '@lib/pages';
 import { getBaseUrl, getTalkUrl, getWikiUrl } from '@lib/path';
@@ -31,6 +32,7 @@ interface Props {
  * @returns パスとプロパティの配列
  */
 export async function getStaticPaths() {
+    if (!siteConfig.talkPage) return [];
     await validateTalkPages();
     const resolvedPages = await resolveWikiPages();
     const paths = [];
