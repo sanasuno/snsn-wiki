@@ -31,8 +31,8 @@ jobs:
               env:
                 # プロジェクトページ (https://<owner>.github.io/<repo>/) の場合。
                 # 独自ドメインを使う場合は SITE_URL をそのドメインにし、BASE_PATH は "/" にする。
-                SITE_URL: https://<owner>.github.io
-                BASE_PATH: /<repo>
+                SITE_URL: https://sanasuno.github.io
+                BASE_PATH: /snsn-wiki
             - uses: actions/upload-pages-artifact@v4
               with:
                 path: dist
