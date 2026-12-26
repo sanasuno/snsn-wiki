@@ -19,12 +19,6 @@ import '@styles/fontawesome-subset.css';
 import '@styles/theme.css';
 import '@styles/base.css';
 import '@styles/layout.css';
-import '@styles/header.css';
-import '@styles/sidebar.css';
-import '@styles/main-content.css';
-import '@styles/toc.css';
-import '@styles/minigraph.css';
-import '@styles/footer.css';
 import '@styles/custom.css';
 
 interface Props {
@@ -117,7 +111,11 @@ const hasSubpanel = showSubpanel && (hasToc || graphPageId !== undefined);
 <html lang={locale} data-lang={locale}
     data-copy-label={t('code.copy', locale)}
     data-copied-label={t('code.copied', locale)}
-    data-copy-failed-label={t('code.copyFailed', locale)}>
+    data-copy-failed-label={t('code.copyFailed', locale)}
+    data-lightbox-open-label={t('lightbox.open', locale)}
+    data-lightbox-close-label={t('lightbox.close', locale)}
+    data-lightbox-prev-label={t('lightbox.prev', locale)}
+    data-lightbox-next-label={t('lightbox.next', locale)}>
     <head prefix={ogPrefix}>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">

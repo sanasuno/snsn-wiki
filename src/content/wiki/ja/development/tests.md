@@ -4,7 +4,7 @@ description: ユニットテストの開発メモです。
 order: 7
 tags: [開発, テスト]
 date: 2026-12-07
-updated: 2026-12-25
+updated: 2026-12-26
 stableId: 97faefca-f69a-42c4-9934-6dfa7f160972
 ---
 `tests/` は、Node.js 標準の `node:test` によるユニットテストです。テストフレームワークの追加依存はなく、Node.js 22 の型ストリップで TypeScript のテストファイルを直接実行します。対象は原則として純関数に限ります。例外は `fontawesome-subset.test.ts` で、`src/` を走査して使用中の Font Awesome アイコンが生成物のサブセットCSSにすべて含まれることを固定します（再生成忘れの検出）。Astro に依存する処理の不整合は、[[CIとデプロイ]] のビルドで検出します。
@@ -62,12 +62,13 @@ function withTsExtension(file) {
 | `tests/sanitize.test.ts` | `src/lib/sanitize.ts` の生HTMLサニタイズと `scripts/check-content.mjs` の危険構文検出（XSS回帰） | 15 |
 | `tests/code-theme.test.ts` | コードブロックの二重テーマCSSが Sätteri 出力（`pre[data-language]`）に一致すること | 2 |
 | `tests/code-block.test.ts` | [[コードブロック]] の言語名変換・ヘッダー付与・サニタイザとの順序 | 5 |
+| `tests/lightbox.test.ts` | [[lightboxスクリプト]] の前後移動の循環・キャプション選択 | 2 |
 | `tests/fontawesome-subset.test.ts` | `src/` で使う Font Awesome アイコン・ユーティリティがサブセットCSSにすべてあること | 2 |
 | `tests/comments.test.ts` | [[コメントライブラリ]] の設定検証・対応付けキー・言語フォールバック | 10 |
 | `tests/stable-id.test.ts` | `scripts/stable-id-lib.mjs` の付与・重複/廃止ID検査・差分不変性 | 17 |
 | `tests/talk.test.ts` | [[トークライブラリ]] の対応付け・集計・投稿描画と、check-content のトーク検査 | 15 |
 
-合計122件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
+合計124件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
 
 ## テストの追加
 1. `tests/` に `*.test.ts` を置きます。import は通常のコードと同じエイリアス（`@lib/...`）が使えます。

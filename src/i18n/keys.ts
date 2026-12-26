@@ -71,6 +71,11 @@ export const structuralKeys = [
     'code.copy',
     'code.copied',
     'code.copyFailed',
+
+    'lightbox.open',
+    'lightbox.close',
+    'lightbox.prev',
+    'lightbox.next',
     
     'subpanel.open',
     'subpanel.close',

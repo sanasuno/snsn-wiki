@@ -74,6 +74,11 @@ export const eo = {
     'code.copy': 'Kopii',
     'code.copied': 'Kopiita',
     'code.copyFailed': 'Kopiado malsukcesis',
+
+    'lightbox.open': 'Pligrandigi bildon',
+    'lightbox.close': 'Fermi',
+    'lightbox.prev': 'Antaŭa bildo',
+    'lightbox.next': 'Sekva bildo',
     
     'subpanel.open': 'Malfermi enhavtabelon',
     'subpanel.close': 'Fermi enhavtabelon',

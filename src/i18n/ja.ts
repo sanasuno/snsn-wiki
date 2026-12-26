@@ -74,6 +74,11 @@ export const ja = {
     'code.copy': 'コピー',
     'code.copied': 'コピーしました',
     'code.copyFailed': 'コピーに失敗しました',
+
+    'lightbox.open': '画像を拡大表示',
+    'lightbox.close': '閉じる',
+    'lightbox.prev': '前の画像',
+    'lightbox.next': '次の画像',
     
     'subpanel.open': '目次を開く',
     'subpanel.close': '目次を閉じる',

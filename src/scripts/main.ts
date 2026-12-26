@@ -10,6 +10,7 @@ import { setupSubpanelDrawer } from '@scripts/subpanel';
 import { localizeFallbackLinks } from '@scripts/fallbackLinks';
 import { setupHeaderSearch } from '@scripts/headerSearch';
 import { setupCodeBlockCopy } from '@scripts/codeBlock';
+import { setupLightbox } from '@scripts/lightbox';
 
 themeToggle();
 sidebarToggle();
@@ -21,3 +22,4 @@ setupSubpanelDrawer();
 localizeFallbackLinks();
 setupHeaderSearch();
 setupCodeBlockCopy();
+setupLightbox();

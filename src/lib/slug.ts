@@ -54,6 +54,13 @@ function getDirLatestMtime(dir: string): number {
 
 const depth = (s:string) => s.split('/').length;
 
+/**
+ * スラッグマップに登録する関数
+ * @param map スラッグマップ
+ * @param key キー
+ * @param slug スラッグ
+ * @returns 
+ */
 function register(map: SlugMap, key: string, slug: string): void {
     if (!key) return;
     if (Object.hasOwn(map, key) && map[key] !== slug) {

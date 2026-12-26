@@ -73,6 +73,11 @@ export const en = {
     'code.copy': 'Copy',
     'code.copied': 'Copied',
     'code.copyFailed': 'Copy failed',
+
+    'lightbox.open': 'Enlarge image',
+    'lightbox.close': 'Close',
+    'lightbox.prev': 'Previous image',
+    'lightbox.next': 'Next image',
     
     'subpanel.open': 'Open table of contents',
     'subpanel.close': 'Close table of contents',
