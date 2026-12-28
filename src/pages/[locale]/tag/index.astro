@@ -55,9 +55,6 @@ const alternateLinks = locales.map((loc) => ({
                                 {pages.length} {t('count.pages', locale)}
                             </div>
                         </div>
-                        <ul class="listpage-item-list">
-                            {[...pages].sort((a, b) => a.data.title.localeCompare(b.data.title, locale)).map((page) => <ListPageItem page={page} locale={locale} /> )}
-                        </ul>
                     </li>
                 )
             })}

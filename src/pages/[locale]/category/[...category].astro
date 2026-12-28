@@ -108,9 +108,6 @@ const alternateLinks = locales.map((loc) => ({
                                 {child.pages.length} {t('count.pages', locale)}
                             </div>
                         </div>
-                        <ul class="listpage-item-list">
-                            {child.pages.map((page) => <ListPageItem page={page} locale={locale} />)}
-                        </ul>
                     </li>
                 ))}
             </ul>
@@ -118,12 +115,6 @@ const alternateLinks = locales.map((loc) => ({
         {directPages.length > 0 && (
             <section class="listpage-section">
                 <div class="listpage-section-header">
-                    <div class="listpage-section-title">
-                        <h2>
-                            <i class="fas fa-folder-open" aria-hidden="true"></i> 
-                            {t('categorypage.directpages', locale)}
-                        </h2>
-                    </div>
                     <div class="listpage-section-count">
                         {directPages.length} {t('count.pages', locale)}
                     </div>
