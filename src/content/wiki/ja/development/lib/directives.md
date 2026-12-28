@@ -20,6 +20,7 @@ stableId: 1d8f3786-2a5f-49aa-962e-1d24f0d5f4ae
 | `:kbd[Ctrl+Shift+P]` | インライン | `directives/inline.ts` | [[キー表示]] |
 | `:ps[×]` `:xb[A]` `:ns[A]` | インライン | `directives/inline.ts` | [[コントローラーボタン]] |
 | `:color[テキスト]{keyword="fire"}` | インライン | `directives/inline.ts` | [[キーワード色付け]] |
+| `:ruby[漢字]{rt="かんじ"}` | インライン | `directives/inline.ts` | [[ルビ表示]] |
 
 共通部品（mdastノード生成・属性検証・ラベル判定）は `directives/mdast.ts`、振り分けは `directives/index.ts` です。include の再帰描画に必要な `remarkDirectives` 本体は、循環importを避けるため index から注入します。描画パイプライン全体（[[ウィキリンク]]・サニタイズ・コードブロックヘッダーとの順序）は `@lib/markdown-pipeline.ts` が定義します。
 
@@ -30,7 +31,7 @@ stableId: 1d8f3786-2a5f-49aa-962e-1d24f0d5f4ae
 - 検索インデックスでは記法の構造部分（記法名・属性）だけを除去し、ラベルと本文は残します（[[検索ライブラリ]]）。コードブロック内の記法引用は文字として残ります。
 
 ## 使用例
-キー表示 :kbd[Ctrl+Shift+P]、コントローラーボタン :ps[×] :xb[A] :ns[A]、色付け :color[炎属性]{keyword="fire"} のようにインラインで使えます。
+キー表示 :kbd[Ctrl+Shift+P]、コントローラーボタン :ps[×] :xb[A] :ns[A]、色付け :color[炎属性]{keyword="fire"}、ルビ :ruby[漢字]{rt="かんじ"} のようにインラインで使えます。
 
 :::infobox[使用例]
 - 種別: infobox

@@ -1,0 +1,5 @@
+/* ルビ表示（@components/Ruby.astro と記事内 :ruby 記法で共通） */
+ruby rt {
+    font-size: 0.5em;
+    line-height: 1;
+}

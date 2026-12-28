@@ -424,3 +424,22 @@ describe('remarkDirectives（未知インラインディレクティブの復元
         assert.match(render('node:test（[[テスト]]）'), /node:test（\[\[テスト\]\]）/);
     });
 });
+
+describe('remarkDirectives（:ruby 記法）', () => {
+    it('ルビに変換する（rp括弧付き）', () => {
+        const html = render('これは:ruby[漢字]{rt="かんじ"}です');
+        assert.match(
+            html,
+            /<ruby>漢字<rp>\(<\/rp><rt>かんじ<\/rt><rp>\)<\/rp><\/ruby>/
+        );
+    });
+
+    it('rt必須・空の親文字・未知の属性はエラーになる', () => {
+        assert.throws(() => render(':ruby[漢字]'), /rt is required/);
+        assert.throws(() => render(':ruby[]{rt="かんじ"}'), /must not be empty/);
+        assert.throws(
+            () => render(':ruby[漢字]{rt="かんじ" foo="y"}'),
+            /unknown attribute/
+        );
+    });
+});

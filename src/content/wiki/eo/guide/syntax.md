@@ -83,6 +83,9 @@ Dekstra kolumno
 ::::
 ```
 
+## Rubia teksto
+Vi povas aldoni legadojn kiel :ruby[漢字]{rt="かんじ"}. Skribu ĝin kiel `:ruby[漢字]{rt="かんじ"}`.
+
 ## Datumdosieroj
 JSON-dosieroj en `src/data/` servas kiel datumfontoj por infoboxoj, ŝlosilvorta kolorigado kaj similaj funkcioj. Ili legiĝas ĉe konstruo; mankantaj dosieroj aŭ rompitaj JSON estas konstruaj eraroj.
 

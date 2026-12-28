@@ -28,6 +28,7 @@
  *   :kbd[Ctrl+Shift+P]                 キー表示（@lib/kbd）
  *   :ps[×] :xb[A] :ns[A]               コントローラーボタン（@lib/controller）
  *   :color[テキスト]{keyword="fire"}   キーワード色付け（@lib/keyword-color）
+ *   :ruby[漢字]{rt="かんじ"}            ルビ表示
  *   ::::tabs / :::tab[ラベル]          タブ表示（初期化は @scripts/tabs）
  *   ::::columns{cols=2} / :::col       カラムレイアウト
  *
@@ -42,7 +43,7 @@ import { isLocale, locales, resolveLocale, localeFromContentPath } from '../loca
 import { text } from './mdast';
 import { parseDirective, buildInfobox } from './infobox';
 import { buildTabs, buildColumns } from './layout';
-import { buildKbd, buildColor, buildControllerButton, CONTROLLER_DIRECTIVES } from './inline';
+import { buildKbd, buildColor, buildControllerButton, buildRuby, CONTROLLER_DIRECTIVES } from './inline';
 import { renderIncludeHtml as renderIncludeHtmlWith } from './include';
 
 /** 属性文字列（`bar=1 baz #id .cls`）を属性レコードに直す（復元候補の照合用） */
@@ -223,6 +224,13 @@ export function remarkDirectives(
                         base,
                         locale
                     ) as never
+                );
+                return;
+            }
+            if (node.name === 'ruby') {
+                ctx.replaceNode(
+                    node,
+                    buildRuby(ctx.textContent(node as never), node.attributes ?? {}) as never
                 );
                 return;
             }

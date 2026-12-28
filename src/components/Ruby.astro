@@ -1,0 +1,18 @@
+---
+/**
+ * @components/Ruby.astro
+ * ルビ表示。記事本文では :ruby[漢字]{rt="かんじ"} 記法（@lib/directives）を使う。
+ * 見た目は @styles/ruby.css で共通。
+ */
+interface Props {
+    /** ルビ（読み） */
+    rt: string;
+    /** 親文字。省略時はスロットを使う */
+    text?: string;
+}
+const { rt, text } = Astro.props;
+if (!rt?.trim()) {
+    throw new Error('[ruby] rt is required');
+}
+---
+<ruby>{text ?? <slot />}<rp>(</rp><rt>{rt}</rt><rp>)</rp></ruby>

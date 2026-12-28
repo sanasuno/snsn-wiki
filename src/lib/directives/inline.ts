@@ -1,6 +1,6 @@
 /**
  * @lib/directives/inline.ts
- * インライン記法（:kbd / :color / :ps 等）の変換
+ * インライン記法（:kbd / :color / :ps / :ruby 等）の変換
  * ※ astro.config.ts から読み込まれるため、エイリアス import 禁止
  */
 import { buildCache } from '../slug';
@@ -141,3 +141,32 @@ export function buildControllerButton(platform: ControllerPlatform, button: stri
     };
 }
 
+
+/**
+ * :ruby[漢字]{rt="かんじ"} をルビ表示に変換する。
+ * ルビ非対応環境向けに rp の括弧も付ける。
+ */
+export function buildRuby(
+    baseText: string,
+    attrs: Record<string, string | null | undefined>
+): MdNode {
+    for (const key of Object.keys(attrs)) {
+        if (key !== 'rt') {
+            throw new Error(`[ruby] unknown attribute "${key}" (allowed: rt)`);
+        }
+    }
+    const base = baseText.trim();
+    const rt = attrs.rt?.trim();
+    if (!base) {
+        throw new Error('[ruby] :ruby[...] must not be empty');
+    }
+    if (!rt) {
+        throw new Error('[ruby] rt is required: :ruby[漢字]{rt="かんじ"}');
+    }
+    return element('ruby', '', [
+        text(base),
+        element('rp', '', [text('(')]),
+        element('rt', '', [text(rt)]),
+        element('rp', '', [text(')')]),
+    ]);
+}

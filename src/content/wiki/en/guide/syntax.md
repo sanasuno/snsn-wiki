@@ -83,6 +83,9 @@ Right column
 ::::
 ```
 
+## Ruby text
+You can add readings like :ruby[漢字]{rt="かんじ"}. Write it as `:ruby[漢字]{rt="かんじ"}`.
+
 ## Data files
 JSON files in `src/data/` serve as data sources for infoboxes, keyword coloring, and similar features. They are read at build time; missing files or broken JSON are build errors.
 
