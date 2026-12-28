@@ -32,7 +32,7 @@ import Minigraph from '@layouts/Minigraph.astro';
 Layout components.
 
 ```ts
-import '@styles/fontawesome-subset.css';
+import '@styles/index.css';
 ```
 The Font Awesome subset CSS. It contains only the 34 kinds of icons in use and the utilities (`fa-fw` / `fa-spin`). Generation is done with `scripts/subset-fontawesome.py`. After adding an icon or utility, run the following at the repository root and replace the generated files (`src/styles/fontawesome-subset.css` and the woff2 files in `src/assets/fonts/`).
 ```sh
@@ -40,18 +40,9 @@ python3 scripts/subset-fontawesome.py . .
 ```
 
 ```ts
-import '@styles/theme.css';
-import '@styles/base.css';
-import '@styles/layout.css';
-import '@styles/header.css';
-import '@styles/sidebar.css';
-import '@styles/main-content.css';
-import '@styles/toc.css';
-import '@styles/minigraph.css';
-import '@styles/footer.css';
-import '@styles/custom.css';
+import '@styles/index.css';
 ```
-CSS split by role.
+The entry point for site-wide CSS. `src/styles/index.css` loads the role-split stylesheets (theme, base, syntax styles, custom.css) in order. Add new shared CSS there.
 
 ### Props
 The definition of the specification of the data available in `MainLayout`.

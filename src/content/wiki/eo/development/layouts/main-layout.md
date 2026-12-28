@@ -32,7 +32,7 @@ import Minigraph from '@layouts/Minigraph.astro';
 Aranĝaj komponantoj.
 
 ```ts
-import '@styles/fontawesome-subset.css';
+import '@styles/index.css';
 ```
 La subara CSS de Font Awesome. Ĝi enhavas nur la 34 specojn de piktogramoj en uzo kaj la utilaĵojn (`fa-fw` / `fa-spin`). Generado estas farata per `scripts/subset-fontawesome.py`. Post aldono de piktogramo aŭ utilaĵo, rulu la jenon ĉe la deponeja radiko kaj anstataŭigu la generitajn dosierojn (`src/styles/fontawesome-subset.css` kaj la woff2-dosierojn en `src/assets/fonts/`).
 ```sh
@@ -40,18 +40,9 @@ python3 scripts/subset-fontawesome.py . .
 ```
 
 ```ts
-import '@styles/theme.css';
-import '@styles/base.css';
-import '@styles/layout.css';
-import '@styles/header.css';
-import '@styles/sidebar.css';
-import '@styles/main-content.css';
-import '@styles/toc.css';
-import '@styles/minigraph.css';
-import '@styles/footer.css';
-import '@styles/custom.css';
+import '@styles/index.css';
 ```
-CSS dividita laŭ rolo.
+La enirejo por tutpaĝa CSS. `src/styles/index.css` ŝargas la laŭrolajn stilfoliojn (temo, bazo, sintaksaj stiloj, custom.css) laŭorde. Aldonu novan komunan CSS tien.
 
 ### Props
 La difino de la specifo de la datumoj haveblaj en `MainLayout`.

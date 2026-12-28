@@ -32,7 +32,7 @@ import Minigraph from '@layouts/Minigraph.astro';
 レイアウトコンポーネントです。
 
 ```ts
-import '@styles/fontawesome-subset.css';
+import '@styles/index.css';
 ```
 Font Awesome のサブセット CSS です。使用中の34種のアイコンとユーティリティ（`fa-fw` / `fa-spin`）だけを含みます。生成は `scripts/subset-fontawesome.py` で行います。アイコンやユーティリティを追加したら、リポジトリのルートで次を実行して生成物（`src/styles/fontawesome-subset.css` と `src/assets/fonts/` の woff2）を差し替えてください。
 ```sh
@@ -40,18 +40,9 @@ python3 scripts/subset-fontawesome.py . .
 ```
 
 ```ts
-import '@styles/theme.css';
-import '@styles/base.css';
-import '@styles/layout.css';
-import '@styles/header.css';
-import '@styles/sidebar.css';
-import '@styles/main-content.css';
-import '@styles/toc.css';
-import '@styles/minigraph.css';
-import '@styles/footer.css';
-import '@styles/custom.css';
+import '@styles/index.css';
 ```
-役割ごとに分割した CSS です。
+全ページ共通CSSの入口です。役割ごとに分割したCSS（テーマ・土台・各記法・custom.css等）を `src/styles/index.css` が順序付きで読み込みます。新しい共通CSSはそこへ1行足します。
 
 ### Props
 `MainLayout` で利用できるデータの仕様の定義です。

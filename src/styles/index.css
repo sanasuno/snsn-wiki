@@ -1,0 +1,21 @@
+/**
+ * 全ページ共通CSSの入口。MainLayout.astro はこれだけを読み込む。
+ * 新しい共通CSSはここへ1行足す（順序が優先順位になるため、
+ * テーマ・土台を先に、カスタム用 custom.css を最後に保つ）。
+ */
+@import './fontawesome-subset.css';
+@import './theme.css';
+@import './base.css';
+@import './layout.css';
+@import './infobox.css';
+@import './kbd.css';
+@import './controller.css';
+@import './include.css';
+@import './keyword-color.css';
+@import './tabs.css';
+@import './columns.css';
+@import './ruby.css';
+@import './navbox.css';
+
+
+@import './custom.css';
