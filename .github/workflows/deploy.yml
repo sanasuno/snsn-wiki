@@ -33,7 +33,7 @@ jobs:
                 # 独自ドメインを使う場合は SITE_URL をそのドメインにし、BASE_PATH は "/" にする。
                 SITE_URL: https://sanasuno.github.io
                 BASE_PATH: /snsn-wiki
-            - uses: actions/upload-pages-artifact@v4
+            - uses: actions/upload-pages-artifact@v5
               with:
                 path: dist
     deploy:
