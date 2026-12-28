@@ -1,0 +1,75 @@
+---
+/**
+ * @components/Color.astro
+ * キーワード色付け。記事本文では :color[テキスト]{keyword="fire"} 記法
+ * （@lib/directives）を使う。テーブルは src/data/keyword-colors.json、
+ * 色クラスは @styles/keyword-color.css。
+ */
+import { getKeywordColor, searchTextForKeyword, isHexColor } from '@lib/keyword-color';
+import { resolveWikiTarget, wikiHref } from '@lib/wikilink';
+import { buildCache } from '@lib/slug';
+import { getBaseUrl } from '@lib/path';
+import { defaultLocale } from '@i18n/i18n.config';
+
+interface Props {
+    /** 明示的なキーワード、または "#rrggbb" 形式の直接カラー指定。省略時は text から自動検索 */
+    keyword?: string;
+    /** 表示するテキスト（スロットを使う場合は keyword 必須） */
+    text?: string;
+    /** リンク先。true なら text 自体を記事名として解決する */
+    link?: string | boolean;
+    /** true の場合、太字にしない */
+    nobold?: boolean;
+    locale?: string;
+}
+
+const { keyword, text, link, nobold = false, locale = defaultLocale } = Astro.props;
+
+let className: string | null = null;
+let style: string | undefined;
+if (keyword) {
+    if (keyword.startsWith('#')) {
+        if (!isHexColor(keyword)) {
+            throw new Error(`[color] invalid hex color: "${keyword}"`);
+        }
+        style = `color:${keyword}`;
+    } else {
+        className = getKeywordColor(keyword);
+        if (!className) {
+            throw new Error(
+                `[color] unknown keyword: "${keyword}" (see src/data/keyword-colors.json)`
+            );
+        }
+    }
+} else if (text) {
+    className = searchTextForKeyword(text);
+} else {
+    throw new Error('[color] keyword is required when text is omitted (slot content)');
+}
+
+const classes = ['kw', ...(className ? [className] : []), ...(nobold ? [] : ['kw-bold'])];
+
+let href: string | undefined;
+if (link !== undefined && link !== false) {
+    const target = (link === true ? (text ?? '') : link).trim();
+    if (!target) {
+        throw new Error('[color] link target is empty');
+    }
+    if (/^https?:\/\//.test(target)) {
+        href = target;
+    } else if (/^[a-z][a-z0-9+.-]*:/i.test(target)) {
+        throw new Error(`[color] unsupported link scheme: "${target}"`);
+    } else {
+        const { map, slugs } = buildCache();
+        const resolved = resolveWikiTarget(target, map, slugs);
+        href = wikiHref(resolved.slug, locale, getBaseUrl().replace(/\/$/, ''));
+        classes.push('wikilink');
+        if (!resolved.exists) classes.push('wikilink-missing');
+    }
+}
+---
+{href ? (
+    <a class:list={classes} href={href} style={style}>{text ?? <slot />}</a>
+) : (
+    <span class:list={classes} style={style}>{text ?? <slot />}</span>
+)}

@@ -233,3 +233,38 @@ describe('remarkDirectives（::include 記法）', () => {
         );
     });
 });
+
+describe('remarkDirectives（:color 記法）', () => {
+    it('keyword指定で色クラスが付く', () => {
+        const html = render(':color[炎属性]{keyword="fire"}');
+        assert.match(html, /<span class="kw kw-fire kw-bold">炎属性<\/span>/);
+    });
+
+    it('keyword省略時はテキストから自動検索する', () => {
+        assert.match(render(':color[氷属性]'), /class="kw kw-ice kw-bold"/);
+        assert.match(render(':color[無属性]'), /class="kw kw-bold"/);
+    });
+
+    it('直接カラー指定と nobold', () => {
+        const html = render(':color[赤]{keyword="#ff0000" nobold}');
+        assert.match(html, /<span class="kw" style="color:#ff0000">赤<\/span>/);
+    });
+
+    it('link で記事リンクになる（値なしはテキスト自体がリンク先）', () => {
+        const html = render(':color[キー表示]{keyword="fire" link}');
+        assert.match(
+            html,
+            /<a class="kw kw-fire kw-bold wikilink" href="\/snsn-wiki\/ja\/wiki\/development\/lib\/kbd\/">キー表示<\/a>/
+        );
+    });
+
+    it('未知のキーワード・不正なカラー・危険なスキームはエラーになる', () => {
+        assert.throws(() => render(':color[x]{keyword="water"}'), /unknown keyword/);
+        assert.throws(() => render(':color[x]{keyword="#ff00"}'), /invalid hex color/);
+        assert.throws(
+            () => render(':color[x]{keyword="fire" link="javascript:alert(1)"}'),
+            /unsupported link scheme/
+        );
+        assert.throws(() => render(':color[x]{foo="y"}'), /unknown attribute/);
+    });
+});

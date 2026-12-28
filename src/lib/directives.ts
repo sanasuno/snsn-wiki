@@ -26,7 +26,13 @@
  */
 import { markdownToHtml, type MdastPluginDefinition } from 'satteri';
 import { fileURLToPath } from 'node:url';
-import { remarkWikiLinks } from './wikilink';
+import { remarkWikiLinks, resolveWikiTarget, wikiHref } from './wikilink';
+import { buildCache } from './slug';
+import {
+    getKeywordColor,
+    searchTextForKeyword,
+    isHexColor,
+} from './keyword-color';
 import { sanitizeRawHtml } from './sanitize';
 import { codeBlockHeader } from './code-block';
 import { resolveIncludeTarget, includeTargetUrl } from './include';
@@ -213,6 +219,81 @@ function buildKbd(keys: string): MdNode {
     return element('kbd', 'kbd-combo', children);
 }
 
+
+/**
+ * :color[テキスト]{keyword="fire" link nobold} を色付きテキストに変換する。
+ * keyword 省略時はテキストから自動検索する。keyword が #rrggbb 形式なら直接指定。
+ * link は属性値がリンク先（記事名・スラッグ・https URL）、値なしならテキスト自体がリンク先。
+ */
+function buildColor(
+    label: string,
+    attrs: Record<string, string | null | undefined>,
+    base: string,
+    locale: string
+): MdNode {
+    for (const key of Object.keys(attrs)) {
+        if (key !== 'keyword' && key !== 'link' && key !== 'nobold') {
+            throw new Error(
+                `[color] unknown attribute "${key}" (allowed: keyword, link, nobold)`
+            );
+        }
+    }
+    const keyword = attrs.keyword?.trim();
+    let className: string | null = null;
+    let style: string | undefined;
+    if (keyword) {
+        if (keyword.startsWith('#')) {
+            if (!isHexColor(keyword)) {
+                throw new Error(`[color] invalid hex color: "${keyword}"`);
+            }
+            style = `color:${keyword}`;
+        } else {
+            className = getKeywordColor(keyword);
+            if (!className) {
+                throw new Error(
+                    `[color] unknown keyword: "${keyword}" (see src/data/keyword-colors.json)`
+                );
+            }
+        }
+    } else {
+        className = searchTextForKeyword(label);
+    }
+
+    const classes = ['kw', ...(className ? [className] : [])];
+    if (attrs.nobold === undefined) classes.push('kw-bold');
+
+    const link = attrs.link;
+    if (link === undefined) {
+        return {
+            type: 'paragraph',
+            data: { hName: 'span', hProperties: { className: classes, ...(style ? { style } : {}) } },
+            children: [text(label)],
+        };
+    }
+
+    const target = (link ?? '').trim() || label.trim();
+    let href: string;
+    if (/^https?:\/\//.test(target)) {
+        href = target;
+    } else if (/^[a-z][a-z0-9+.-]*:/i.test(target)) {
+        throw new Error(`[color] unsupported link scheme: "${target}"`);
+    } else {
+        const { map, slugs } = buildCache();
+        const resolved = resolveWikiTarget(target, map, slugs);
+        href = wikiHref(resolved.slug, locale, base);
+        classes.push('wikilink');
+        if (!resolved.exists) classes.push('wikilink-missing');
+    }
+    return {
+        type: 'paragraph',
+        data: {
+            hName: 'a',
+            hProperties: { className: classes, href, ...(style ? { style } : {}) },
+        },
+        children: [text(label)],
+    };
+}
+
 const CONTROLLER_DIRECTIVES: Record<string, ControllerPlatform> = {
     ps: 'PS',
     xb: 'XB',
@@ -385,6 +466,26 @@ export function remarkDirectives(
                 ctx.replaceNode(
                     node,
                     buildControllerButton(platform, ctx.textContent(node as never)) as never
+                );
+                return;
+            }
+            if (node.name === 'color') {
+                const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
+                const hostLocale = filePath.match(/src[\\/]content[\\/](?:wiki|talk)[\\/]([^\\/]+)/)?.[1];
+                const locale =
+                    options.locale && locales.includes(options.locale)
+                        ? options.locale
+                        : hostLocale && locales.includes(hostLocale)
+                          ? hostLocale
+                          : defaultLocale;
+                ctx.replaceNode(
+                    node,
+                    buildColor(
+                        ctx.textContent(node as never),
+                        node.attributes ?? {},
+                        base,
+                        locale
+                    ) as never
                 );
                 return;
             }

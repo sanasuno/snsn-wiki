@@ -1,0 +1,17 @@
+/* キーワード色付け（@components/Color.astro と記事内 :color 記法で共通）
+   キーワードと色クラスの対応は src/data/keyword-colors.json。
+   ここはサンプル定義。キーワードを増やす場合は両方に追加する。 */
+.kw-bold {
+    font-weight: 700;
+}
+.kw-fire { color: #d64533; }
+.kw-ice { color: #3a7bd5; }
+.kw-electric { color: #b8860b; }
+.kw-wind { color: #2e9e6b; }
+.kw-physical { color: #8a6d3b; }
+
+:root[data-theme="dark"] .kw-fire { color: #ff8a75; }
+:root[data-theme="dark"] .kw-ice { color: #8ab8f0; }
+:root[data-theme="dark"] .kw-electric { color: #f0c94a; }
+:root[data-theme="dark"] .kw-wind { color: #6fd3a3; }
+:root[data-theme="dark"] .kw-physical { color: #d3b078; }

@@ -1,0 +1,16 @@
+{
+    "colors": {
+        "fire": "kw-fire",
+        "ice": "kw-ice",
+        "electric": "kw-electric",
+        "wind": "kw-wind",
+        "physical": "kw-physical"
+    },
+    "aliases": {
+        "炎": "fire",
+        "氷": "ice",
+        "電気": "electric",
+        "風": "wind",
+        "物理": "physical"
+    }
+}

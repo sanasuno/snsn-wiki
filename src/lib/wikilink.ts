@@ -17,13 +17,19 @@ const isLocale = (v: string | undefined): v is string => !!v && locales.includes
 const wikilinkPattern = '\\[\\[([^\\]|#]+)(?:#([^\\]|]*))?(?:\\|([^\\]]*))?\\]\\]';
 
 /** リンク先を解決する。存在判定は全ロケール（fallback ページが生成されるため） */
-function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs: Set<string>) {
+export function resolveWikiTarget(pageName: string, slugMap: Record<string, string>, slugs: Set<string>) {
     const has = (s: string) => locales.some((l) => slugs.has(`${l}/${s}`));
     // 実パスの完全一致を、ファイル名・タイトル・alias より優先する
     const direct = normalizeSlugLike(pageName);
     const slug = direct && has(direct) ? direct : resolveSlug(pageName, slugMap);
     const exists = has(slug);
     return { slug, exists };
+}
+
+/** スラッグから記事URLを作る（ロケールは現在のまま。無ければ fallback ページが表示される） */
+export function wikiHref(slug: string, locale: string, base: string, anchor = ''): string {
+    const encodedSlug = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    return `${base}/${locale}/wiki/${encodedSlug ? `${encodedSlug}/` : ''}${anchor ? `#${githubSlug(anchor)}` : ''}`;
 }
 
 /**
@@ -37,7 +43,7 @@ export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Reco
         if (node.type === 'link' || node.type === 'linkReference') return;
         if (node.type === 'text') {
             for (const m of node.value.matchAll(pattern)) {
-                const { slug, exists } = resolveTarget(m[1].trim(), slugMap, slugs);
+                const { slug, exists } = resolveWikiTarget(m[1].trim(), slugMap, slugs);
                 if (exists) found.add(slug);
             }
         }
@@ -79,11 +85,9 @@ export function remarkWikiLinks(options: { base?: string; locale?: string } = {}
                 const pageName = m[1].trim();
                 const anchor = m[2]?.trim() ?? '';
                 const displayText = m[3]?.trim() || pageName;
-                const { slug, exists } = resolveTarget(pageName, slugMap, slugs);
+                const { slug, exists } = resolveWikiTarget(pageName, slugMap, slugs);
 
-                // ロケールは現在のまま（無ければ fallback ページが表示される）
-                const encodedSlug = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-                const href = `${base}/${currentLocale}/wiki/${encodedSlug ? `${encodedSlug}/` : ''}${anchor ? `#${githubSlug(anchor)}` : ''}`;
+                const href = wikiHref(slug, currentLocale, base, anchor);
 
                 newNodes.push({
                     type: 'link',
