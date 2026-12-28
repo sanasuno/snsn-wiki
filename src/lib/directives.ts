@@ -335,6 +335,56 @@ function buildTabs(node: MdNode, textContent: (n: never) => string): MdNode {
     };
 }
 
+
+/**
+ * ::::columns{cols=2} / :::col をカラムレイアウトに変換する。
+ * cols は data-cols 属性で持つ（サニタイザが grid-template-columns を落とすため）。
+ */
+function buildColumns(node: MdNode): MdNode {
+    const attrs = (node.attributes ?? {}) as Record<string, string | null | undefined>;
+    for (const key of Object.keys(attrs)) {
+        if (key !== 'cols') {
+            throw new Error(`[columns] unknown attribute "${key}" (allowed: cols)`);
+        }
+    }
+    let cols: string | undefined;
+    if (attrs.cols !== undefined && attrs.cols !== null) {
+        const n = Number(attrs.cols);
+        if (!Number.isInteger(n) || n < 2 || n > 4) {
+            throw new Error(`[columns] cols must be an integer between 2 and 4: "${attrs.cols}"`);
+        }
+        cols = String(n);
+    }
+    const children = (node.children ?? []).filter(
+        (child) => !(child.type === 'paragraph' && (child.data as { directiveLabel?: boolean })?.directiveLabel)
+    );
+    const columns: MdNode[] = [];
+    for (const child of children) {
+        if (child.type !== 'containerDirective' || child.name !== 'col') {
+            throw new Error('[columns] ::::columns may only contain :::col columns');
+        }
+        columns.push({
+            type: 'paragraph',
+            data: { hName: 'div', hProperties: { className: ['column'] } },
+            children: child.children ?? [],
+        });
+    }
+    if (columns.length === 0) {
+        throw new Error('[columns] ::::columns requires at least one :::col column');
+    }
+    return {
+        type: 'paragraph',
+        data: {
+            hName: 'div',
+            hProperties: {
+                className: ['columns'],
+                ...(cols ? { dataCols: cols } : {}),
+            },
+        },
+        children: columns,
+    };
+}
+
 const CONTROLLER_DIRECTIVES: Record<string, ControllerPlatform> = {
     ps: 'PS',
     xb: 'XB',
@@ -448,6 +498,17 @@ export function remarkDirectives(
     return {
         name: 'remark-directives',
         containerDirective(node, ctx) {
+            if (node.name === 'columns') {
+                ctx.replaceNode(node, buildColumns(node as never) as never);
+                return;
+            }
+            if (node.name === 'col') {
+                const parent = ctx.parent(node) as { type?: string; name?: string } | undefined;
+                if (parent?.type === 'containerDirective' && parent?.name === 'columns') {
+                    return;
+                }
+                throw new Error('[columns] :::col must be inside ::::columns');
+            }
             if (node.name === 'tabs') {
                 ctx.replaceNode(node, buildTabs(node as never, (n) => ctx.textContent(n)) as never);
                 return;

@@ -323,3 +323,45 @@ describe('remarkDirectives（::::tabs 記法）', () => {
         );
     });
 });
+
+describe('remarkDirectives（::::columns 記法）', () => {
+    it('カラムに変換する（cols指定あり・なし）', () => {
+        const html = render(
+            ['::::columns{cols=2}', ':::col', '左', ':::', ':::col', '右', ':::', '::::'].join('\n')
+        );
+        assert.match(html, /<div class="columns" data-cols="2">/);
+        assert.match(html, /<div class="column">/);
+        assert.match(html, /左/);
+        assert.match(html, /右/);
+
+        const auto = render(['::::columns', ':::col', '本文', ':::', '::::'].join('\n'));
+        assert.match(auto, /<div class="columns">/);
+    });
+
+    it('カラム内の独自記法も描画される', () => {
+        const html = render(
+            ['::::columns', ':::col', ':kbd[Ctrl] を押す', ':::', '::::'].join('\n')
+        );
+        assert.match(html, /kbd-combo/);
+    });
+
+    it('不正なcols・カラムなし・単独のcol・カラム以外の子はエラーになる', () => {
+        assert.throws(
+            () => render(['::::columns{cols=5}', ':::col', '本文', ':::', '::::'].join('\n')),
+            /between 2 and 4/
+        );
+        assert.throws(
+            () => render(['::::columns{cols=2.5}', ':::col', '本文', ':::', '::::'].join('\n')),
+            /between 2 and 4/
+        );
+        assert.throws(() => render('::::columns\n::::'), /at least one/);
+        assert.throws(
+            () => render([':::col', '本文', ':::'].join('\n')),
+            /must be inside/
+        );
+        assert.throws(
+            () => render(['::::columns', 'ただの段落', '::::'].join('\n')),
+            /may only contain/
+        );
+    });
+});

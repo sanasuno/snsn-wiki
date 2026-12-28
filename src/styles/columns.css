@@ -1,0 +1,34 @@
+/* カラムレイアウト（@components/Columns.astro / Col.astro と記事内 ::::columns 記法で共通）
+   cols はインラインstyleではなく data-cols 属性で持つ。
+   記事描画のサニタイザが grid-template-columns を落とすため。 */
+.columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 20px;
+    margin: 1.25em 0;
+    align-items: start;
+}
+.columns[data-cols="2"] {
+    grid-template-columns: repeat(2, 1fr);
+}
+.columns[data-cols="3"] {
+    grid-template-columns: repeat(3, 1fr);
+}
+.columns[data-cols="4"] {
+    grid-template-columns: repeat(4, 1fr);
+}
+.column {
+    min-width: 0;
+}
+.column > *:first-child {
+    margin-top: 0;
+}
+.column > *:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+    .columns[data-cols] {
+        grid-template-columns: 1fr;
+    }
+}

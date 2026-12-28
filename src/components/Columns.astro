@@ -1,0 +1,18 @@
+---
+/**
+ * @components/Columns.astro
+ * カラムレイアウト。記事本文では ::::columns{cols=2} / :::col 記法
+ * （@lib/directives）を使う。見た目は @styles/columns.css で共通。
+ */
+interface Props {
+    /** カラム数（2〜4）。省略時は幅に応じて自動 */
+    cols?: number;
+}
+const { cols } = Astro.props;
+if (cols !== undefined && (!Number.isInteger(cols) || cols < 2 || cols > 4)) {
+    throw new Error(`[columns] cols must be an integer between 2 and 4: ${cols}`);
+}
+---
+<div class="columns" data-cols={cols}>
+    <slot />
+</div>
