@@ -12,38 +12,39 @@
  *
  * astro.config.ts からも読み込まれるため、パスエイリアスは使わない。
  */
+import { defaultLocale } from '@/i18n/i18n.config';
 
 /** コメント設定。site.config.ts の comments に書く判別ユニオン型 */
 export type CommentsConfig =
     | { provider: 'none' }
     | {
           provider: 'giscus';
-          /** GitHub リポジトリ "owner/name" */
-          repo: string;
-          /** giscus 設定画面で発行されるリポジトリID */
-          repoId: string;
-          /** Discussions カテゴリ名 */
-          category: string;
-          /** giscus 設定画面で発行されるカテゴリID */
-          categoryId: string;
-          /** リアクション表示（既定 true） */
-          reactionsEnabled?: boolean;
+          repo: string; // GitHub リポジトリ "owner/name"
+          repoId: string; // giscus 設定画面で発行されるリポジトリID
+          category: string; // Discussions カテゴリ名
+          categoryId: string; // giscus 設定画面で発行されるカテゴリID
+          reactionsEnabled?: boolean; // リアクション表示（既定 true）
       }
     | { provider: 'custom' };
 
-/** stableId の形式（UUID）。生成は assign-stable-ids / Sveltia UUID欄が行い、手書きしない */
+/** stableId の形式（UUID）。
+ * 生成は assign-stable-ids / Sveltia UUID欄が行い、手書きしない
+ */
 export const STABLE_ID_PATTERN =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * コメント設定を検証する。不備があれば例外を投げてビルドを落とす。
- * 「欄だけ空になる」静かな失敗を避け、設定不備は早く大きく失敗させる。
+ * コメント設定を検証する。
+ * 不備があれば例外を投げてビルドを落とす。
  * @param config site.config.ts の comments
  */
 export function validateCommentsConfig(config: CommentsConfig): void {
+    // config がオブジェクトでない場合、エラーを投げる
     if (!config || typeof config !== 'object') {
         throw new Error('[site.config] comments must be an object like { provider: "none" }');
     }
+
+    // provider ごとの許可キーを定義
     const allowedKeys: Record<string, string[]> = {
         none: ['provider'],
         custom: ['provider'],
@@ -61,8 +62,8 @@ export function validateCommentsConfig(config: CommentsConfig): void {
         }
     }
     switch (config.provider) {
-        case 'none':
-        case 'custom':
+        case 'none': // 何も表示しない
+        case 'custom': // カスタム実装
             return;
         case 'giscus': {
             if (config.reactionsEnabled !== undefined && typeof config.reactionsEnabled !== 'boolean') {
@@ -71,12 +72,14 @@ export function validateCommentsConfig(config: CommentsConfig): void {
             const missing = (['repo', 'repoId', 'category', 'categoryId'] as const)
                 .filter((key) => typeof config[key] !== 'string' || config[key].trim() === '');
             if (missing.length > 0) {
+                // 必須項目が不足している場合、エラーを投げる
                 throw new Error(
                     `[site.config] comments.provider "giscus" requires: ${missing.join(', ')}`
                     + ' (see docs/comments.md)',
                 );
             }
             if (!/^[^/\s]+\/[^/\s]+$/.test(config.repo.trim())) {
+                // repo は "owner/name" の形式である必要がある
                 throw new Error(
                     `[site.config] comments.repo must be "owner/name", got: ${config.repo}`,
                 );
@@ -92,7 +95,8 @@ export function validateCommentsConfig(config: CommentsConfig): void {
 }
 
 /**
- * コメントスレッドの対応付けキー。ロケールごとにスレッドを分ける。
+ * コメントスレッドの対応付けキー。
+ * ロケールごとにスレッドを分ける。
  * @param stableId frontmatter の stableId
  * @param locale ページのロケール
  */
@@ -101,14 +105,21 @@ export function commentTerm(stableId: string, locale: string): string {
 }
 
 /**
- * giscus の data-lang。giscus に無い言語（eo 等）は en にフォールバックする。
+ * giscus の data-lang。
+ * giscus に無い言語（eo 等）は en にフォールバックする。
  * @param locale ページのロケール
  */
 export function giscusLang(locale: string): string {
-    return locale === 'ja' || locale === 'en' ? locale : 'en';
+    return locale === defaultLocale || locale === 'en' ? locale : 'en';
 }
 
-/** 描画に必要な解決済みコメント情報 */
+/**
+ * 描画に必要な解決済みコメント情報
+ * 
+ * - kind: 'none' - コメント機能が無効化されている場合
+ * - kind: 'custom' - カスタムコメント機能を使用している場合
+ * - kind: 'giscus' - giscusコメント機能を使用している場合
+ */
 export type ResolvedComments =
     | { kind: 'none' }
     | { kind: 'custom'; stableId: string; term: string }

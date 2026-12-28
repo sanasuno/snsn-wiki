@@ -122,12 +122,6 @@ export function getWikiUrl(pageId: string, locale: Locale = getLocale(pageId)): 
 }
 
 /**
- * タグページのURLを取得する関数
- * @param locale ロケール
- * @param tag タグ
- * @returns タグページのURL
- */
-/**
  * 記事スラッグからトークページ（編集議論）のURLを取得する関数。
  * トークURLは記事の現在のスラッグに追随する（対応付け自体は stableId）。
  * @param locale ロケール
@@ -142,6 +136,12 @@ export function getTalkUrl(locale: Locale, slug: string): string {
     return getLocalePathUrl(locale, `talk/${encoded}`);
 }
 
+/**
+ * タグページのURLを取得する関数
+ * @param locale ロケール
+ * @param tag タグ
+ * @returns タグページのURL
+ */
 export function getTagUrl(locale: Locale, tag: string): string {
     return getLocalePathUrl(locale, `tag/${encodeURIComponent(tag)}`);
 }

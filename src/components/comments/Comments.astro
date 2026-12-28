@@ -22,8 +22,7 @@ interface Props {
     stableId?: string;
     locale: Locale;
     title: string;
-    /** エラーメッセージ用のページ識別子（パス由来ID等） */
-    pageLabel?: string;
+    pageLabel?: string; // エラーメッセージ用のページ識別子（パス由来ID等）
 }
 
 const { stableId, locale, title, pageLabel } = Astro.props;

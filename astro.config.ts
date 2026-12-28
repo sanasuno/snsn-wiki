@@ -110,11 +110,13 @@ export default defineConfig({
         sitemap({
             filter: (page) => {
                 const path = relativePath(page);
+                // 404, search ページは除外
                 if (/^[^/]+\/(404|search)$/.test(path) || path === '') return false;
                 // トークページ（編集議論）は noindex とし sitemap にも載せない
                 if (/^[^/]+\/talk(\/|$)/.test(path)) return false;
                 let slugs: Set<string> | undefined;
                 const getSlugs = () => (slugs ??= buildCache().slugs);
+                // wiki ページのみを対象にする
                 const m = path.match(/^([^/]+)\/wiki(?:\/(.*))?$/);
                 if (m) {
                     return getSlugs().has(`${m[1]}/${decodeURIComponent(m[2] ?? '')}`);

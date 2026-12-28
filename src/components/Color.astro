@@ -1,8 +1,9 @@
 ---
 /**
  * @components/Color.astro
- * キーワード色付け。記事本文では :color[テキスト]{keyword="fire"} 記法
- * （@lib/directives）を使う。テーブルは src/data/keyword-colors.json、
+ * キーワード色付け。
+ * 記事本文では :color[テキスト]{keyword="fire"} 記法（@lib/directives）を使う。
+ * テーブルは src/data/keyword-colors.json、
  * 色クラスは @styles/keyword-color.css。
  */
 import { getKeywordColor, searchTextForKeyword, isHexColor } from '@lib/keyword-color';
@@ -12,14 +13,10 @@ import { getBaseUrl } from '@lib/path';
 import { defaultLocale } from '@i18n/i18n.config';
 
 interface Props {
-    /** 明示的なキーワード、または "#rrggbb" 形式の直接カラー指定。省略時は text から自動検索 */
-    keyword?: string;
-    /** 表示するテキスト（スロットを使う場合は keyword 必須） */
-    text?: string;
-    /** リンク先。true なら text 自体を記事名として解決する */
-    link?: string | boolean;
-    /** true の場合、太字にしない */
-    noBold?: boolean;
+    keyword?: string; // 明示的なキーワード、または "#rrggbb" 形式の直接カラー指定。省略時は text から自動検索
+    text?: string; // 表示するテキスト（スロットを使う場合は keyword 必須）
+    link?: string | boolean; // リンク先。true なら text 自体を記事名として解決する
+    noBold?: boolean; // true の場合、太字にしない
     locale?: string;
 }
 
