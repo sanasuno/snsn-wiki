@@ -8,12 +8,9 @@ updated: 2026-12-26
 stableId: d4ec00e0-8e0f-4fbe-b534-85e1f4b992d2
 ---
 ## Purpose
-This project is a documentation site built around the concept of "a MediaWiki customized for a personal site, writable in Markdown and output as static files."
+This project is a documentation site built around the concept of "a Wiki for a personal site, writable in Markdown and output as static files."
 
-I had experience editing various wiki sites, and among them I rate MediaWiki highly for its extensibility and freedom.
-However, running MediaWiki requires preparing a server and other cumbersome setup, so I set out to build a documentation site that can run as a static site.
 
-I also considered Docusaurus and Astro Starlight, but was not satisfied with their freedom, so I decided to build my own on top of Astro.
 
 ## Main features
 - Wiki pages ([[Wiki page]]) written in Markdown (`.md` only; MDX code execution is not allowed). Frontmatter manages the title, order, aliases, tags, drafts, and so on ([[Collection loader]]).

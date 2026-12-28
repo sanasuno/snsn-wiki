@@ -8,12 +8,7 @@ updated: 2026-12-26
 stableId: d4ec00e0-8e0f-4fbe-b534-85e1f4b992d2
 ---
 ## Celo
-Ĉi tiu projekto estas dokumenta retejo laŭ la koncepto de "MediaWiki adaptita por persona retejo, skribebla en Markdown kaj eldonita statike".
-
-Mi havis sperton pri redaktado de diversaj vikiaj retejoj, kaj inter ili mi alte taksas MediaWiki pro ĝia etendebleco kaj libereco.
-Tamen, funkciigi MediaWiki postulas prepari servilon kaj alian ĝenan starigon, do mi celis konstrui dokumentan retejon, kiu povas funkcii kiel statika retejo.
-
-Mi konsideris ankaŭ Docusaurus kaj Astro Starlight, sed ne estis kontenta pri ilia libereco, do mi decidis konstrui propran surbaze de Astro.
+Ĉi tiu projekto estas dokumenta retejo laŭ la koncepto de "Wiki por persona retejo, skribebla en Markdown kaj eldonita statike".
 
 ## Ĉefaj funkcioj
 - Vikipaĝoj ([[Vikipaĝo]]) skribitaj en Markdown (nur `.md`; plenumo de MDX-kodo ne estas permesata). Frontmatter administras la titolon, ordon, kromnomojn, etikedojn, malnetojn ktp. ([[Kolekta ŝargilo]]).

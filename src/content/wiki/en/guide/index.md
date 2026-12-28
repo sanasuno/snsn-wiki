@@ -18,4 +18,4 @@ This category is for people who build a wiki with snsn-wiki, write articles, and
 - [[Hosting]]: choosing a host and browser editing (CMS)
 
 ## What is snsn-wiki
-An Astro-based wiki system built around the concept of "a MediaWiki customized for personal sites, written in Markdown and output as static files". Articles live as Markdown files in a repository and are built into a static site. No server or database is needed.
+An Astro-based wiki system built around the concept of "a Wiki for personal sites, written in Markdown and output as static files". Articles live as Markdown files in a repository and are built into a static site. No server or database is needed.

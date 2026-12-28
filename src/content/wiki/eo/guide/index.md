@@ -18,4 +18,4 @@ stableId: 9c93f8b8-6548-48cf-b652-3c5295de6c07
 - [[Gastigado]]: elekto de gastiganto kaj retumila redaktado (CMS)
 
 ## Kio estas snsn-wiki
-Vikisistemo bazita sur Astro, konstruita ĉirkaŭ la koncepto "MediaWiki agordita por personaj retejoj, verkata en Markdown kaj eligata kiel statikaj dosieroj". Artikoloj vivas kiel Markdown-dosieroj en deponejo kaj konstruiĝas en statikan retejon. Neniu servilo aŭ datumbazo necesas.
+Vikisistemo bazita sur Astro, konstruita ĉirkaŭ la koncepto "Wiki por personaj retejoj, verkata en Markdown kaj eligata kiel statikaj dosieroj". Artikoloj vivas kiel Markdown-dosieroj en deponejo kaj konstruiĝas en statikan retejon. Neniu servilo aŭ datumbazo necesas.
