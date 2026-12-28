@@ -25,7 +25,7 @@ import { translations, defaultLocale } from './src/i18n/i18n.config';
 import { remarkWikiLinks } from './src/lib/wikilink';
 import { sanitizeRawHtml } from './src/lib/sanitize';
 import { codeBlockHeader } from './src/lib/code-block';
-import { remarkInfobox } from './src/lib/infobox-directive';
+import { remarkDirectives } from './src/lib/directives';
 import { buildCache, resetCache } from './src/lib/slug';
 
 import { satteri } from '@astrojs/markdown-satteri';
@@ -159,7 +159,7 @@ Settings for the processor that handles Markdown.
 processor: satteri({
     mdastPlugins: [
         remarkWikiLinks({ base }),
-        remarkInfobox({ base }),
+        remarkDirectives({ base }),
     ],
     hastPlugins: [
         ...sanitizeRawHtml(),
@@ -173,7 +173,7 @@ processor: satteri({
     },
 }),
 ```
-The processor is `satteri`, with [[wikilink.ts#remarkwikilinks|remarkWikiLinks]] and `remarkInfobox` from [[Infobox]] for the article `:::infobox` syntax as mdast plugins, and `sanitizeRawHtml()` from the [[Sanitizer]] and `codeBlockHeader()` from [[Code blocks]], which adds the language name and copy button to code blocks, as hast plugins. `codeBlockHeader()` is placed after the sanitizer, which drops `button`. `features.rawHtml: true` is needed to turn raw HTML into elements, and `features.directive: true` for the Infobox syntax.
+The processor is `satteri`, with [[wikilink.ts#remarkwikilinks|remarkWikiLinks]] and `remarkDirectives` from [[Infobox]] for the article `:::infobox` syntax as mdast plugins, and `sanitizeRawHtml()` from the [[Sanitizer]] and `codeBlockHeader()` from [[Code blocks]], which adds the language name and copy button to code blocks, as hast plugins. `codeBlockHeader()` is placed after the sanitizer, which drops `button`. `features.rawHtml: true` is needed to turn raw HTML into elements, and `features.directive: true` for the Infobox syntax.
 
 #### shikiConfig
 Settings for syntax highlighting of code blocks.

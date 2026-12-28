@@ -3,7 +3,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { markdownToHtml } from 'satteri';
-import { remarkInfobox } from '@lib/infobox-directive';
+import { remarkDirectives } from '@lib/directives';
 import { sanitizeRawHtml } from '@lib/sanitize';
 import { resetDataCache } from '@lib/data';
 
@@ -12,7 +12,7 @@ const fixture = path.join(dataDir, '__test-infobox.json');
 
 function render(md: string, base = '/snsn-wiki'): string {
     const result = markdownToHtml(md, {
-        mdastPlugins: [remarkInfobox({ base })],
+        mdastPlugins: [remarkDirectives({ base })],
         hastPlugins: [...sanitizeRawHtml()],
         features: { rawHtml: true, directive: true },
     });
@@ -34,7 +34,7 @@ after(() => {
     resetDataCache();
 });
 
-describe('remarkInfobox（記事内記法）', () => {
+describe('remarkDirectives（記事内記法）', () => {
     it('JSONから描画し、画像にベースパスを補う', () => {
         const html = render('::infobox{src="__test-infobox" id="1"}');
         assert.match(html, /<aside class="infobox">/);
@@ -93,5 +93,29 @@ describe('remarkInfobox（記事内記法）', () => {
 
     it('未知のディレクティブは無言で消えずエラーになる', () => {
         assert.throws(() => render(':::note\nメモ\n:::'), /unknown directive/);
+    });
+});
+
+describe('remarkDirectives（:kbd 記法）', () => {
+    it('キーの組み合わせを描画する', () => {
+        const html = render('保存は :kbd[Ctrl+Shift+P] です');
+        assert.match(
+            html,
+            /<kbd class="kbd-combo"><kbd>Ctrl<\/kbd><span class="kbd-sep">\+<\/span><kbd>Shift<\/kbd><span class="kbd-sep">\+<\/span><kbd>P<\/kbd><\/kbd>/
+        );
+    });
+
+    it('単独の + キーを描画する', () => {
+        assert.match(render(':kbd[+]'), /<kbd class="kbd-combo"><kbd>\+<\/kbd><\/kbd>/);
+        assert.match(render(':kbd[Ctrl+ ++]'), /<kbd>Ctrl<\/kbd><span class="kbd-sep">\+<\/span><kbd>\+<\/kbd>/);
+    });
+
+    it('空の :kbd[] はエラーになる', () => {
+        assert.throws(() => render(':kbd[]'), /must not be empty/);
+    });
+
+    it('未知のインラインディレクティブは元の文字列として残る', () => {
+        // node:test の直後に [[...]] が続くような通常の文章を壊さない
+        assert.match(render('文中の :note[メモ] です'), /:note\[メモ\]/);
     });
 });

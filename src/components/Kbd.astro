@@ -1,0 +1,21 @@
+---
+/**
+ * @components/Kbd.astro
+ * キーの組み合わせ表示。keys は 'Ctrl+Shift+P' 形式（@lib/kbd の仕様）。
+ * 記事本文では :kbd[Ctrl+Shift+P] 記法（@lib/directives）を使う。
+ * 見た目は @styles/kbd.css で、記法側・生HTMLの <kbd> と共通。
+ */
+import { parseKeys } from '@lib/kbd';
+
+interface Props {
+    keys: string;
+}
+
+const { keys } = Astro.props;
+const keyList = parseKeys(keys);
+---
+{keyList.length > 0 && (
+    <kbd class="kbd-combo">{keyList.map((key, i) => (
+        <>{i > 0 && <span class="kbd-sep">+</span>}<kbd>{key}</kbd></>
+    ))}</kbd>
+)}

@@ -1,0 +1,25 @@
+/* キー表示（@components/Kbd.astro、記事内 :kbd[...] 記法、生HTMLの <kbd> で共通） */
+kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+}
+
+/* 組み合わせ全体を包む外側の kbd 自体は箱にしない */
+kbd.kbd-combo {
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+.kbd-sep {
+    margin: 0 4px;
+    color: var(--color-text);
+}

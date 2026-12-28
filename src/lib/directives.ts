@@ -1,6 +1,6 @@
 /**
- * @lib/infobox-directive.ts
- * 記事本文の Infobox 記法（ディレクティブ）を描画する Sätteri mdast プラグイン
+ * @lib/directives.ts
+ * 記事本文の独自記法（ディレクティブ）を描画する Sätteri mdast プラグイン
  * ※ astro.config.ts から読み込まれるため、エイリアス import 禁止
  *
  * 記法:
@@ -22,6 +22,7 @@
 import type { MdastPluginDefinition } from 'satteri';
 import { loadDataJson } from './data';
 import { resolveInfoboxData, type InfoboxData, type InfoboxField } from './infobox';
+import { parseKeys } from './kbd';
 
 /** mdast ノードの最小限の型（hName で任意タグとして描画させる） */
 type MdNode = {
@@ -37,7 +38,7 @@ const ALLOWED_ATTRS = new Set(['src', 'id', 'title', 'image']);
 function element(tag: string, className: string, children: MdNode[]): MdNode {
     return {
         type: 'paragraph',
-        data: { hName: tag, hProperties: { className: [className] } },
+        data: { hName: tag, hProperties: className ? { className: [className] } : {} },
         children,
     };
 }
@@ -181,13 +182,29 @@ function buildInfobox(parsed: ParsedDirective, base: string): MdNode {
 }
 
 /**
- * Infobox ディレクティブを aside 要素に変換するプラグイン
+ * :kbd[Ctrl+Shift+P] を kbd 要素の組み合わせに変換する
+ */
+function buildKbd(keys: string): MdNode {
+    const keyList = parseKeys(keys);
+    if (keyList.length === 0) {
+        throw new Error('[kbd] :kbd[...] must not be empty');
+    }
+    const children: MdNode[] = [];
+    keyList.forEach((key, i) => {
+        if (i > 0) children.push(element('span', 'kbd-sep', [text('+')]));
+        children.push(element('kbd', '', [text(key)]));
+    });
+    return element('kbd', 'kbd-combo', children);
+}
+
+/**
+ * 独自ディレクティブ記法（:::infobox / :kbd[...]）を変換するプラグイン
  * @param options.base ベースパス（末尾スラッシュなし。ルート相対画像に補う）
  */
-export function remarkInfobox(options: { base?: string } = {}): MdastPluginDefinition {
+export function remarkDirectives(options: { base?: string } = {}): MdastPluginDefinition {
     const base = options.base?.replace(/\/$/, '') ?? '';
     return {
-        name: 'remark-infobox',
+        name: 'remark-directives',
         containerDirective(node, ctx) {
             // 未知のディレクティブは既定では無言で消えるため、エラーにして気付けるようにする
             if (node.name !== 'infobox') {
@@ -211,10 +228,25 @@ export function remarkInfobox(options: { base?: string } = {}): MdastPluginDefin
             }
             ctx.replaceNode(node, buildInfobox(parsed, base) as never);
         },
-        textDirective(node) {
+        textDirective(node, ctx) {
+            if (node.name === 'kbd') {
+                ctx.replaceNode(node, buildKbd(ctx.textContent(node as never)) as never);
+                return;
+            }
             if (node.name === 'infobox') {
                 throw new Error('[infobox] inline form :infobox[...] is not supported; use :::infobox');
             }
+            // 未知のインラインディレクティブは通常の文章でも起こる
+            // （例: node:test の直後に [[...]] が続く）ため、元の文字列に戻す。
+            // 既定の描画では無言で消えてしまう。
+            const label = ctx.textContent(node as never);
+            const attrs = Object.entries(node.attributes ?? {})
+                .map(([key, value]) => (value == null ? key : `${key}="${value}"`))
+                .join(' ');
+            ctx.replaceNode(
+                node,
+                text(`:${node.name}[${label}]${attrs ? `{${attrs}}` : ''}`) as never
+            );
         },
     };
 }

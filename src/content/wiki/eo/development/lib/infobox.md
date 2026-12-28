@@ -24,7 +24,7 @@ stableId: f01b0792-abb8-420d-b290-5ff064396d88
 - Sur mallarĝaj ekranoj (`--sidebar-collapsed`) la ŝvebado ĉesas kaj la kesto okupas la tutan enhavlarĝon.
 
 ## Artikola sintakso
-`remarkInfobox` en `@lib/infobox-directive.ts` bildigas direktivan sintakson en artikolaj tekstoj (diskutaj afiŝoj iras laŭ la sama vojo).
+`remarkDirectives` en `@lib/directives.ts` bildigas direktivan sintakson en artikolaj tekstoj (diskutaj afiŝoj iras laŭ la sama vojo).
 
 :::infobox[Titolo]
 Teksto (Markdown permesata)
