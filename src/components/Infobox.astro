@@ -1,0 +1,57 @@
+---
+/**
+ * @components/Infobox.astro
+ * 右寄せの情報ボックス。データは src/data のJSON（src 指定）か
+ * props の直接指定で与える。直接指定がJSONより優先される。
+ *
+ * 記事本文では :::infobox 記法（@lib/infobox-directive）を使う。
+ * 見た目は @styles/infobox.css で、記法側と共通。
+ * JSONが無い・形が違う場合は例外でビルドが落ちる。
+ */
+import { loadDataJson } from '@lib/data';
+import { resolveInfoboxData, type InfoboxData, type InfoboxField } from '@lib/infobox';
+import { getBaseUrl } from '@lib/path';
+
+interface Props {
+    /** JSONから読む場合のファイル名（拡張子なし） */
+    src?: string;
+    /** 配列形式のJSONから特定の要素を読み込む場合のid */
+    id?: string;
+    title?: string;
+    image?: string;
+    body?: string;
+    fields?: InfoboxField[];
+}
+
+const { src, id, ...direct } = Astro.props;
+
+const data: InfoboxData = src ? resolveInfoboxData(loadDataJson(src), src, id) : {};
+
+const title = direct.title ?? data.title ?? '';
+const body = direct.body ?? data.body;
+const fields = direct.fields ?? data.fields ?? [];
+
+// ルート相対パスはベースパス（GitHub Pagesの /snsn-wiki 等）を補う
+const rawImage = direct.image ?? data.image ?? '';
+const image = rawImage.startsWith('/')
+    ? `${getBaseUrl()}${rawImage.slice(1)}`
+    : rawImage;
+---
+<aside class="infobox">
+    {image && <img src={image} alt={title} class="infobox-image" loading="lazy" decoding="async" />}
+    {title && <h3 class="infobox-title">{title}</h3>}
+    {Astro.slots.has('default')
+        ? <div class="infobox-body"><slot /></div>
+        : body && <div class="infobox-body">{body}</div>
+    }
+    {fields.length > 0 && (
+        <dl class="infobox-fields">
+            {fields.map(({ label, value }) => (
+                <div class="infobox-field">
+                    <dt class="infobox-field-label">{label}</dt>
+                    <dd class="infobox-field-value">{value}</dd>
+                </div>
+            ))}
+        </dl>
+    )}
+</aside>

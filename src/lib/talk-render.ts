@@ -8,6 +8,7 @@ import { markdownToHtml } from 'satteri';
 import { remarkWikiLinks } from './wikilink';
 import { sanitizeRawHtml } from './sanitize';
 import { codeBlockHeader } from './code-block';
+import { remarkInfobox } from './infobox-directive';
 
 /**
  * 投稿本文 Markdown を安全な HTML に変換する。
@@ -19,9 +20,9 @@ import { codeBlockHeader } from './code-block';
 export function renderTalkPost(body: string, locale: string, base = '/'): string {
     // プラグインは同期のみのため結果は Promise にならない
     const result = markdownToHtml(body, {
-        mdastPlugins: [remarkWikiLinks({ base, locale })],
+        mdastPlugins: [remarkWikiLinks({ base, locale }), remarkInfobox({ base })],
         hastPlugins: [...sanitizeRawHtml(), codeBlockHeader()],
-        features: { rawHtml: true },
+        features: { rawHtml: true, directive: true },
     });
     return (result as { html: string }).html;
 }

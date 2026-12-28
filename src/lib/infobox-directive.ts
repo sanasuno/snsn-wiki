@@ -1,0 +1,220 @@
+/**
+ * @lib/infobox-directive.ts
+ * 記事本文の Infobox 記法（ディレクティブ）を描画する Sätteri mdast プラグイン
+ * ※ astro.config.ts から読み込まれるため、エイリアス import 禁止
+ *
+ * 記法:
+ *   :::infobox[タイトル]{src="characters" id="1" image="/images/a.png"}
+ *   本文（Markdown可）
+ *
+ *   - ラベル: 値
+ *   - ラベル2：値2
+ *   :::
+ *
+ *   ::infobox{src="characters" id="1"}   （本文なしの葉形式）
+ *
+ * - 属性は src / id / title / image のみ。未知の属性はタイプミスとしてエラー。
+ * - [タイトル] は title 属性・JSON のタイトルより優先される。
+ * - 「ラベル: 値」形式の箇条書きはフィールド行になり、JSON の fields より優先される。
+ *   それ以外の子要素は本文としてそのまま描画される。
+ * - JSON が無い・形が違う場合は例外でビルドが落ちる（@lib/infobox と同じ方針）。
+ */
+import type { MdastPluginDefinition } from 'satteri';
+import { loadDataJson } from './data';
+import { resolveInfoboxData, type InfoboxData, type InfoboxField } from './infobox';
+
+/** mdast ノードの最小限の型（hName で任意タグとして描画させる） */
+type MdNode = {
+    type: string;
+    children?: MdNode[];
+    value?: string;
+    data?: Record<string, unknown>;
+    [key: string]: unknown;
+};
+
+const ALLOWED_ATTRS = new Set(['src', 'id', 'title', 'image']);
+
+function element(tag: string, className: string, children: MdNode[]): MdNode {
+    return {
+        type: 'paragraph',
+        data: { hName: tag, hProperties: { className: [className] } },
+        children,
+    };
+}
+
+function text(value: string): MdNode {
+    return { type: 'text', value };
+}
+
+/**
+ * 「ラベル: 値」形式の箇条書きをフィールド行に変換する。
+ * 全項目が形式に合う場合のみ変換し、合わなければ null（通常の本文として扱う）。
+ * 値側のインライン記法（強調・ウィキリンク等）はそのまま残す。
+ */
+function listToFields(node: MdNode): { label: string; value: MdNode[] }[] | null {
+    if (node.type !== 'list' || node.ordered) return null;
+    const fields: { label: string; value: MdNode[] }[] = [];
+    for (const item of node.children ?? []) {
+        const para = item.children?.length === 1 ? item.children[0] : undefined;
+        const first = para?.type === 'paragraph' ? para.children?.[0] : undefined;
+        if (!para || first?.type !== 'text' || typeof first.value !== 'string') return null;
+        const m = first.value.match(/^([^:：]{1,60})[:：]\s*/);
+        if (!m) return null;
+        const rest = first.value.slice(m[0].length);
+        const value: MdNode[] = [
+            ...(rest ? [text(rest)] : []),
+            ...((para.children ?? []).slice(1) as MdNode[]),
+        ];
+        fields.push({ label: m[1].trim(), value });
+    }
+    return fields.length > 0 ? fields : null;
+}
+
+interface ParsedDirective {
+    attrs: Record<string, string>;
+    labelTitle?: string;
+    body: MdNode[];
+    listFields?: { label: string; value: MdNode[] }[];
+}
+
+function parseDirective(
+    node: { attributes?: Record<string, string | null | undefined> | null; children?: unknown[] },
+    textContent: (n: never) => string
+): ParsedDirective {
+    const attrs: Record<string, string> = {};
+    for (const [key, value] of Object.entries(node.attributes ?? {})) {
+        if (!ALLOWED_ATTRS.has(key)) {
+            throw new Error(`[infobox] unknown attribute "${key}" (allowed: src, id, title, image)`);
+        }
+        if (typeof value === 'string') attrs[key] = value;
+    }
+
+    let labelTitle: string | undefined;
+    const body: MdNode[] = [];
+    let listFields: ParsedDirective['listFields'];
+    for (const child of (node.children ?? []) as MdNode[]) {
+        if (child.data?.directiveLabel) {
+            labelTitle = textContent(child as never).trim() || undefined;
+            continue;
+        }
+        const fields = listFields === undefined ? listToFields(child) : null;
+        if (fields) {
+            listFields = fields;
+            continue;
+        }
+        body.push(child);
+    }
+    return { attrs, labelTitle, body, listFields };
+}
+
+function buildInfobox(parsed: ParsedDirective, base: string): MdNode {
+    const { attrs, labelTitle, body, listFields } = parsed;
+    const data: InfoboxData = attrs.src
+        ? resolveInfoboxData(loadDataJson(attrs.src), attrs.src, attrs.id)
+        : {};
+    if (!attrs.src && attrs.id) {
+        throw new Error('[infobox] "id" requires "src"');
+    }
+
+    const title = labelTitle ?? attrs.title ?? data.title ?? '';
+    const rawImage = attrs.image ?? data.image ?? '';
+    const image =
+        rawImage.startsWith('/') && base && !rawImage.startsWith(`${base}/`)
+            ? `${base}${rawImage}`
+            : rawImage;
+
+    const children: MdNode[] = [];
+    if (image) {
+        children.push({
+            type: 'paragraph',
+            data: {
+                hName: 'img',
+                hProperties: {
+                    className: ['infobox-image'],
+                    src: image,
+                    alt: title,
+                    loading: 'lazy',
+                    decoding: 'async',
+                },
+            },
+            children: [],
+        });
+    }
+    if (title) children.push(element('div', 'infobox-title', [text(title)]));
+
+    if (body.length > 0) {
+        children.push({
+            type: 'blockquote',
+            data: { hName: 'div', hProperties: { className: ['infobox-body'] } },
+            children: body,
+        });
+    } else if (data.body) {
+        children.push(element('div', 'infobox-body', [text(data.body)]));
+    }
+
+    const fields: { label: string; value: MdNode[] }[] =
+        listFields ??
+        (data.fields ?? []).map((field: InfoboxField) => ({
+            label: field.label,
+            value: [text(field.value)],
+        }));
+    if (fields.length > 0) {
+        children.push({
+            type: 'blockquote',
+            data: { hName: 'dl', hProperties: { className: ['infobox-fields'] } },
+            children: fields.map((field) => ({
+                type: 'blockquote',
+                data: { hName: 'div', hProperties: { className: ['infobox-field'] } },
+                children: [
+                    element('dt', 'infobox-field-label', [text(field.label)]),
+                    element('dd', 'infobox-field-value', field.value),
+                ],
+            })),
+        });
+    }
+
+    return {
+        type: 'blockquote',
+        data: { hName: 'aside', hProperties: { className: ['infobox'] } },
+        children,
+    };
+}
+
+/**
+ * Infobox ディレクティブを aside 要素に変換するプラグイン
+ * @param options.base ベースパス（末尾スラッシュなし。ルート相対画像に補う）
+ */
+export function remarkInfobox(options: { base?: string } = {}): MdastPluginDefinition {
+    const base = options.base?.replace(/\/$/, '') ?? '';
+    return {
+        name: 'remark-infobox',
+        containerDirective(node, ctx) {
+            // 未知のディレクティブは既定では無言で消えるため、エラーにして気付けるようにする
+            if (node.name !== 'infobox') {
+                throw new Error(`[infobox] unknown directive ":::${node.name}"`);
+            }
+            const parsed = parseDirective(node, (n) => ctx.textContent(n));
+            ctx.replaceNode(node, buildInfobox(parsed, base) as never);
+        },
+        leafDirective(node, ctx) {
+            if (node.name !== 'infobox') {
+                throw new Error(`[infobox] unknown directive "::${node.name}"`);
+            }
+            const parsed = parseDirective(
+                { attributes: node.attributes, children: [] },
+                (n) => ctx.textContent(n)
+            );
+            // 葉形式の [ラベル] はタイトルとして使う
+            if (node.children?.length) {
+                parsed.labelTitle =
+                    ctx.textContent(node as never).trim() || parsed.labelTitle;
+            }
+            ctx.replaceNode(node, buildInfobox(parsed, base) as never);
+        },
+        textDirective(node) {
+            if (node.name === 'infobox') {
+                throw new Error('[infobox] inline form :infobox[...] is not supported; use :::infobox');
+            }
+        },
+    };
+}

@@ -25,6 +25,7 @@ import { translations, defaultLocale } from './src/i18n/i18n.config';
 import { remarkWikiLinks } from './src/lib/wikilink';
 import { sanitizeRawHtml } from './src/lib/sanitize';
 import { codeBlockHeader } from './src/lib/code-block';
+import { remarkInfobox } from './src/lib/infobox-directive';
 import { buildCache, resetCache } from './src/lib/slug';
 
 import { satteri } from '@astrojs/markdown-satteri';
@@ -158,6 +159,7 @@ Agordoj por la procesoro, kiu traktas Markdown.
 processor: satteri({
     mdastPlugins: [
         remarkWikiLinks({ base }),
+        remarkInfobox({ base }),
     ],
     hastPlugins: [
         ...sanitizeRawHtml(),
@@ -167,10 +169,11 @@ processor: satteri({
     ],
     features: {
         rawHtml: true,
+        directive: true,
     },
 }),
 ```
-La procesoro estas `satteri`, kun [[wikilink.ts#remarkwikilinks|remarkWikiLinks]] kiel mdast-kromaĵo, kaj `sanitizeRawHtml()` el la [[Sanigilo]] kaj `codeBlockHeader()` el [[Kodblokoj]], kiu aldonas la lingvonomon kaj kopibutonon al kodblokoj, kiel hast-kromaĵoj. `codeBlockHeader()` estas metita post la sanigilo, kiu forigas `button`. `features.rawHtml: true` estas bezonata por igi krudan HTML elementoj.
+La procesoro estas `satteri`, kun [[wikilink.ts#remarkwikilinks|remarkWikiLinks]] kaj `remarkInfobox` el [[Infobox]] por la artikola `:::infobox`-sintakso kiel mdast-kromaĵoj, kaj `sanitizeRawHtml()` el la [[Sanigilo]] kaj `codeBlockHeader()` el [[Kodblokoj]], kiu aldonas la lingvonomon kaj kopibutonon al kodblokoj, kiel hast-kromaĵoj. `codeBlockHeader()` estas metita post la sanigilo, kiu forigas `button`. `features.rawHtml: true` estas bezonata por igi krudan HTML elementoj, kaj `features.directive: true` por la Infobox-sintakso.
 
 #### shikiConfig
 Agordoj por sintaksa reliefigo de kodblokoj.

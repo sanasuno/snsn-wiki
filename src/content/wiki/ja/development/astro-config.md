@@ -25,6 +25,7 @@ import { translations, defaultLocale } from './src/i18n/i18n.config';
 import { remarkWikiLinks } from './src/lib/wikilink';
 import { sanitizeRawHtml } from './src/lib/sanitize';
 import { codeBlockHeader } from './src/lib/code-block';
+import { remarkInfobox } from './src/lib/infobox-directive';
 import { buildCache, resetCache } from './src/lib/slug';
 
 import { satteri } from '@astrojs/markdown-satteri';
@@ -158,6 +159,7 @@ Markdown を処理するプロセッサの設定です。
 processor: satteri({
     mdastPlugins: [
         remarkWikiLinks({ base }),
+        remarkInfobox({ base }),
     ],
     hastPlugins: [
         ...sanitizeRawHtml(),
@@ -167,10 +169,11 @@ processor: satteri({
     ],
     features: {
         rawHtml: true,
+        directive: true,
     },
 }),
 ```
-プロセッサに `satteri` を指定し、mdast プラグインとして [[wikilink.ts#remarkwikilinks|remarkWikiLinks]]、hast プラグインとして [[サニタイザ]] の `sanitizeRawHtml()` と、コードブロックに言語名とコピーボタンを付ける [[コードブロック]] の `codeBlockHeader()` を設定しています。`codeBlockHeader()` は `button` を落とすサニタイザの後段に置きます。生HTMLを要素化するため `features.rawHtml: true` が必要です。
+プロセッサに `satteri` を指定し、mdast プラグインとして [[wikilink.ts#remarkwikilinks|remarkWikiLinks]] と記事内 `:::infobox` 記法の [[Infobox]] `remarkInfobox`、hast プラグインとして [[サニタイザ]] の `sanitizeRawHtml()` と、コードブロックに言語名とコピーボタンを付ける [[コードブロック]] の `codeBlockHeader()` を設定しています。`codeBlockHeader()` は `button` を落とすサニタイザの後段に置きます。生HTMLを要素化するため `features.rawHtml: true`、Infobox記法のため `features.directive: true` が必要です。
 
 #### shikiConfig
 コードブロックのシンタックスハイライトの設定です。
