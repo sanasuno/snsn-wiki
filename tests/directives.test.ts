@@ -119,3 +119,21 @@ describe('remarkDirectives（:kbd 記法）', () => {
         assert.match(render('文中の :note[メモ] です'), /:note\[メモ\]/);
     });
 });
+
+describe('remarkDirectives（コントローラーボタン記法）', () => {
+    it(':ps[×] :xb[A] :ns[A] を描画する', () => {
+        const html = render('決定は :ps[×] / :xb[A] / :ns[A] です');
+        assert.match(html, /class="ctrl-btn ctrl-btn-circle ctrl-btn--blue" role="img" aria-label="PlayStation バツボタン"/);
+        assert.match(html, /ctrl-btn--green" role="img" aria-label="Xbox Aボタン"/);
+        assert.match(html, /ctrl-btn--red" role="img" aria-label="Nintendo Switch Aボタン"/);
+    });
+
+    it('別名・小文字でも描画できる', () => {
+        assert.match(render(':ps[X]'), /aria-label="PlayStation バツボタン"/);
+        assert.match(render(':ps[l1]'), /ctrl-btn-pill/);
+    });
+
+    it('未知のボタンはエラーになる', () => {
+        assert.throws(() => render(':ps[FOO]'), /unknown PS button/);
+    });
+});

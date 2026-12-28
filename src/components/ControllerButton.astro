@@ -1,0 +1,31 @@
+---
+/**
+ * @components/ControllerButton.astro
+ * コントローラーボタンの表示。記事本文では :ps[×] :xb[A] :ns[A] 記法
+ * （@lib/directives）を使う。見た目は @styles/controller.css で共通。
+ */
+import {
+    resolveControllerButton,
+    PLATFORM_LABELS,
+    type ControllerPlatform,
+} from '@lib/controller';
+
+interface Props {
+    platform: ControllerPlatform;
+    button: string;
+}
+
+const { platform, button } = Astro.props;
+const def = resolveControllerButton(platform, button);
+const label = def ? `${PLATFORM_LABELS[platform]} ${def.label}` : `${platform} ${button}`;
+---
+{def ? (
+    <span
+        class={`ctrl-btn ctrl-btn-${def.shape} ctrl-btn--${def.color}`}
+        role="img"
+        aria-label={label}
+        title={label}
+    >{def.symbol}</span>
+) : (
+    <kbd class="ctrl-btn-generic" title={label}>{platform} {button}</kbd>
+)}

@@ -29,7 +29,7 @@ const DROP_TAGS = new Set([
 ]);
 
 /** 全タグ共通で許可する属性（hast のプロパティ名表記） */
-const GLOBAL_ATTRS = new Set(['className', 'id', 'title', 'lang', 'dir']);
+const GLOBAL_ATTRS = new Set(['className', 'id', 'title', 'lang', 'dir', 'role', 'ariaLabel']);
 
 /** タグ別に許可する属性 */
 const TAG_ATTRS: Record<string, Set<string>> = {

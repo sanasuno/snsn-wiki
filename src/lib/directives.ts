@@ -23,6 +23,11 @@ import type { MdastPluginDefinition } from 'satteri';
 import { loadDataJson } from './data';
 import { resolveInfoboxData, type InfoboxData, type InfoboxField } from './infobox';
 import { parseKeys } from './kbd';
+import {
+    resolveControllerButton,
+    PLATFORM_LABELS,
+    type ControllerPlatform,
+} from './controller';
 
 /** mdast ノードの最小限の型（hName で任意タグとして描画させる） */
 type MdNode = {
@@ -197,8 +202,39 @@ function buildKbd(keys: string): MdNode {
     return element('kbd', 'kbd-combo', children);
 }
 
+const CONTROLLER_DIRECTIVES: Record<string, ControllerPlatform> = {
+    ps: 'PS',
+    xb: 'XB',
+    ns: 'NS',
+};
+
 /**
- * 独自ディレクティブ記法（:::infobox / :kbd[...]）を変換するプラグイン
+ * :ps[×] :xb[A] :ns[A] をコントローラーボタン表示に変換する。
+ * 未知のボタンはタイプミスとしてエラーにする。
+ */
+function buildControllerButton(platform: ControllerPlatform, button: string): MdNode {
+    const def = resolveControllerButton(platform, button.trim());
+    if (!def) {
+        throw new Error(`[controller] unknown ${platform} button: "${button.trim()}"`);
+    }
+    const label = `${PLATFORM_LABELS[platform]} ${def.label}`;
+    return {
+        type: 'paragraph',
+        data: {
+            hName: 'span',
+            hProperties: {
+                className: ['ctrl-btn', `ctrl-btn-${def.shape}`, `ctrl-btn--${def.color}`],
+                role: 'img',
+                ariaLabel: label,
+                title: label,
+            },
+        },
+        children: [text(def.symbol)],
+    };
+}
+
+/**
+ * 独自ディレクティブ記法（:::infobox / :kbd[...] / :ps[×] 等）を変換するプラグイン
  * @param options.base ベースパス（末尾スラッシュなし。ルート相対画像に補う）
  */
 export function remarkDirectives(options: { base?: string } = {}): MdastPluginDefinition {
@@ -229,6 +265,14 @@ export function remarkDirectives(options: { base?: string } = {}): MdastPluginDe
             ctx.replaceNode(node, buildInfobox(parsed, base) as never);
         },
         textDirective(node, ctx) {
+            const platform = CONTROLLER_DIRECTIVES[node.name];
+            if (platform) {
+                ctx.replaceNode(
+                    node,
+                    buildControllerButton(platform, ctx.textContent(node as never)) as never
+                );
+                return;
+            }
             if (node.name === 'kbd') {
                 ctx.replaceNode(node, buildKbd(ctx.textContent(node as never)) as never);
                 return;
