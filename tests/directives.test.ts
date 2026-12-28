@@ -6,6 +6,7 @@ import { markdownToHtml } from 'satteri';
 import { remarkDirectives } from '@lib/directives';
 import { sanitizeRawHtml } from '@lib/sanitize';
 import { resetDataCache } from '@lib/data';
+import { resetCache } from '@lib/slug';
 
 const dataDir = path.resolve(process.cwd(), 'src/data');
 const fixture = path.join(dataDir, '__test-infobox.json');
@@ -135,5 +136,100 @@ describe('remarkDirectives（コントローラーボタン記法）', () => {
 
     it('未知のボタンはエラーになる', () => {
         assert.throws(() => render(':ps[FOO]'), /unknown PS button/);
+    });
+});
+
+describe('remarkDirectives（::include 記法）', () => {
+    const wikiDir = path.resolve(process.cwd(), 'src/content/wiki/ja');
+    const fixtures: Record<string, string> = {
+        '__test-include-a.md': [
+            '---',
+            'title: 取り込み元A',
+            'date: 2026-12-28',
+            'stableId: 44444444-5555-4666-8777-888888888888',
+            '---',
+            'Aの本文。:kbd[Ctrl] と [[__test-include-b]] へのリンク。',
+            '',
+            '## Aの見出し',
+            '',
+            '<span id="anchor">目印</span> [目印へ](#anchor)',
+        ].join('\n'),
+        '__test-include-b.md': [
+            '---',
+            'title: 取り込み元B',
+            'date: 2026-12-28',
+            'stableId: 55555555-6666-4777-8888-999999999999',
+            '---',
+            'Bの本文。',
+            '',
+            '::include{slug="__test-include-a"}',
+        ].join('\n'),
+        '__test-include-self.md': [
+            '---',
+            'title: 自己参照',
+            'date: 2026-12-28',
+            'stableId: 66666666-7777-4888-8999-aaaaaaaaaaaa',
+            '---',
+            '::include{slug="__test-include-self"}',
+        ].join('\n'),
+    };
+
+    before(() => {
+        for (const [name, content] of Object.entries(fixtures)) {
+            writeFileSync(path.join(wikiDir, name), content);
+        }
+        resetCache();
+    });
+
+    after(() => {
+        for (const name of Object.keys(fixtures)) {
+            rmSync(path.join(wikiDir, name), { force: true });
+        }
+        resetCache();
+    });
+
+    it('記事を取り込み、タイトルリンクと本文を描画する', () => {
+        const html = render('::include{slug="__test-include-a"}');
+        assert.match(html, /<div class="transclusion">/);
+        assert.match(
+            html,
+            /<a href="\/snsn-wiki\/ja\/wiki\/__test-include-a\/">取り込み元A<\/a>/
+        );
+        assert.match(html, /Aの本文/);
+        // 取り込み先の中の独自記法・ウィキリンクも描画される
+        assert.match(html, /kbd-combo/);
+        assert.match(html, /class="wikilink"/);
+        // 生HTMLのIDには接頭辞が付き、ホスト記事と衝突しない（内部アンカーも追随）
+        assert.match(html, /id="include-\d+-anchor"/);
+        assert.match(html, /href="#include-\d+-anchor"/);
+    });
+
+    it('入れ子のincludeも描画できる', () => {
+        const html = render('::include{slug="__test-include-b"}');
+        assert.match(html, /Bの本文/);
+        assert.match(html, /Aの本文/);
+    });
+
+    it('循環参照はエラーになる', () => {
+        assert.throws(
+            () => render('::include{slug="__test-include-self"}'),
+            /circular reference/
+        );
+    });
+
+    it('存在しない記事はエラーになる', () => {
+        assert.throws(
+            () => render('::include{slug="__test-no-such-article"}'),
+            /article not found/
+        );
+    });
+
+    it('slug必須・未知の属性・コンテナ形式はエラーになる', () => {
+        assert.throws(() => render('::include'), /slug is required/);
+        assert.throws(() => render('::include{slug="x" foo="y"}'), /unknown attribute/);
+        assert.throws(
+            () => render(':::include{slug="x"}\n本文\n:::'),
+            /container form/
+        );
     });
 });

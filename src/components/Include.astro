@@ -1,0 +1,21 @@
+---
+/**
+ * @components/Include.astro
+ * 記事の取り込み（transclusion）。記事本文では ::include{slug="..."} 記法
+ * （@lib/directives）を使う。見た目は @styles/include.css で共通。
+ * 循環・存在しない記事は例外でビルドが落ちる。
+ */
+import { renderIncludeHtml } from '@lib/directives';
+import { getBaseUrl } from '@lib/path';
+import { defaultLocale } from '@i18n/i18n.config';
+
+interface Props {
+    slug: string;
+    locale?: string;
+}
+
+const { slug, locale } = Astro.props;
+const base = getBaseUrl().replace(/\/$/, '');
+const html = renderIncludeHtml(slug, locale ?? defaultLocale, base);
+---
+<Fragment set:html={html} />

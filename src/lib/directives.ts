@@ -18,8 +18,19 @@
  * - 「ラベル: 値」形式の箇条書きはフィールド行になり、JSON の fields より優先される。
  *   それ以外の子要素は本文としてそのまま描画される。
  * - JSON が無い・形が違う場合は例外でビルドが落ちる（@lib/infobox と同じ方針）。
+ *
+ *   ::include{slug="development/lib/kbd"}   （記事の取り込み）
+ *
+ * - 対象記事の本文を同じ描画経路でHTML化して埋め込む。循環・深さ超過・
+ *   存在しない記事は例外でビルドが落ちる。
  */
-import type { MdastPluginDefinition } from 'satteri';
+import { markdownToHtml, type MdastPluginDefinition } from 'satteri';
+import { fileURLToPath } from 'node:url';
+import { remarkWikiLinks } from './wikilink';
+import { sanitizeRawHtml } from './sanitize';
+import { codeBlockHeader } from './code-block';
+import { resolveIncludeTarget, includeTargetUrl } from './include';
+import { translations, defaultLocale } from '../i18n/i18n.config';
 import { loadDataJson } from './data';
 import { resolveInfoboxData, type InfoboxData, type InfoboxField } from './infobox';
 import { parseKeys } from './kbd';
@@ -233,25 +244,129 @@ function buildControllerButton(platform: ControllerPlatform, button: string): Md
     };
 }
 
+
+/** include の最大深さ（ダイヤモンド型の膨張もこれで頭打ちになる） */
+const MAX_INCLUDE_DEPTH = 5;
+let includeCounter = 0;
+
+function escapeHtml(value: string): string {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
 /**
- * 独自ディレクティブ記法（:::infobox / :kbd[...] / :ps[×] 等）を変換するプラグイン
- * @param options.base ベースパス（末尾スラッシュなし。ルート相対画像に補う）
+ * 記事を取り込んでHTML文字列にする関数
+ * 循環検出は連鎖（chain）を再帰に明示的に引き回して行う。
+ * @param slug 対象記事のスラッグ（タイトル・alias可）
+ * @param locale 希望ロケール（無ければデフォルトへフォールバック）
+ * @param base ベースパス（末尾スラッシュなし）
+ * @param chain 取り込み連鎖の記事ID列（ホスト記事を含む）
+ * @returns 取り込みHTML
  */
-export function remarkDirectives(options: { base?: string } = {}): MdastPluginDefinition {
+export function renderIncludeHtml(
+    slug: string,
+    locale: string,
+    base: string,
+    chain: string[] = []
+): string {
+    const target = resolveIncludeTarget(slug, locale);
+    if (!target) {
+        throw new Error(`[include] article not found: "${slug}"`);
+    }
+    if (chain.includes(target.id)) {
+        throw new Error(
+            `[include] circular reference: ${[...chain, target.id].join(' -> ')}`
+        );
+    }
+    if (chain.length >= MAX_INCLUDE_DEPTH) {
+        throw new Error(
+            `[include] maximum depth ${MAX_INCLUDE_DEPTH} exceeded: ${[...chain, target.id].join(' -> ')}`
+        );
+    }
+
+    const result = markdownToHtml(target.body, {
+        mdastPlugins: [
+            remarkWikiLinks({ base, locale: target.locale }),
+            remarkDirectives({ base, locale: target.locale, includeChain: [...chain, target.id] }),
+        ],
+        hastPlugins: [...sanitizeRawHtml(), codeBlockHeader()],
+        features: { rawHtml: true, directive: true },
+    });
+    let bodyHtml = (result as { html: string }).html;
+
+    // 見出しIDなどがホスト記事と衝突しないよう接頭辞を付ける（内部アンカーも追随）
+    const prefix = `include-${++includeCounter}-`;
+    bodyHtml = bodyHtml
+        .replace(/ id="([^"]+)"/g, ` id="${prefix}$1"`)
+        .replace(/ href="#([^"]+)"/g, ` href="#${prefix}$1"`);
+
+    const url = includeTargetUrl(target, base);
+    return [
+        '<div class="transclusion">',
+        `<div class="transclusion-header"><a href="${escapeHtml(url)}">${escapeHtml(target.title)}</a></div>`,
+        `<div class="transclusion-body">${bodyHtml}</div>`,
+        '</div>',
+    ].join('\n');
+}
+
+/**
+ * 独自ディレクティブ記法（:::infobox / :kbd[...] / :ps[×] / ::include 等）を変換するプラグイン
+ * @param options.base ベースパス（末尾スラッシュなし。ルート相対画像に補う）
+ * @param options.locale 表示ロケール（ファイルに紐付かないMarkdown用）
+ * @param options.includeChain includeの連鎖（内部用）
+ */
+export function remarkDirectives(
+    options: { base?: string; locale?: string; includeChain?: string[] } = {}
+): MdastPluginDefinition {
     const base = options.base?.replace(/\/$/, '') ?? '';
+    const locales = Object.keys(translations);
     return {
         name: 'remark-directives',
         containerDirective(node, ctx) {
+            if (node.name === 'include') {
+                throw new Error('[include] container form :::include is not supported; use ::include{slug="..."}');
+            }
             // 未知のディレクティブは既定では無言で消えるため、エラーにして気付けるようにする
             if (node.name !== 'infobox') {
-                throw new Error(`[infobox] unknown directive ":::${node.name}"`);
+                throw new Error(`[directives] unknown directive ":::${node.name}"`);
             }
             const parsed = parseDirective(node, (n) => ctx.textContent(n));
             ctx.replaceNode(node, buildInfobox(parsed, base) as never);
         },
         leafDirective(node, ctx) {
+            if (node.name === 'include') {
+                const attrs = node.attributes ?? {};
+                for (const key of Object.keys(attrs)) {
+                    if (key !== 'slug' && key !== 'locale') {
+                        throw new Error(`[include] unknown attribute "${key}" (allowed: slug, locale)`);
+                    }
+                }
+                const slug = attrs.slug ?? ctx.textContent(node as never).trim();
+                if (!slug) {
+                    throw new Error('[include] slug is required: ::include{slug="..."}');
+                }
+                // ホスト記事を連鎖の起点にして自己参照も検出する
+                const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
+                const host = filePath.match(/src[\\/]content[\\/]wiki[\\/](.+)\.md$/)?.[1]?.replace(/\\/g, '/');
+                const chain = options.includeChain ?? (host ? [host] : []);
+                const hostLocale = host?.split('/')[0];
+                const locale =
+                    attrs.locale && locales.includes(attrs.locale)
+                        ? attrs.locale
+                        : options.locale && locales.includes(options.locale)
+                          ? options.locale
+                          : hostLocale && locales.includes(hostLocale)
+                            ? hostLocale
+                            : defaultLocale;
+                const html = renderIncludeHtml(slug, locale, base, chain);
+                ctx.replaceNode(node, { type: 'html', value: html } as never);
+                return;
+            }
             if (node.name !== 'infobox') {
-                throw new Error(`[infobox] unknown directive "::${node.name}"`);
+                throw new Error(`[directives] unknown directive "::${node.name}"`);
             }
             const parsed = parseDirective(
                 { attributes: node.attributes, children: [] },

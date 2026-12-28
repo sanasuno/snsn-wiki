@@ -1,0 +1,34 @@
+/* 記事の取り込み（@components/Include.astro と記事内 ::include 記法で共通） */
+.transclusion {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    margin: 20px 0;
+    overflow: hidden;
+}
+.transclusion-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: var(--color-bg-secondary);
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+.transclusion-header a {
+    font-weight: 600;
+    color: var(--color-link);
+    text-decoration: none;
+}
+.transclusion-header a:hover {
+    text-decoration: underline;
+}
+.transclusion-body {
+    padding: 16px 20px;
+    font-size: 0.9rem;
+}
+.transclusion-body > *:first-child {
+    margin-top: 0;
+}
+.transclusion-body > *:last-child {
+    margin-bottom: 0;
+}

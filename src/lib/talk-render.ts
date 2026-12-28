@@ -20,7 +20,7 @@ import { remarkDirectives } from './directives';
 export function renderTalkPost(body: string, locale: string, base = '/'): string {
     // プラグインは同期のみのため結果は Promise にならない
     const result = markdownToHtml(body, {
-        mdastPlugins: [remarkWikiLinks({ base, locale }), remarkDirectives({ base })],
+        mdastPlugins: [remarkWikiLinks({ base, locale }), remarkDirectives({ base, locale })],
         hastPlugins: [...sanitizeRawHtml(), codeBlockHeader()],
         features: { rawHtml: true, directive: true },
     });

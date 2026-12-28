@@ -1,0 +1,550 @@
+diff --git a/src/components/Include.astro b/src/components/Include.astro
+new file mode 100644
+index 0000000..66e503c
+--- /dev/null
++++ b/src/components/Include.astro
+@@ -0,0 +1,21 @@
++---
++/**
++ * @components/Include.astro
++ * 記事の取り込み（transclusion）。記事本文では ::include{slug="..."} 記法
++ * （@lib/directives）を使う。見た目は @styles/include.css で共通。
++ * 循環・存在しない記事は例外でビルドが落ちる。
++ */
++import { renderIncludeHtml } from '@lib/directives';
++import { getBaseUrl } from '@lib/path';
++import { defaultLocale } from '@i18n/i18n.config';
++
++interface Props {
++    slug: string;
++    locale?: string;
++}
++
++const { slug, locale } = Astro.props;
++const base = getBaseUrl().replace(/\/$/, '');
++const html = renderIncludeHtml(slug, locale ?? defaultLocale, base);
++---
++<Fragment set:html={html} />
+diff --git a/src/content/wiki/en/development/lib/include.md b/src/content/wiki/en/development/lib/include.md
+new file mode 100644
+index 0000000..039aba2
+--- /dev/null
++++ b/src/content/wiki/en/development/lib/include.md
+@@ -0,0 +1,28 @@
++---
++title: Article inclusion
++description: Development notes on article inclusion (transclusion, the Include component and ::include syntax).
++order: 20
++aliases: [include.ts, Include.astro]
++tags: [component, syntax]
++date: 2026-12-28
++updated: 2026-12-28
++stableId: 1afd0fee-e557-4769-a7aa-a8fcb3444feb
++---
++`@components/Include.astro` includes another article's body. Target resolution lives in `@lib/include.ts`, and the article syntax and rendering are handled by `remarkDirectives` in `@lib/directives.ts`. Styling is in `@styles/include.css`.
++
++## Usage
++```astro
++<Include slug="development/lib/kbd" />
++```
++In article bodies, write it as a leaf directive (talk posts go through the same path).
++
++```md
++::include{slug="development/lib/kbd"}
++```
++
++## Rules
++- The slug goes through the same resolution as wikilinks (file name, title, aliases). If it does not exist in the requested locale it falls back to the default locale, and the `locale` attribute can specify it explicitly.
++- The included body is rendered through wikilinks, the custom syntax, the sanitizer, and code-block headers. There is no syntax highlighting (same as talk posts).
++- Circular references (including self-reference), depth over 5, and missing articles fail the build with an exception instead of printing a message on the published page. Cycle detection passes the include chain explicitly through the recursion. Astro's `render(entry)` only returns a component and the body renders later, so detection that depends on the rendering context, such as AsyncLocalStorage, does not work.
++- The header links to the included article's title. IDs from raw HTML in the body get a prefix to avoid colliding with the host article, and internal anchors follow.
++- Included bodies do not count toward the host article's search index, graph, or table of contents.
+diff --git a/src/content/wiki/eo/development/lib/include.md b/src/content/wiki/eo/development/lib/include.md
+new file mode 100644
+index 0000000..00f2708
+--- /dev/null
++++ b/src/content/wiki/eo/development/lib/include.md
+@@ -0,0 +1,28 @@
++---
++title: Artikola enpreno
++description: Disvolvigaj notoj pri artikola enpreno (transkludo, la Include-komponanto kaj ::include-sintakso).
++order: 20
++aliases: [include.ts, Include.astro]
++tags: [komponanto, sintakso]
++date: 2026-12-28
++updated: 2026-12-28
++stableId: 1afd0fee-e557-4769-a7aa-a8fcb3444feb
++---
++`@components/Include.astro` enprenas la tekston de alia artikolo. Rezolvo de la celo estas en `@lib/include.ts`, kaj la artikola sintakso kaj bildigo estas pritraktataj de `remarkDirectives` en `@lib/directives.ts`. La stilado estas en `@styles/include.css`.
++
++## Uzado
++```astro
++<Include slug="development/lib/kbd" />
++```
++En artikolaj tekstoj skribu ĝin kiel folian direktivon (diskutaj afiŝoj iras laŭ la sama vojo).
++
++```md
++::include{slug="development/lib/kbd"}
++```
++
++## Reguloj
++- La slugo iras tra la sama rezolvo kiel vikiligoj (dosiernomo, titolo, aliasoj). Se ĝi ne ekzistas en la petita lokaĵaro, ĝi defaŭltas al la defaŭlta lokaĵaro, kaj la atributo `locale` povas specifi ĝin eksplicite.
++- La enprenita teksto bildigas tra vikiligoj, la propra sintakso, la sanigilo kaj kodblokaj kapoj. Sintaksa reliefigo ne estas (same kiel diskutaj afiŝoj).
++- Ciklaj referencoj (inkluzive memreferencon), profundo super 5 kaj mankantaj artikoloj faligas la konstruon per escepto anstataŭ presi mesaĝon sur la publikigita paĝo. Ciklodetekto transdonas la enprenan ĉenon eksplicite tra la rekursio. `render(entry)` de Astro nur redonas komponanton kaj la teksto bildigas poste, do detekto dependa de la bildiga kunteksto, kiel AsyncLocalStorage, ne funkcias.
++- La kapo ligas al la titolo de la enprenita artikolo. ID-oj el kruda HTML en la teksto ricevas prefikson por eviti kolizion kun la gastiga artikolo, kaj internaj ankroj sekvas.
++- Enprenitaj tekstoj ne kalkuliĝas en la serĉindekso, grafo aŭ enhavtabelo de la gastiga artikolo.
+diff --git a/src/content/wiki/ja/development/lib/include.md b/src/content/wiki/ja/development/lib/include.md
+new file mode 100644
+index 0000000..2e923ca
+--- /dev/null
++++ b/src/content/wiki/ja/development/lib/include.md
+@@ -0,0 +1,28 @@
++---
++title: 記事の取り込み
++description: 記事の取り込み（transclusion、Includeコンポーネントと ::include 記法）の開発メモです。
++order: 20
++aliases: [include.ts, Include.astro]
++tags: [コンポーネント, 記法]
++date: 2026-12-28
++updated: 2026-12-28
++stableId: 1afd0fee-e557-4769-a7aa-a8fcb3444feb
++---
++`@components/Include.astro` は他の記事の本文を取り込むコンポーネントです。対象の解決は `@lib/include.ts`、記事内記法と描画は `@lib/directives.ts` の `remarkDirectives` が担当します。見た目は `@styles/include.css` です。
++
++## 使い方
++```astro
++<Include slug="development/lib/kbd" />
++```
++記事本文では葉ディレクティブで書きます（トーク投稿でも同じ経路です）。
++
++```md
++::include{slug="development/lib/kbd"}
++```
++
++## 仕様
++- スラッグはウィキリンクと同じ解決（ファイル名・タイトル・alias）を通ります。指定ロケールに無ければデフォルトロケールへフォールバックし、`locale` 属性で明示もできます。
++- 取り込み先の本文は、ウィキリンク・独自記法・サニタイザ・コードブロックヘッダーを通して描画されます。シンタックスハイライトは付きません（トーク投稿と同じ）。
++- 循環参照（自己参照含む）、深さ5超過、存在しない記事は、公開ページに文言を出さず例外でビルドが落ちます。循環検出は取り込み連鎖を再帰に明示的に引き回して行います。Astroの `render(entry)` はコンポーネントを返すだけで本文描画は後になるため、AsyncLocalStorageのような描画コンテキスト依存の検出は効きません。
++- ヘッダーは取り込み先の記事タイトルへのリンクです。本文中の生HTMLのIDには接頭辞を付けてホスト記事との衝突を避け、内部アンカーも追随させます。
++- 取り込んだ本文はホスト記事の検索インデックス・グラフ・目次には数えられません。
+diff --git a/src/layouts/MainLayout.astro b/src/layouts/MainLayout.astro
+index 10c26f9..d04780e 100644
+--- a/src/layouts/MainLayout.astro
++++ b/src/layouts/MainLayout.astro
+@@ -22,6 +22,7 @@ import '@styles/layout.css';
+ import '@styles/infobox.css';
+ import '@styles/kbd.css';
+ import '@styles/controller.css';
++import '@styles/include.css';
+ import '@styles/custom.css';
+ 
+ interface Props {
+diff --git a/src/lib/directives.ts b/src/lib/directives.ts
+index 05b3923..949c29c 100644
+--- a/src/lib/directives.ts
++++ b/src/lib/directives.ts
+@@ -18,8 +18,19 @@
+  * - 「ラベル: 値」形式の箇条書きはフィールド行になり、JSON の fields より優先される。
+  *   それ以外の子要素は本文としてそのまま描画される。
+  * - JSON が無い・形が違う場合は例外でビルドが落ちる（@lib/infobox と同じ方針）。
++ *
++ *   ::include{slug="development/lib/kbd"}   （記事の取り込み）
++ *
++ * - 対象記事の本文を同じ描画経路でHTML化して埋め込む。循環・深さ超過・
++ *   存在しない記事は例外でビルドが落ちる。
+  */
+-import type { MdastPluginDefinition } from 'satteri';
++import { markdownToHtml, type MdastPluginDefinition } from 'satteri';
++import { fileURLToPath } from 'node:url';
++import { remarkWikiLinks } from './wikilink';
++import { sanitizeRawHtml } from './sanitize';
++import { codeBlockHeader } from './code-block';
++import { resolveIncludeTarget, includeTargetUrl } from './include';
++import { translations, defaultLocale } from '../i18n/i18n.config';
+ import { loadDataJson } from './data';
+ import { resolveInfoboxData, type InfoboxData, type InfoboxField } from './infobox';
+ import { parseKeys } from './kbd';
+@@ -233,25 +244,129 @@ function buildControllerButton(platform: ControllerPlatform, button: string): Md
+     };
+ }
+ 
++
++/** include の最大深さ（ダイヤモンド型の膨張もこれで頭打ちになる） */
++const MAX_INCLUDE_DEPTH = 5;
++let includeCounter = 0;
++
++function escapeHtml(value: string): string {
++    return value
++        .replace(/&/g, '&amp;')
++        .replace(/</g, '&lt;')
++        .replace(/>/g, '&gt;')
++        .replace(/"/g, '&quot;');
++}
++
++/**
++ * 記事を取り込んでHTML文字列にする関数
++ * 循環検出は連鎖（chain）を再帰に明示的に引き回して行う。
++ * @param slug 対象記事のスラッグ（タイトル・alias可）
++ * @param locale 希望ロケール（無ければデフォルトへフォールバック）
++ * @param base ベースパス（末尾スラッシュなし）
++ * @param chain 取り込み連鎖の記事ID列（ホスト記事を含む）
++ * @returns 取り込みHTML
++ */
++export function renderIncludeHtml(
++    slug: string,
++    locale: string,
++    base: string,
++    chain: string[] = []
++): string {
++    const target = resolveIncludeTarget(slug, locale);
++    if (!target) {
++        throw new Error(`[include] article not found: "${slug}"`);
++    }
++    if (chain.includes(target.id)) {
++        throw new Error(
++            `[include] circular reference: ${[...chain, target.id].join(' -> ')}`
++        );
++    }
++    if (chain.length >= MAX_INCLUDE_DEPTH) {
++        throw new Error(
++            `[include] maximum depth ${MAX_INCLUDE_DEPTH} exceeded: ${[...chain, target.id].join(' -> ')}`
++        );
++    }
++
++    const result = markdownToHtml(target.body, {
++        mdastPlugins: [
++            remarkWikiLinks({ base, locale: target.locale }),
++            remarkDirectives({ base, locale: target.locale, includeChain: [...chain, target.id] }),
++        ],
++        hastPlugins: [...sanitizeRawHtml(), codeBlockHeader()],
++        features: { rawHtml: true, directive: true },
++    });
++    let bodyHtml = (result as { html: string }).html;
++
++    // 見出しIDなどがホスト記事と衝突しないよう接頭辞を付ける（内部アンカーも追随）
++    const prefix = `include-${++includeCounter}-`;
++    bodyHtml = bodyHtml
++        .replace(/ id="([^"]+)"/g, ` id="${prefix}$1"`)
++        .replace(/ href="#([^"]+)"/g, ` href="#${prefix}$1"`);
++
++    const url = includeTargetUrl(target, base);
++    return [
++        '<div class="transclusion">',
++        `<div class="transclusion-header"><a href="${escapeHtml(url)}">${escapeHtml(target.title)}</a></div>`,
++        `<div class="transclusion-body">${bodyHtml}</div>`,
++        '</div>',
++    ].join('\n');
++}
++
+ /**
+- * 独自ディレクティブ記法（:::infobox / :kbd[...] / :ps[×] 等）を変換するプラグイン
++ * 独自ディレクティブ記法（:::infobox / :kbd[...] / :ps[×] / ::include 等）を変換するプラグイン
+  * @param options.base ベースパス（末尾スラッシュなし。ルート相対画像に補う）
++ * @param options.locale 表示ロケール（ファイルに紐付かないMarkdown用）
++ * @param options.includeChain includeの連鎖（内部用）
+  */
+-export function remarkDirectives(options: { base?: string } = {}): MdastPluginDefinition {
++export function remarkDirectives(
++    options: { base?: string; locale?: string; includeChain?: string[] } = {}
++): MdastPluginDefinition {
+     const base = options.base?.replace(/\/$/, '') ?? '';
++    const locales = Object.keys(translations);
+     return {
+         name: 'remark-directives',
+         containerDirective(node, ctx) {
++            if (node.name === 'include') {
++                throw new Error('[include] container form :::include is not supported; use ::include{slug="..."}');
++            }
+             // 未知のディレクティブは既定では無言で消えるため、エラーにして気付けるようにする
+             if (node.name !== 'infobox') {
+-                throw new Error(`[infobox] unknown directive ":::${node.name}"`);
++                throw new Error(`[directives] unknown directive ":::${node.name}"`);
+             }
+             const parsed = parseDirective(node, (n) => ctx.textContent(n));
+             ctx.replaceNode(node, buildInfobox(parsed, base) as never);
+         },
+         leafDirective(node, ctx) {
++            if (node.name === 'include') {
++                const attrs = node.attributes ?? {};
++                for (const key of Object.keys(attrs)) {
++                    if (key !== 'slug' && key !== 'locale') {
++                        throw new Error(`[include] unknown attribute "${key}" (allowed: slug, locale)`);
++                    }
++                }
++                const slug = attrs.slug ?? ctx.textContent(node as never).trim();
++                if (!slug) {
++                    throw new Error('[include] slug is required: ::include{slug="..."}');
++                }
++                // ホスト記事を連鎖の起点にして自己参照も検出する
++                const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
++                const host = filePath.match(/src[\\/]content[\\/]wiki[\\/](.+)\.md$/)?.[1]?.replace(/\\/g, '/');
++                const chain = options.includeChain ?? (host ? [host] : []);
++                const hostLocale = host?.split('/')[0];
++                const locale =
++                    attrs.locale && locales.includes(attrs.locale)
++                        ? attrs.locale
++                        : options.locale && locales.includes(options.locale)
++                          ? options.locale
++                          : hostLocale && locales.includes(hostLocale)
++                            ? hostLocale
++                            : defaultLocale;
++                const html = renderIncludeHtml(slug, locale, base, chain);
++                ctx.replaceNode(node, { type: 'html', value: html } as never);
++                return;
++            }
+             if (node.name !== 'infobox') {
+-                throw new Error(`[infobox] unknown directive "::${node.name}"`);
++                throw new Error(`[directives] unknown directive "::${node.name}"`);
+             }
+             const parsed = parseDirective(
+                 { attributes: node.attributes, children: [] },
+diff --git a/src/lib/include.ts b/src/lib/include.ts
+new file mode 100644
+index 0000000..991ae31
+--- /dev/null
++++ b/src/lib/include.ts
+@@ -0,0 +1,80 @@
++/**
++ * @lib/include.ts
++ * 記事の取り込み（transclusion）対象の解決ライブラリ
++ * ※ astro.config.ts から読み込まれる directives 経由でも使うため、エイリアス import 禁止
++ *
++ * 対象記事のMarkdownをファイルから直接読む。Astroの render(entry) は
++ * コンポーネントを返すだけで本文描画は呼び出し側のタイミングになるため、
++ * 循環検出を描画コンテキストに頼る方式（AsyncLocalStorage等）は効かない。
++ * ここでは解決だけを行い、描画と循環・深さの管理は directives 側が
++ * 再帰の連鎖を明示的に引き回して行う。
++ */
++import * as fs from 'node:fs';
++import * as path from 'node:path';
++import { parseFrontmatter } from 'astro/markdown';
++import { buildCache, resolveSlug } from './slug';
++import { translations, defaultLocale } from '../i18n/i18n.config';
++
++export interface IncludeTarget {
++    /** 記事ID（例: 'ja/development/lib/kbd'） */
++    id: string;
++    locale: string;
++    /** ロケールを除いたスラッグ（例: 'development/lib/kbd'） */
++    baseSlug: string;
++    title: string;
++    /** frontmatterを除いた本文Markdown */
++    body: string;
++}
++
++const locales = Object.keys(translations);
++
++/**
++ * include対象の記事を解決して本文を読む関数
++ * スラッグはウィキリンクと同じ解決（ファイル名・タイトル・alias）を通す。
++ * 指定ロケールに無ければデフォルトロケールへフォールバックする。
++ * @param slug 記事スラッグ（タイトル・alias可）
++ * @param locale 希望ロケール
++ * @returns 解決結果。見つからなければ null
++ */
++export function resolveIncludeTarget(slug: string, locale: string): IncludeTarget | null {
++    const { map, slugs } = buildCache();
++    const baseSlug = resolveSlug(slug.trim(), map);
++    if (!baseSlug) return null;
++
++    const candidates = [...new Set([locale, defaultLocale])].filter((l) =>
++        locales.includes(l)
++    );
++    for (const candidate of candidates) {
++        const id = `${candidate}/${baseSlug}`;
++        if (!slugs.has(id)) continue;
++        const file = path.resolve(process.cwd(), 'src/content/wiki', `${id}.md`);
++        let raw: string;
++        try {
++            raw = fs.readFileSync(file, 'utf-8');
++        } catch {
++            continue;
++        }
++        const parsed = parseFrontmatter(raw);
++        const meta = (parsed?.frontmatter ?? {}) as Record<string, unknown>;
++        return {
++            id,
++            locale: candidate,
++            baseSlug,
++            title: typeof meta.title === 'string' ? meta.title : baseSlug,
++            body: parsed?.content ?? raw,
++        };
++    }
++    return null;
++}
++
++/**
++ * 取り込み先記事のURLを作る関数
++ * @param target 解決済み対象
++ * @param base ベースパス（末尾スラッシュなし）
++ * @returns 末尾スラッシュ付きURL
++ */
++export function includeTargetUrl(target: IncludeTarget, base: string): string {
++    const slug = target.baseSlug.replace(/\/index$/, '');
++    const encoded = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
++    return `${base}/${target.locale}/wiki/${encoded ? `${encoded}/` : ''}`;
++}
+diff --git a/src/lib/talk-render.ts b/src/lib/talk-render.ts
+index d0e824d..6e7a2f2 100644
+--- a/src/lib/talk-render.ts
++++ b/src/lib/talk-render.ts
+@@ -20,7 +20,7 @@ import { remarkDirectives } from './directives';
+ export function renderTalkPost(body: string, locale: string, base = '/'): string {
+     // プラグインは同期のみのため結果は Promise にならない
+     const result = markdownToHtml(body, {
+-        mdastPlugins: [remarkWikiLinks({ base, locale }), remarkDirectives({ base })],
++        mdastPlugins: [remarkWikiLinks({ base, locale }), remarkDirectives({ base, locale })],
+         hastPlugins: [...sanitizeRawHtml(), codeBlockHeader()],
+         features: { rawHtml: true, directive: true },
+     });
+diff --git a/src/styles/include.css b/src/styles/include.css
+new file mode 100644
+index 0000000..7ae417e
+--- /dev/null
++++ b/src/styles/include.css
+@@ -0,0 +1,34 @@
++/* 記事の取り込み（@components/Include.astro と記事内 ::include 記法で共通） */
++.transclusion {
++    border: 1px solid var(--color-border);
++    border-radius: var(--radius-md);
++    margin: 20px 0;
++    overflow: hidden;
++}
++.transclusion-header {
++    display: flex;
++    align-items: center;
++    gap: 8px;
++    padding: 8px 14px;
++    background-color: var(--color-bg-secondary);
++    font-size: 0.78rem;
++    color: var(--color-text-muted);
++}
++.transclusion-header a {
++    font-weight: 600;
++    color: var(--color-link);
++    text-decoration: none;
++}
++.transclusion-header a:hover {
++    text-decoration: underline;
++}
++.transclusion-body {
++    padding: 16px 20px;
++    font-size: 0.9rem;
++}
++.transclusion-body > *:first-child {
++    margin-top: 0;
++}
++.transclusion-body > *:last-child {
++    margin-bottom: 0;
++}
+diff --git a/tests/directives.test.ts b/tests/directives.test.ts
+index 5826342..4e1acf6 100644
+--- a/tests/directives.test.ts
++++ b/tests/directives.test.ts
+@@ -6,6 +6,7 @@ import { markdownToHtml } from 'satteri';
+ import { remarkDirectives } from '@lib/directives';
+ import { sanitizeRawHtml } from '@lib/sanitize';
+ import { resetDataCache } from '@lib/data';
++import { resetCache } from '@lib/slug';
+ 
+ const dataDir = path.resolve(process.cwd(), 'src/data');
+ const fixture = path.join(dataDir, '__test-infobox.json');
+@@ -137,3 +138,98 @@ describe('remarkDirectives（コントローラーボタン記法）', () => {
+         assert.throws(() => render(':ps[FOO]'), /unknown PS button/);
+     });
+ });
++
++describe('remarkDirectives（::include 記法）', () => {
++    const wikiDir = path.resolve(process.cwd(), 'src/content/wiki/ja');
++    const fixtures: Record<string, string> = {
++        '__test-include-a.md': [
++            '---',
++            'title: 取り込み元A',
++            'date: 2026-12-28',
++            'stableId: 44444444-5555-4666-8777-888888888888',
++            '---',
++            'Aの本文。:kbd[Ctrl] と [[__test-include-b]] へのリンク。',
++            '',
++            '## Aの見出し',
++            '',
++            '<span id="anchor">目印</span> [目印へ](#anchor)',
++        ].join('\n'),
++        '__test-include-b.md': [
++            '---',
++            'title: 取り込み元B',
++            'date: 2026-12-28',
++            'stableId: 55555555-6666-4777-8888-999999999999',
++            '---',
++            'Bの本文。',
++            '',
++            '::include{slug="__test-include-a"}',
++        ].join('\n'),
++        '__test-include-self.md': [
++            '---',
++            'title: 自己参照',
++            'date: 2026-12-28',
++            'stableId: 66666666-7777-4888-8999-aaaaaaaaaaaa',
++            '---',
++            '::include{slug="__test-include-self"}',
++        ].join('\n'),
++    };
++
++    before(() => {
++        for (const [name, content] of Object.entries(fixtures)) {
++            writeFileSync(path.join(wikiDir, name), content);
++        }
++        resetCache();
++    });
++
++    after(() => {
++        for (const name of Object.keys(fixtures)) {
++            rmSync(path.join(wikiDir, name), { force: true });
++        }
++        resetCache();
++    });
++
++    it('記事を取り込み、タイトルリンクと本文を描画する', () => {
++        const html = render('::include{slug="__test-include-a"}');
++        assert.match(html, /<div class="transclusion">/);
++        assert.match(
++            html,
++            /<a href="\/snsn-wiki\/ja\/wiki\/__test-include-a\/">取り込み元A<\/a>/
++        );
++        assert.match(html, /Aの本文/);
++        // 取り込み先の中の独自記法・ウィキリンクも描画される
++        assert.match(html, /kbd-combo/);
++        assert.match(html, /class="wikilink"/);
++        // 生HTMLのIDには接頭辞が付き、ホスト記事と衝突しない（内部アンカーも追随）
++        assert.match(html, /id="include-\d+-anchor"/);
++        assert.match(html, /href="#include-\d+-anchor"/);
++    });
++
++    it('入れ子のincludeも描画できる', () => {
++        const html = render('::include{slug="__test-include-b"}');
++        assert.match(html, /Bの本文/);
++        assert.match(html, /Aの本文/);
++    });
++
++    it('循環参照はエラーになる', () => {
++        assert.throws(
++            () => render('::include{slug="__test-include-self"}'),
++            /circular reference/
++        );
++    });
++
++    it('存在しない記事はエラーになる', () => {
++        assert.throws(
++            () => render('::include{slug="__test-no-such-article"}'),
++            /article not found/
++        );
++    });
++
++    it('slug必須・未知の属性・コンテナ形式はエラーになる', () => {
++        assert.throws(() => render('::include'), /slug is required/);
++        assert.throws(() => render('::include{slug="x" foo="y"}'), /unknown attribute/);
++        assert.throws(
++            () => render(':::include{slug="x"}\n本文\n:::'),
++            /container form/
++        );
++    });
++});
