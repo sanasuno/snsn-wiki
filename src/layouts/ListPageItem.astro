@@ -55,19 +55,19 @@ const contentLang = isFallback ? pageLocale : undefined;
         </p>
     )}
     <div class="list-page-item-meta">
-        {(page.data.updated ?? page.data.date) && (
-            <p class="list-page-item-date list-page-item-date-shown">
-                <i class={page.data.updated ? 'fas fa-clock-rotate-left' : 'far fa-calendar-plus'} aria-hidden="true"></i>
-                <time datetime={(page.data.updated ?? page.data.date)!.toISOString()}>
-                    {formatDate((page.data.updated ?? page.data.date)!, locale)}
-                </time>
-            </p>
-        )}
         {page.data.date && (
-            <p class="list-page-item-date list-page-item-date-created" hidden>
+            <p class="list-page-item-date">
                 <i class="far fa-calendar-plus" aria-hidden="true"></i>
                 <time datetime={page.data.date.toISOString()}>
                     {formatDate(page.data.date, locale)}
+                </time>
+            </p>
+        )}
+        {page.data.updated && page.data.updated.getTime() !== page.data.date?.getTime() && (
+            <p class="list-page-item-date">
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                <time datetime={page.data.updated.toISOString()}>
+                    {formatDate(page.data.updated, locale)}
                 </time>
             </p>
         )}

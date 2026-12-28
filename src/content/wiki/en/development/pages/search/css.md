@@ -13,7 +13,6 @@ stableId: ea1bd484-e5d8-417e-b3d4-4e2afe8a8753
 ## Search bar and results
 - `.search-bar` is a bordered row that arranges an icon, the input field, and the clear button horizontally; `.search-input` has no border and uses the remaining width.
 - `.search-status` is the status display for the count, no results, and so on.
-- `.search-results` removes the list styling, and each `.search-result` is enclosed in a border. It consists of a title (`.search-result-title`), a snippet (`.search-result-snippet`), and date and tag meta information (`.search-result-meta` / `.search-result-tag`).
 - Matched parts are wrapped in a `<mark>` element. The colors use the `--color-bg-mark` / `--color-text-mark` tokens from [[Theme CSS variables]], switching between the light and dark themes (defined in `@styles/base.css`).
-- The category chip is `.search-result-category`, and the fallback badge is `.search-result-fallback`.
 - Pagination (`.search-pagination`) is centered and wraps. Links are `.search-page-link`, and the current page is emphasized in the accent color with `aria-current="page"`.
+- Results are rendered with the same structure and classes as list pages (`list-page-item` family), styled by `@styles/list-page-item.css`.

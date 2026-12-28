@@ -27,8 +27,9 @@ const layoutTokens = () => ({
             new AtRule({ name: 'custom-media', params: `--header-compact (width <= ${px(tokens.headerLabelBreakpoint)})` })
         );
 
-        // :root の寸法変数は theme.css にだけ注入
-        if (/src[\\/]styles[\\/]theme\.css$/.test(root.source?.input.file ?? '')) {
+        // :root の寸法変数は theme.css（index.css 経由の @import でも
+        // ソースファイルは index.css になるため、そちらにも）にだけ注入
+        if (/src[\\/]styles[\\/](theme|index)\.css$/.test(root.source?.input.file ?? '')) {
             const decls = {
                 '--content-max-width': px(tokens.contentMaxWidth),
                 '--sidebar-width': px(tokens.sidebarWidth),

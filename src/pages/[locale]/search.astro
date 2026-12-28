@@ -7,6 +7,8 @@ import { t, locales, type Locale } from '@lib/i18n';
 import { getLocalePathUrl } from '@lib/path';
 import MainLayout from '@layouts/MainLayout.astro';
 import '@styles/search.css';
+import '@styles/list-page.css';
+import '@styles/list-page-item.css';
 
 export const getStaticPaths = () =>
     locales.map((locale) => ({ params: { locale }, props: { locale } }));
@@ -65,7 +67,7 @@ const alternateLinks = locales.map((loc) => ({
             </button>
         </form>
         <p class="search-status" id="search-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
-        <ul class="search-results" id="search-results"></ul>
+        <ul class="list-page-item-list" id="search-results"></ul>
         <nav class="search-pagination" id="search-pagination" aria-label={t('search.pagination', locale)} hidden></nav>
     </div>
     <script>

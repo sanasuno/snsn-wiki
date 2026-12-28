@@ -48,32 +48,41 @@ if (root && input && status && resultsList) {
     }
 
     function renderResults(results: SearchEntry[], query: string): void {
+        // 一覧ページ（ListPageItem）と同じ構造・クラスで描画し、
+        // 見た目は @styles/list-page-item.css に一本化する
         resultsList!.replaceChildren();
         for (const entry of results) {
             const li = document.createElement('li');
-            li.className = 'search-result';
+            li.className = 'list-page-item';
+
+            const content = document.createElement('div');
+            content.className = 'list-page-item-content';
 
             const titleLink = document.createElement('a');
             titleLink.href = searchEntryUrl(entry, locale);
-            titleLink.className = 'search-result-title';
+            titleLink.className = 'list-page-item-title';
             if (entry.locale !== locale) titleLink.lang = entry.locale;
+            const fileIcon = document.createElement('i');
+            fileIcon.className = 'far fa-file-lines';
+            fileIcon.setAttribute('aria-hidden', 'true');
+            titleLink.appendChild(fileIcon);
+            titleLink.append(' ');
             appendHighlighted(titleLink, entry.title, query);
-            li.appendChild(titleLink);
+            content.appendChild(titleLink);
 
-            const categoryLink = document.createElement('a');
             const category = entry.category ?? '';
-            categoryLink.href = getCategoryUrl(locale, category);
-            categoryLink.className = 'search-result-category';
-            // カテゴリ名は表示ロケールの文言なので lang は付けない
-            categoryLink.textContent = translateCategory(category, locale);
             if (category) {
-                li.appendChild(categoryLink);
+                const categoryLink = document.createElement('a');
+                categoryLink.href = getCategoryUrl(locale, category);
+                categoryLink.className = 'list-page-item-category';
+                // カテゴリ名は表示ロケールの文言なので lang は付けない
+                categoryLink.textContent = translateCategory(category, locale);
+                content.appendChild(categoryLink);
             }
 
             if (entry.locale !== locale) {
-                // 一覧ページ（ListPageItem）と同じフォールバック表示
                 const badge = document.createElement('span');
-                badge.className = 'search-result-fallback';
+                badge.className = 'list-page-item-fallback';
                 badge.title = t('fallback.notice', locale);
                 const fasLanguage = document.createElement('i');
                 fasLanguage.className = 'fas fa-language';
@@ -82,20 +91,21 @@ if (root && input && status && resultsList) {
                 langName.lang = entry.locale;
                 langName.textContent = t('lang.name', entry.locale);
                 badge.append(fasLanguage, ` ${t('fallback.badge', locale)}: `, langName);
-                li.appendChild(badge);
+                content.appendChild(badge);
             }
+            li.appendChild(content);
 
             const snippet = document.createElement('p');
-            snippet.className = 'search-result-snippet';
+            snippet.className = 'list-page-item-description';
             if (entry.locale !== locale) snippet.lang = entry.locale;
             appendHighlighted(snippet, extractEntrySnippet(entry, query, CONTEXT_LENGTH), query);
             li.appendChild(snippet);
 
-            const meta = document.createElement('p');
-            meta.className = 'search-result-meta';
-            const appendDate = (className: string, iconClass: string, isoDate: string) => {
-                const wrap = document.createElement('span');
-                wrap.className = className;
+            const meta = document.createElement('div');
+            meta.className = 'list-page-item-meta';
+            const appendDate = (iconClass: string, isoDate: string) => {
+                const wrap = document.createElement('p');
+                wrap.className = 'list-page-item-date';
                 const icon = document.createElement('i');
                 icon.className = iconClass;
                 icon.setAttribute('aria-hidden', 'true');
@@ -105,14 +115,21 @@ if (root && input && status && resultsList) {
                 wrap.append(icon, ' ', time);
                 meta.appendChild(wrap);
             };
-            if (entry.date) appendDate('search-result-date', 'far fa-calendar-plus', entry.date);
-            if (entry.updated) appendDate('search-result-updated', 'fas fa-clock-rotate-left', entry.updated);
-            for (const tag of entry.tags) {
-                const a = document.createElement('a');
-                a.href = getTagUrl(locale, tag);
-                a.className = 'search-result-tag';
-                a.textContent = `#${tag}`;
-                meta.appendChild(a);
+            if (entry.date) appendDate('far fa-calendar-plus', entry.date);
+            if (entry.updated && entry.updated !== entry.date) {
+                appendDate('fas fa-clock-rotate-left', entry.updated);
+            }
+            if (entry.tags.length > 0) {
+                const tags = document.createElement('div');
+                tags.className = 'list-page-item-tags';
+                for (const tag of entry.tags) {
+                    const a = document.createElement('a');
+                    a.href = getTagUrl(locale, tag);
+                    a.className = 'list-page-item-tag';
+                    a.textContent = `#${tag}`;
+                    tags.appendChild(a);
+                }
+                meta.appendChild(tags);
             }
             if (meta.childNodes.length > 0) li.appendChild(meta);
 
