@@ -1,0 +1,13 @@
+---
+/**
+ * @components/Tab.astro
+ * タブパネル。Tabs の直接の子として使う。
+ */
+interface Props {
+    label: string;
+}
+const { label } = Astro.props;
+---
+<div class="tab-panel" data-label={label}>
+    <slot />
+</div>

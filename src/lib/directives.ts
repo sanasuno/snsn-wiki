@@ -294,6 +294,47 @@ function buildColor(
     };
 }
 
+
+/**
+ * ::::tabs / :::tab[ラベル] をタブ表示に変換する。
+ * ナビゲーション生成と表示切替は @scripts/tabs が行う。
+ * JS無効時は全パネルが縦に並んで読める。
+ */
+function buildTabs(node: MdNode, textContent: (n: never) => string): MdNode {
+    const children = (node.children ?? []).filter(
+        (child) => !(child.type === 'paragraph' && (child.data as { directiveLabel?: boolean })?.directiveLabel)
+    );
+    const panels: MdNode[] = [];
+    for (const child of children) {
+        if (child.type !== 'containerDirective' || child.name !== 'tab') {
+            throw new Error('[tabs] ::::tabs may only contain :::tab[ラベル] panels');
+        }
+        const labelNode = child.children?.find(
+            (c) => c.type === 'paragraph' && (c.data as { directiveLabel?: boolean })?.directiveLabel
+        );
+        const label = labelNode ? textContent(labelNode as never).trim() : '';
+        if (!label) {
+            throw new Error('[tabs] :::tab requires a label: :::tab[ラベル]');
+        }
+        panels.push({
+            type: 'paragraph',
+            data: {
+                hName: 'div',
+                hProperties: { className: ['tab-panel'], dataLabel: label },
+            },
+            children: (child.children ?? []).filter((c) => c !== labelNode),
+        });
+    }
+    if (panels.length === 0) {
+        throw new Error('[tabs] ::::tabs requires at least one :::tab[ラベル] panel');
+    }
+    return {
+        type: 'paragraph',
+        data: { hName: 'div', hProperties: { className: ['tabs'] } },
+        children: panels,
+    };
+}
+
 const CONTROLLER_DIRECTIVES: Record<string, ControllerPlatform> = {
     ps: 'PS',
     xb: 'XB',
@@ -407,6 +448,19 @@ export function remarkDirectives(
     return {
         name: 'remark-directives',
         containerDirective(node, ctx) {
+            if (node.name === 'tabs') {
+                ctx.replaceNode(node, buildTabs(node as never, (n) => ctx.textContent(n)) as never);
+                return;
+            }
+            if (node.name === 'tab') {
+                // ::::tabs の中身は外側の buildTabs が処理する。
+                // 置換後も元の :::tab ノードが訪問されるため、親が tabs なら何もしない。
+                const parent = ctx.parent(node) as { type?: string; name?: string } | undefined;
+                if (parent?.type === 'containerDirective' && parent?.name === 'tabs') {
+                    return;
+                }
+                throw new Error('[tabs] :::tab must be inside ::::tabs');
+            }
             if (node.name === 'include') {
                 throw new Error('[include] container form :::include is not supported; use ::include{slug="..."}');
             }

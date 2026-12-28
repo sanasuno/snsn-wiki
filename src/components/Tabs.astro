@@ -1,0 +1,11 @@
+---
+/**
+ * @components/Tabs.astro
+ * タブ表示。記事本文では ::::tabs / :::tab[ラベル] 記法（@lib/directives）を使う。
+ * 初期化は @scripts/tabs、見た目は @styles/tabs.css で共通。
+ * JS無効時は全パネルが縦に並んで読める。
+ */
+---
+<div class="tabs">
+    <slot />
+</div>

@@ -268,3 +268,58 @@ describe('remarkDirectives（:color 記法）', () => {
         assert.throws(() => render(':color[x]{foo="y"}'), /unknown attribute/);
     });
 });
+
+describe('remarkDirectives（::::tabs 記法）', () => {
+    it('タブパネルに変換する', () => {
+        const html = render(
+            ['::::tabs', ':::tab[概要]', '概要の本文', ':::', ':::tab[詳細]', '詳細の本文', ':::', '::::'].join('\n')
+        );
+        assert.match(html, /<div class="tabs">/);
+        assert.match(html, /<div class="tab-panel" data-label="概要">/);
+        assert.match(html, /<div class="tab-panel" data-label="詳細">/);
+        assert.match(html, /概要の本文/);
+        assert.match(html, /詳細の本文/);
+    });
+
+    it('パネル内の独自記法も描画される', () => {
+        const html = render(
+            ['::::tabs', ':::tab[操作]', ':kbd[Ctrl+S] で保存', ':::', '::::'].join('\n')
+        );
+        assert.match(html, /kbd-combo/);
+    });
+
+    it('ネストしたタブも変換できる', () => {
+        const html = render(
+            [
+                ':::::tabs',
+                '::::tab[外側]',
+                ':::tabs',
+                ':::tab[内側]',
+                '内側の本文',
+                ':::',
+                ':::',
+                '::::',
+                ':::::',
+            ].join('\n')
+        );
+        assert.match(html, /data-label="外側"/);
+        assert.match(html, /data-label="内側"/);
+        assert.match(html, /内側の本文/);
+    });
+
+    it('ラベルなし・パネルなし・単独のtab・タブ以外の子はエラーになる', () => {
+        assert.throws(
+            () => render(['::::tabs', ':::tab', '本文', ':::', '::::'].join('\n')),
+            /requires a label/
+        );
+        assert.throws(() => render('::::tabs\n::::'), /at least one/);
+        assert.throws(
+            () => render([':::tab[単独]', '本文', ':::'].join('\n')),
+            /must be inside/
+        );
+        assert.throws(
+            () => render(['::::tabs', 'ただの段落', '::::'].join('\n')),
+            /may only contain/
+        );
+    });
+});

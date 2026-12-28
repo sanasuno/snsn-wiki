@@ -11,6 +11,7 @@ import { localizeFallbackLinks } from '@scripts/fallbackLinks';
 import { setupHeaderSearch } from '@scripts/headerSearch';
 import { setupCodeBlockCopy } from '@scripts/codeBlock';
 import { setupLightbox } from '@scripts/lightbox';
+import { setupTabs } from '@scripts/tabs';
 
 themeToggle();
 sidebarToggle();
@@ -23,3 +24,4 @@ localizeFallbackLinks();
 setupHeaderSearch();
 setupCodeBlockCopy();
 setupLightbox();
+setupTabs();

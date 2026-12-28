@@ -1,0 +1,60 @@
+/* タブ表示（@components/Tabs.astro / Tab.astro と記事内 ::::tabs 記法で共通）
+   JS無効時は全パネルが縦に並んで読める。初期化後（.tabs-ready）にだけ隠す。 */
+.tabs {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    margin: 20px 0;
+    overflow: hidden;
+}
+.tabs-nav {
+    display: flex;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-bg-secondary);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.tabs-nav::-webkit-scrollbar {
+    display: none;
+}
+.tab-btn {
+    padding: 10px 18px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.tab-btn:hover,
+.tab-btn.active {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+    background-color: var(--color-bg);
+}
+.tab-panel {
+    padding: 20px;
+}
+.tab-panel > *:first-child {
+    margin-top: 0;
+}
+.tab-panel > *:last-child {
+    margin-bottom: 0;
+}
+.tabs-ready > .tab-panel {
+    display: none;
+}
+.tabs-ready > .tab-panel.active {
+    display: block;
+}
+
+@media print {
+    .tabs-nav {
+        display: none;
+    }
+    .tabs-ready > .tab-panel {
+        display: block;
+    }
+}
