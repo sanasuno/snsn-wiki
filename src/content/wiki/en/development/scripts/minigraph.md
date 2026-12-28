@@ -25,27 +25,8 @@ const MIN_HIT = 12;
 - The node radius is 10 for the current page and 7 otherwise.
 - Labels longer than 16 characters are truncated. If there are more than 12 nodes, labels are shown only for the current page and the hovered node.
 
-## getNeighborhood()
-A function that builds a subgraph of just the current page and its adjacent pages.
-
-```ts
-function getNeighborhood(data: GraphData, slug: string) {
-    const ids = new Set([slug]);
-    for (const { source, target } of data.links) {
-        if (source === slug) ids.add(target);
-        if (target === slug) ids.add(source);
-    }
-    // d3 が書き換えるのでコピーを渡す
-    const nodes: Node[] = data.nodes.filter((n) => ids.has(n.id)).map((n) => ({ ...n }));
-    const links: Link[] = data.links
-        .filter((l) => ids.has(l.source) && ids.has(l.target))
-        .map((l) => ({ ...l }));
-    return { nodes, links };
-}
-```
-1. Build a set of IDs consisting of the current slug and the nodes connected by edges (link targets and linking sources).
-2. Keep only the nodes in the set and the edges whose both ends are in the set. Since D3 mutates the objects, copies are passed.
-- The neighborhood JSON ([[Graph API]]) is cut out the same way on the server side, but the same processing is also applied on the client side.
+## Neighborhood extraction
+The subgraph of the current page and its neighbors is extracted on the API side (`getNeighborhood()` in `@graph/neighborhood.ts`). The client only copies it with `copyGraphData()` from `@graph/render.ts` (because D3 mutates the objects).
 
 ## renderMinigraph()
 The main drawing routine. It runs when the module is loaded.
@@ -96,7 +77,7 @@ function draw() {
     // 辺 → ノードの順に描画する
 }
 ```
-1. Colors are obtained from [[graph.color.ts]]. The current page uses the `nodeCurrent` color, and the others use `node`.
+1. Colors are obtained from [[graph/color.ts]]. The current page uses the `nodeCurrent` color, and the others use `node`.
 2. After transforming for the device pixel ratio and applying the zoom transform, edges and nodes are drawn. The hovered node is drawn last, in front, with a slightly larger radius.
 3. Theme changes are detected with a `MutationObserver` (the `data-theme` attribute) and trigger a redraw.
 

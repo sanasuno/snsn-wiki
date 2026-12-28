@@ -48,7 +48,7 @@ const rootPages: WikiPage[] = [];
 for (const page of uniquePages) {
     slugMap.set(getNormalizedSlug(page.id), page);
     if (page.data.isSubpage) continue;
-    const category = getCategory(page.id, page.data.isSubpage);
+    const category = getCategory(page.id);
     if (!category) {
         if (getNormalizedSlug(page.id) !== '') {
             rootPages.push(page);
@@ -200,7 +200,7 @@ if (rootPages.length > 0) {
                     {section.title}
                     <i class="fas fa-chevron-down fa-fw sidebar-chevron" aria-hidden="true"></i>
                 </button>
-                <div class:list={['sidebar-nav', { collapsed: section.collapsed }]} id={`sidebar-section-${index}`}>
+                <div class:list={['sidebar-nav', { 'is-collapsed': section.collapsed }]} id={`sidebar-section-${index}`}>
                     {section.links.map((link) => (
                         <a href={link.href} lang={link.lang} rel={link.external ? 'noopener noreferrer' : undefined} aria-current={link.current ? 'page' : undefined}>
                             <i class={`${link.icon} fa-fw`} aria-hidden="true"></i>

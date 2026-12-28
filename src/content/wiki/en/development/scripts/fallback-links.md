@@ -2,17 +2,17 @@
 title: Fallback link script
 description: Development notes on the fallback link handling script.
 order: 8
-aliases: [fallbackLinks.ts]
+aliases: [fallback-links.ts]
 tags: [Internationalization]
 date: 2026-12-07
 updated: 2026-12-07
 stableId: a7f99b89-3d5e-4caa-a5c0-24023b4021c2
 ---
-`@scripts/fallbackLinks.ts` is a script that rewrites wikilinks in the body for the display locale when a fallback is shown. It is called from [[Main script]].
+`@scripts/fallback-links.ts` is a script that rewrites wikilinks in the body for the display locale when a fallback is shown. It is called from [[Main script]].
 
-## localizeFallbackLinks()
+## setupFallbackLinks()
 ```ts
-export function localizeFallbackLinks() {
+export function setupFallbackLinks() {
     const article = document.querySelector<HTMLElement>('.article-content');
     const uiLocale = document.documentElement.dataset.lang;
     const srcLocale = article?.lang;

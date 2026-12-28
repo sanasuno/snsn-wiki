@@ -3,8 +3,8 @@
  * 日本語翻訳ファイル
  */
 
-import { jaCustom } from "./ja.custom";
-import type { TranslationKey } from "./keys";
+import { jaCustom } from './ja.custom';
+import type { TranslationKey } from './keys';
 
 export const ja = {
     'lang.name': '日本語',
@@ -109,9 +109,9 @@ export const ja = {
     'count.categories': 'カテゴリ',
     'count.tags': 'タグ',
 
-    'categorypage.title': 'カテゴリ',
-    'categorypage.description': 'カテゴリページです。',
-    'categorypage.directpages': '直下ページ',
+    'category-page.title': 'カテゴリ',
+    'category-page.description': 'カテゴリページです。',
+    'category-page.direct-pages': '直下ページ',
 
     'tagpage.title': 'タグ',
     'tagpage.description': 'タグページです.',

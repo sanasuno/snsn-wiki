@@ -2,7 +2,7 @@
 title: Serĉa biblioteko
 description: Disvolvigaj notoj pri la serĉ-rilata biblioteko.
 order: 11
-aliases: [search.ts, search-index.ts]
+aliases: [search.ts, search/entry.ts, search/build.ts]
 tags: [Disvolvigo, Serĉo]
 date: 2026-12-16
 updated: 2026-12-25
@@ -13,13 +13,17 @@ La serĉo funkcias per legado, ĉe la kliento, de statika indeksa JSON generita 
 ## Strukturo
 | Dosiero | Rolo |
 |---|---|
-| `@lib/search.ts` | Puraj funkcioj. La DTO-tipo `SearchEntry`, `searchIndex()`, `mdToText()`, reliefigo kaj eltirado de fragmentoj, `paginate()`, `getPageNumbers()` |
-| `@lib/search-index.ts` | Nur por la konstrutempo. `buildIndex(locale)` konstruas la indekson |
+| `@lib/search/entry.ts` | La DTO-tipo `SearchEntry`, validigo, normaligo, demandodividado |
+| `@lib/search/query.ts` | Plenumo kaj poentado de `searchEntries()` |
+| `@lib/search/text.ts` | `mdToText()` kaj kodbloka eltirado |
+| `@lib/search/highlight.ts` | Reliefigo kaj fragmenta eltirado |
+| `@lib/pagination.ts` | `paginate()`, `getPageNumbers()` (sendependa de serĉo) |
+| `@lib/search/build.ts` | Nur por la konstrutempo. `buildSearchIndex(locale)` konstruas la indekson |
 | `src/pages/[locale]/api/search.json.ts` | La indeksa JSON-finpunkto por ĉiu lokaĵo |
-| `@scripts/headerSearch.ts` | La serĉkampo en la kaplinio. Falmenuo dum tajpado (la 8 plej bonaj rezultoj), Enter iras al la serĉpaĝo |
-| `@scripts/searchpage.ts` | La serĉpaĝo. Traktas `?q=` / `?page=` kiel la komencan staton kaj ĝisdatigas la rezultojn kaj la URL-on dum la uzanto tajpas aŭ moviĝas inter paĝoj |
-| `@scripts/searchRender.ts` | Kundividitaj helpiloj por bildigi rezultojn (konstruitaj per `textContent` kaj `<mark>`, sen uzi `innerHTML`) |
-| `@scripts/searchIndex.ts` | La kundividita indeksa ŝargilo `loadSearchIndex(locale)` (kaŝmemorita por ĉiu lokaĵo; ĉe malsukceso la kaŝmemoro estas forĵetata kaj la sekva provo reprovas) |
+| `@scripts/header-search.ts` | La serĉkampo en la kaplinio. Falmenuo dum tajpado (la 8 plej bonaj rezultoj), Enter iras al la serĉpaĝo |
+| `@scripts/search-page.ts` | La serĉpaĝo. Traktas `?q=` / `?page=` kiel la komencan staton kaj ĝisdatigas la rezultojn kaj la URL-on dum la uzanto tajpas aŭ moviĝas inter paĝoj |
+| `@scripts/search-render.ts` | Kundividitaj helpiloj por bildigi rezultojn (konstruitaj per `textContent` kaj `<mark>`, sen uzi `innerHTML`) |
+| `@scripts/search-loader.ts` | La kundividita indeksa ŝargilo `loadSearchIndex(locale)` (kaŝmemorita por ĉiu lokaĵo; ĉe malsukceso la kaŝmemoro estas forĵetata kaj la sekva provo reprovas) |
 
 ## Indekso (DTO)
 `CollectionEntry` ne estas eldonata tia, kia ĝi estas; ĝi estas transformata en DTO kun nur la necesaj kampoj.
@@ -53,7 +57,7 @@ export interface SearchEntry {
 - En la kaplinio, la indekso estas ŝargata malfrue ĉe la unua fokuso (por ke ĝi ne estu alportata tuj sur ĉiu paĝo). Se la ŝargado malsukcesas, ĝi estas reproata ĉe la sekva fokuso aŭ enigo.
 - La falmenuo de la kaplinio montras la 8 plej bonajn rezultojn. La serĉpaĝo montras 50 rezultojn por paĝo; se estas pli ol 50, paĝigo estas montrata kaj la nun montrata intervalo estas inkludita en la nombrado. Enigo estas prilaborata kun malfruo de respektive 150ms / 200ms.
 - La eltranĉadon de paĝoj prizorgas `paginate()` (eksterintervalaj paĝnumeroj estas korektataj), kaj la paĝigajn numerojn `getPageNumbers()` (montrante la unuan, la lastan kaj la najbarojn de la nuna paĝo, preterlasante malproksimajn numerojn).
-- La ŝargado de la indekso estas kundividita inter la kaplinio kaj la serĉpaĝo per `loadSearchIndex()` en `@scripts/searchIndex.ts` (alportata nur unufoje por ĉiu lokaĵo; ĉe malsukceso la kaŝmemoro estas forĵetata kaj la sekva provo reprovas).
+- La ŝargado de la indekso estas kundividita inter la kaplinio kaj la serĉpaĝo per `loadSearchIndex()` en `@scripts/search-loader.ts` (alportata nur unufoje por ĉiu lokaĵo; ĉe malsukceso la kaŝmemoro estas forĵetata kaj la sekva provo reprovas).
 - Klavoperacioj dum IME-komponado (`isComposing`) ne elektas nek konfirmas falmenuajn kandidatojn. Sur la serĉpaĝo, petnumero garantias la ordon, por ke malnovaj serĉrezultoj ne superskribu pli novan enigon.
 
 ## Testoj

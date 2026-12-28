@@ -5,10 +5,20 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const srcRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
+// tsconfig.json の paths と同じ組み合わせ（@typeDefs のような死んだ
+// エイリアスは置かない）。エイリアスを増やしたら両方に足すこと。
 const aliases = [
-    ['@lib/', 'lib'],
-    ['@i18n/', 'i18n'],
+    ['@assets/', 'assets'],
+    ['@components/', 'components'],
+    ['@content/', 'content'],
+    ['@data/', 'data'],
     ['@graph/', 'graph'],
+    ['@i18n/', 'i18n'],
+    ['@layouts/', 'layouts'],
+    ['@lib/', 'lib'],
+    ['@pages/', 'pages'],
+    ['@scripts/', 'scripts'],
+    ['@styles/', 'styles'],
     ['@/', ''],
 ];
 

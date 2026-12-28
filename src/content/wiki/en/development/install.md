@@ -43,14 +43,15 @@ Prepare a directory structure like the following.
 └─ src/
     ├─ assets/
     │   └─ fonts/
-    ├─ components/
-    │   └─ comments/     # 任意コメント欄
+    ├─ components/     # 記事内記法のコンポーネントと comments/（任意コメント欄）
     ├─ content/
     │   ├─ wiki/
-    │   │   └─ ja/          # ロケール別（現状は ja のみ。en / eo はフォールバック表示）
+    │   │   ├─ ja/          # ロケール別（ja / en / eo。記事がないロケールはフォールバック表示）
+    │   │       ├─ guide/           # 利用ガイド（利用者向け解説）
     │   │       └─ development/
     │   │           └─ ...
     │   └─ talk/         # トークページ（編集議論）
+    ├─ data/           # 記事内記法のデータJSON
     ├─ content.config.ts
     ├─ graph/
     ├─ i18n/

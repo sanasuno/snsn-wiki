@@ -9,10 +9,8 @@ import { siteConfig } from './src/site.config';
 import { validateCommentsConfig } from './src/lib/comments';
 import { translations, defaultLocale } from './src/i18n/i18n.config';
 
-import { remarkWikiLinks } from './src/lib/wikilink';
-import { sanitizeRawHtml } from './src/lib/sanitize';
-import { codeBlockHeader } from './src/lib/code-block';
-import { remarkDirectives } from './src/lib/directives';
+import { remarkDirectives } from './src/lib/directives/index';
+import { mdastPlugins, hastPlugins } from './src/lib/markdown-pipeline';
 import { buildCache, resetCache } from './src/lib/slug';
 
 import { satteri } from '@astrojs/markdown-satteri';
@@ -89,17 +87,8 @@ export default defineConfig({
     trailingSlash: 'always',
     markdown: {
         processor: satteri({
-            mdastPlugins: [
-                remarkWikiLinks({ base }),
-                remarkDirectives({ base }),
-            ],
-            // 生HTMLを要素化して許可リストで濾す（保存型XSS対策）
-            hastPlugins: [
-                ...sanitizeRawHtml(),
-                // コードブロックの言語名＋コピーボタン（button を落とす
-                // サニタイザの後段に置く）
-                codeBlockHeader(),
-            ],
+            mdastPlugins: mdastPlugins({ base }, remarkDirectives),
+            hastPlugins: hastPlugins(),
             features: {
                 rawHtml: true,
                 directive: true,

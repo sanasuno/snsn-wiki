@@ -10,9 +10,9 @@ stableId: bb14e6a6-d459-4eb8-83da-89c88ee5379e
 ---
 `@scripts/toc.ts` は、目次の現在位置ハイライトを設定するスクリプトです。[[メインスクリプト]] から呼ばれます。目次自体の表示は [[目次]] コンポーネントが担当します。
 
-## setUpToc()
+## setupToc()
 ```ts
-export function setUpToc() {
+export function setupToc() {
     const targets = [...document.querySelectorAll<HTMLAnchorElement>('.toc-nav a')].flatMap((link) => {
         const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
         return heading ? [{ link, heading }] : [];

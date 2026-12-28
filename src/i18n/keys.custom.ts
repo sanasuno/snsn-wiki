@@ -7,6 +7,7 @@ export const customKeys = [
     'site.title', // 必須
     'site.description', // 必須
 
+    'category.guide',
     'category.development',
     'category.development.css',
     'category.development.graph',

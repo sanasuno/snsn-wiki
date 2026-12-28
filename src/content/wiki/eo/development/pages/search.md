@@ -18,7 +18,7 @@ stableId: 36340749-f60d-4c4a-9a33-770dedb12323
 - La alternativaj ligiloj estas la serĉpaĝoj de ĉiuj lokaĵoj. La subpanelo ne estas montrata (`showSubpanel={false}`, `type="list"`). Ĉar la serĉrezulta paĝo mem ne devas esti indeksita de serĉiloj, `noindex={true}` estas metita kaj ĝi estas ankaŭ ekskludita el la retejmapo ([[astro.config.ts]]).
 
 ## Konduto
-Konduton prizorgas `searchpage.ts` el la [[Serĉaj skriptoj]]. Ĝi serĉas uzante `?q=` / `?page=` de la URL kiel komencan staton, kaj ĝisdatigas la rezultojn kaj URL (History API) responde al enigo kaj paĝa navigado. La indekso estas prenata el `/<locale>/api/search.json` sub la sama `api/` kiel la [[Grafika API]]. La aspekton prizorgas [[Serĉa CSS]].
+Konduton prizorgas `search-page.ts` el la [[Serĉaj skriptoj]]. Ĝi serĉas uzante `?q=` / `?page=` de la URL kiel komencan staton, kaj ĝisdatigas la rezultojn kaj URL (History API) responde al enigo kaj paĝa navigado. La indekso estas prenata el `/<locale>/api/search.json` sub la sama `api/` kiel la [[Grafika API]]. La aspekton prizorgas [[Serĉa CSS]].
 
 ## Tradukŝlosiloj
 `search.resultsCountPaged` (la montra intervala gvidilo, kiam estas pluraj paĝoj) / `search.pagination` / `search.pagination.prev` / `search.pagination.next` / `search.pagination.page`

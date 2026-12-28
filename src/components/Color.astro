@@ -19,11 +19,11 @@ interface Props {
     /** リンク先。true なら text 自体を記事名として解決する */
     link?: string | boolean;
     /** true の場合、太字にしない */
-    nobold?: boolean;
+    noBold?: boolean;
     locale?: string;
 }
 
-const { keyword, text, link, nobold = false, locale = defaultLocale } = Astro.props;
+const { keyword, text, link, noBold = false, locale = defaultLocale } = Astro.props;
 
 let className: string | null = null;
 let style: string | undefined;
@@ -47,7 +47,7 @@ if (keyword) {
     throw new Error('[color] keyword is required when text is omitted (slot content)');
 }
 
-const classes = ['kw', ...(className ? [className] : []), ...(nobold ? [] : ['kw-bold'])];
+const classes = ['kw', ...(className ? [className] : []), ...(noBold ? [] : ['kw-bold'])];
 
 let href: string | undefined;
 if (link !== undefined && link !== false) {

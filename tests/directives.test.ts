@@ -3,7 +3,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { markdownToHtml } from 'satteri';
-import { remarkDirectives } from '@lib/directives';
+import { remarkDirectives } from '@lib/directives/index';
 import { sanitizeRawHtml } from '@lib/sanitize';
 import { resetDataCache } from '@lib/data';
 import { resetCache } from '@lib/slug';
@@ -245,8 +245,8 @@ describe('remarkDirectives（:color 記法）', () => {
         assert.match(render(':color[無属性]'), /class="kw kw-bold"/);
     });
 
-    it('直接カラー指定と nobold', () => {
-        const html = render(':color[赤]{keyword="#ff0000" nobold}');
+    it('直接カラー指定と no-bold', () => {
+        const html = render(':color[赤]{keyword="#ff0000" no-bold}');
         assert.match(html, /<span class="kw" style="color:#ff0000">赤<\/span>/);
     });
 
@@ -363,5 +363,46 @@ describe('remarkDirectives（::::columns 記法）', () => {
             () => render(['::::columns', 'ただの段落', '::::'].join('\n')),
             /may only contain/
         );
+    });
+});
+
+describe('remarkDirectives（属性検証の整合）', () => {
+    it('tabs/tab/col の未知属性とラベルはエラーになる', () => {
+        assert.throws(
+            () => render(['::::tabs{foo=1}', ':::tab[a]', 'x', ':::', '::::'].join('\n')),
+            /does not take attributes/
+        );
+        assert.throws(
+            () => render(['::::tabs', ':::tab[a]{foo=1}', 'x', ':::', '::::'].join('\n')),
+            /does not take attributes/
+        );
+        assert.throws(
+            () => render(['::::columns', ':::col[ラベル]', 'x', ':::', '::::'].join('\n')),
+            /does not take a label/
+        );
+    });
+
+    it('infobox の値なし属性はエラーになる', () => {
+        assert.throws(() => render('::infobox{src}'), /requires a value/);
+    });
+
+    it('color の no-bold=false は太字のまま、それ以外の値はエラーになる', () => {
+        assert.match(render(':color[炎]{keyword="fire" no-bold=false}'), /kw-bold/);
+        assert.throws(
+            () => render(':color[炎]{keyword="fire" no-bold=yes}'),
+            /flag attribute/
+        );
+    });
+
+    it('include の不正ロケールはエラーになる', () => {
+        assert.throws(
+            () => render('::include{slug="guide/writing" locale="xx"}'),
+            /unknown locale/
+        );
+    });
+
+    it('folder/index.md 形式の記事をフォルダ名で include できる', () => {
+        const html = render('::include{slug="guide"}');
+        assert.match(html, /利用ガイド/);
     });
 });

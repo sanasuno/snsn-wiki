@@ -90,6 +90,6 @@ stableId: 18db1fb8-9e8b-4f3a-859f-e6294f86147a
 - 画像（`img`）、区切り線（`hr`）、タグ（`.page-tags` / `.page-tag`）。
 
 ## 一覧ページ
-- `.listpage-counter` : 件数表示。
-- `.listpage-content` / `.listpage-section` / `.listpage-section-header` / `.listpage-section-title` / `.listpage-section-count` : カテゴリ・タグ一覧のセクション構成（[[カテゴリページ]]・[[タグページ]]）。
-- `.listpage-item` 以下: [[一覧項目]] のスタイル。タイトルとタグを左、日付を右に配置します。
+- `.list-page-counter` : 件数表示。
+- `.list-page-content` / `.list-page-section` / `.list-page-section-header` / `.list-page-section-title` / `.list-page-section-count` : カテゴリ・タグ一覧のセクション構成（[[カテゴリページ]]・[[タグページ]]）。
+- `.list-page-item` 以下: [[一覧項目]] のスタイル。タイトルとタグを左、日付を右に配置します。

@@ -7,7 +7,7 @@ date: 2026-12-07
 updated: 2026-12-17
 stableId: 8fbd3dde-f09f-4a51-921a-ea715fd2344a
 ---
-Grafikaj datumoj kaj la serĉindekso estas liverataj kiel statika JSON generita dum la konstruado. La datumojn generas [[graph.data.ts]], kaj la respondformato estas `GraphData` (`nodes` kaj `links`) el [[graph.types.ts]].
+Grafikaj datumoj kaj la serĉindekso estas liverataj kiel statika JSON generita dum la konstruado. La datumojn generas [[graph/data.ts]], kaj la respondformato estas `GraphData` (`nodes` kaj `links`) el [[graph/types.ts]].
 
 ## Tuta grafiko
 `./src/pages/[locale]/api/graph.json.ts` redonas la grafikajn datumojn de la tuta lokaĵo. Ĝin uzas la [[Grafika paĝo]].
@@ -26,7 +26,7 @@ export const GET: APIRoute = async ({ params }) => {
 };
 ```
 1. Unu dosiero estas generata por ĉiu lokaĵo.
-2. `GET` validigas la lokaĵon kaj redonas la rezulton de <code>[[graph.data.ts#getGraphData|getGraphData()]]</code> kiel JSON.
+2. `GET` validigas la lokaĵon kaj redonas la rezulton de <code>[[graph/data.ts#getGraphData|getGraphData()]]</code> kiel JSON.
 
 ## Najbara grafiko
 `./src/pages/[locale]/api/graph/[...slug].json.ts` redonas grafikajn datumojn nur por la specifita paĝo kaj ĝiaj najbaraj paĝoj (paĝoj, al kiuj ĝi ligas, kaj paĝoj, kiuj ligas al ĝi). Ĝin uzas la [[Mini-grafiko]].
@@ -79,9 +79,9 @@ export const getStaticPaths = () => {
 
 export const GET: APIRoute = async ({ params }) => {
     const { locale } = params as { locale: Locale };
-    const index = await buildIndex(locale);
+    const index = await buildSearchIndex(locale);
     return new Response(JSON.stringify(index, null, 0), { headers: { 'Content-Type': 'application/json' } });
 }
 ```
 1. Unu dosiero estas generata por ĉiu lokaĵo. La parametrojn generas `getStaticPaths()`, do la lokaĵo ne estas validigata.
-2. La enhavo estas tabelo de la DTO (`SearchEntry`) el [[search.ts]], konstruita de `buildIndex()` el la [[Serĉa biblioteko]]. Ĝi enhavas la tutan korpan tekston kaj la enhavon de kodblokoj.
+2. La enhavo estas tabelo de la DTO (`SearchEntry`) el [[search.ts]], konstruita de `buildSearchIndex()` el la [[Serĉa biblioteko]]. Ĝi enhavas la tutan korpan tekston kaj la enhavon de kodblokoj.

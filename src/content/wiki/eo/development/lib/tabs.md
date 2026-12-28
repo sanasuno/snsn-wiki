@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 673719d5-1c23-4123-869a-e1a76c8bb2f7
 ---
-`@components/Tabs.astro` / `@components/Tab.astro` estas la langetaj komponantoj. La artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives.ts`, inicialigo de `@scripts/tabs.ts`, kaj stilado de `@styles/tabs.css`.
+`@components/Tabs.astro` / `@components/Tab.astro` estas la langetaj komponantoj. La artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives/index.ts`, inicialigo de `@scripts/tabs.ts`, kaj stilado de `@styles/tabs.css`.
 
 ## Uzado
 ```astro

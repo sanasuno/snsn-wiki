@@ -29,31 +29,31 @@ const contentLang = isFallback ? pageLocale : undefined;
 
 ## Display
 ```astro
-<li class="listpage-item" data-tags={JSON.stringify(page.data.tags)} data-title={page.data.title} data-date={page.data.date?.getTime()} data-updated={shown?.getTime()}>
-    <div class="listpage-item-left">
-        <div class="listpage-item-content">
-            <a href={getWikiUrl(page.id, locale)} class="listpage-item-title">
+<li class="list-page-item" data-tags={JSON.stringify(page.data.tags)} data-title={page.data.title} data-date={page.data.date?.getTime()} data-updated={shown?.getTime()}>
+    <div class="list-page-item-left">
+        <div class="list-page-item-content">
+            <a href={getWikiUrl(page.id, locale)} class="list-page-item-title">
                 <i class="far fa-file-lines" aria-hidden="true"></i>
                 {title}
             </a>
             {tags.length > 0 && (
-                <div class="listpage-item-tags">
+                <div class="list-page-item-tags">
                     {tags.map((tag) => (
-                        <a href={getTagUrl(locale, tag)} class="listpage-item-tag">#{tag}</a>
+                        <a href={getTagUrl(locale, tag)} class="list-page-item-tag">#{tag}</a>
                     ))}
                 </div>
             )}
         </div>
-        {description && <p class="listpage-item-description">{description}</p>}
+        {description && <p class="list-page-item-description">{description}</p>}
     </div>
     {shown && (
-        <div class="listpage-item-right">
-            <p class="listpage-item-updated listpage-item-date-shown">
+        <div class="list-page-item-right">
+            <p class="list-page-item-updated list-page-item-date-shown">
                 <i class={updated ? 'fas fa-clock-rotate-left' : 'far fa-calendar-plus'} aria-hidden="true"></i>
                 {formatDate(shown, locale)}
             </p>
             {date && (
-                <p class="listpage-item-updated listpage-item-date-created" hidden>
+                <p class="list-page-item-updated list-page-item-date-created" hidden>
                     <i class="far fa-calendar-plus" aria-hidden="true"></i>
                     {formatDate(date, locale)}
                 </p>
@@ -65,6 +65,6 @@ const contentLang = isFallback ? pageLocale : undefined;
 1. The title is shown with a `fa-file-lines` icon as a link to the wiki page. The URL is generated with <code>[[path.ts#getWikiUrl|getWikiUrl()]]</code>.
 2. A link to the category (based on the parent page for subpages, `getCategoryId()` in [[pages.ts]]) and the tags (links to tag pages in the `#tag name` form) are shown.
 3. The description text is shown when there is a `description`.
-4. The date is shown on the right. The icon is `fa-clock-rotate-left` for the updated date and `fa-calendar-plus` for the creation date, and the date is formatted with <code>[[date.ts#formatDate|formatDate()]]</code>. The creation date is also rendered as a separate element with `hidden` (`.listpage-item-date-created`), and when the page list is sorted by creation date the script switches the display (pages without a creation date have no date during that time).
+4. The date is shown on the right. The icon is `fa-clock-rotate-left` for the updated date and `fa-calendar-plus` for the creation date, and the date is formatted with <code>[[date.ts#formatDate|formatDate()]]</code>. The creation date is also rendered as a separate element with `hidden` (`.list-page-item-date-created`), and when the page list is sorted by creation date the script switches the display (pages without a creation date have no date during that time).
 
 The sort order on the list side is decided by the caller. `data-tags` / `data-title` / `data-date` / `data-updated` are read by the filter and sort scripts of the [[Page list]] ([[Page filter script]] and [[Page sort script]]).

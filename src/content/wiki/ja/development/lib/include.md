@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 1afd0fee-e557-4769-a7aa-a8fcb3444feb
 ---
-`@components/Include.astro` は他の記事の本文を取り込むコンポーネントです。対象の解決は `@lib/include.ts`、記事内記法と描画は `@lib/directives.ts` の `remarkDirectives` が担当します。見た目は `@styles/include.css` です。
+`@components/Include.astro` は他の記事の本文を取り込むコンポーネントです。対象の解決は `@lib/include.ts`、記事内記法と描画は `@lib/directives/index.ts` の `remarkDirectives` が担当します。見た目は `@styles/include.css` です。
 
 ## 使い方
 ```astro

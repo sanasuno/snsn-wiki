@@ -24,7 +24,7 @@ stableId: f01b0792-abb8-420d-b290-5ff064396d88
 - On narrow screens (`--sidebar-collapsed`) the float is dropped and the box spans the content width.
 
 ## Article syntax
-`remarkDirectives` in `@lib/directives.ts` renders a directive syntax in article bodies (talk posts go through the same path).
+`remarkDirectives` in `@lib/directives/index.ts` renders a directive syntax in article bodies (talk posts go through the same path).
 
 :::infobox[Title]
 Body text (Markdown allowed)

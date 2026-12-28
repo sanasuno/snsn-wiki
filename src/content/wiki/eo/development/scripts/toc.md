@@ -10,9 +10,9 @@ stableId: bb14e6a6-d459-4eb8-83da-89c88ee5379e
 ---
 `@scripts/toc.ts` estas la skripto, kiu starigas nunpozician reliefigon por la enhavtabelo. Ĝi estas vokata el la [[Ĉefa skripto]]. Montri la enhavtabelon mem estas prizorgata de la komponanto [[Enhavtabelo]].
 
-## setUpToc()
+## setupToc()
 ```ts
-export function setUpToc() {
+export function setupToc() {
     const targets = [...document.querySelectorAll<HTMLAnchorElement>('.toc-nav a')].flatMap((link) => {
         const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
         return heading ? [{ link, heading }] : [];

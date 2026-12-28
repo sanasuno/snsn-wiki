@@ -7,12 +7,10 @@ import type { Nodes, PhrasingContent } from 'mdast';
 import { markdownToMdast, type MdastPluginDefinition } from 'satteri';
 import { fileURLToPath } from 'node:url';
 import { slug as githubSlug } from 'github-slugger';
-import { translations, defaultLocale } from '../i18n/i18n.config';
+import { locales, resolveLocale, localeFromContentPath } from './locale';
+import { buildWikiUrl } from './url';
 import { buildCache, resolveSlug } from './slug';
 import { normalizeSlugLike } from './slug-core';
-
-const locales = Object.keys(translations);
-const isLocale = (v: string | undefined): v is string => !!v && locales.includes(v);
 
 const wikilinkPattern = '\\[\\[([^\\]|#]+)(?:#([^\\]|]*))?(?:\\|([^\\]]*))?\\]\\]';
 
@@ -28,8 +26,7 @@ export function resolveWikiTarget(pageName: string, slugMap: Record<string, stri
 
 /** スラッグから記事URLを作る（ロケールは現在のまま。無ければ fallback ページが表示される） */
 export function wikiHref(slug: string, locale: string, base: string, anchor = ''): string {
-    const encodedSlug = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    return `${base}/${locale}/wiki/${encodedSlug ? `${encodedSlug}/` : ''}${anchor ? `#${githubSlug(anchor)}` : ''}`;
+    return buildWikiUrl(base, locale, slug, anchor ? githubSlug(anchor) : '');
 }
 
 /**
@@ -61,15 +58,18 @@ export function remarkWikiLinks(options: { base?: string; locale?: string } = {}
     return {
         name: 'remark-wiki-links',
         text(node, ctx) {
-            const parent = ctx.parent(node);
-            if (parent && (parent.type === 'link' || parent.type === 'linkReference')) return; // ネスト防止
+            // 祖先にリンクがある場合は変換しない（[*[[Home]]*](url) のような
+            // 入れ子で壊れたHTMLになるのを防ぐ）
+            let ancestor: unknown = ctx.parent(node);
+            while (ancestor) {
+                const type = (ancestor as { type?: string }).type;
+                if (type === 'link' || type === 'linkReference') return;
+                ancestor = ctx.parent(ancestor as never);
+            }
 
             const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
-            const rawLocale = filePath.match(/src[\\/]content[\\/](?:wiki|talk)[\\/]([^\\/]+)/)?.[1];
             // トーク投稿などファイルに紐付かない Markdown では locale を明示する
-            const currentLocale = isLocale(options.locale)
-                ? options.locale
-                : isLocale(rawLocale) ? rawLocale : defaultLocale;
+            const currentLocale = resolveLocale(options.locale, localeFromContentPath(filePath));
 
             const { map: slugMap, slugs } = buildCache();
             const text = node.value;

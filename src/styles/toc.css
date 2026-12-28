@@ -40,7 +40,7 @@
     color: var(--color-accent-text);
 }
 
-.toc-nav a.active {
+.toc-nav a.is-active {
     border-left-color: var(--color-accent);
     color: var(--color-accent-text);
     font-weight: 500;

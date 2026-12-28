@@ -2,12 +2,12 @@
 title: Loka konservado
 description: Disvolvigaj notoj pri la skripto por loka konservado.
 order: 5
-aliases: [localStorage.ts]
+aliases: [local-storage.ts]
 tags: [Disvolvigo]
 date: 2026-12-07
 stableId: c1ff5714-250e-49df-964e-d277dbb16ae1
 ---
-`@scripts/localStorage.ts` estas utilaĵo por operacioj kun localStorage. Ĝi forglutas esceptojn, por ke valoroj estu sekure legeblaj kaj skribeblaj.
+`@scripts/local-storage.ts` estas utilaĵo por operacioj kun localStorage. Ĝi forglutas esceptojn, por ke valoroj estu sekure legeblaj kaj skribeblaj.
 
 ## setLocalStorage()
 Funkcio, kiu agordas valoron en la loka konservado.

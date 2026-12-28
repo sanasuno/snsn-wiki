@@ -28,10 +28,10 @@ export function setupTabs() {
             btn.className = 'tab-btn';
             btn.id = `${groupId}-tab-${i}`;
             btn.setAttribute('role', 'tab');
-            btn.setAttribute('aria-controls', `${groupId}-panel-${i}`);
             btn.textContent = panel.dataset.label ?? `Tab ${i + 1}`;
 
             panel.id = panel.id || `${groupId}-panel-${i}`;
+            btn.setAttribute('aria-controls', panel.id);
             panel.setAttribute('role', 'tabpanel');
             panel.setAttribute('aria-labelledby', btn.id);
             panel.tabIndex = 0;
@@ -41,10 +41,10 @@ export function setupTabs() {
         const activate = (index: number, focus = false) => {
             buttons.forEach((btn, i) => {
                 const active = i === index;
-                btn.classList.toggle('active', active);
+                btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-selected', String(active));
                 btn.tabIndex = active ? 0 : -1;
-                panels[i].classList.toggle('active', active);
+                panels[i].classList.toggle('is-active', active);
             });
             if (focus) buttons[index].focus();
         };

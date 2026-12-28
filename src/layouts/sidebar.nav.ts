@@ -46,6 +46,13 @@ export const sidebarNavItems: SidebarNavSection[] = [
         collapsed: false
     },
     {
+        titleKey: 'category.guide',
+        category: 'guide',
+        sort: 'order',
+        icon: 'fas fa-book-open',
+        collapsed: false
+    },
+    {
         titleKey: 'category.development',
         category: 'development',
         sort: 'order',

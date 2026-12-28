@@ -125,7 +125,7 @@ It is shown only under `--sidebar-collapsed` (a [[PostCSS]] custom media query).
 ```
 
 ### Sidebar toggle script
-The behavior is handled by `sidebarToggle()` in the [[Sidebar script]]. It opens and closes on button click and updates `aria-expanded` and the icon (`fa-bars` / `fa-xmark`), closes on outside click, the Escape key, and exceeding the breakpoint, and performs mutual exclusion with the subpanel (the `drawer:open` event).
+The behavior is handled by `setupSidebarToggle()` in the [[Sidebar script]]. It opens and closes on button click and updates `aria-expanded` and the icon (`fa-bars` / `fa-xmark`), closes on outside click, the Escape key, and exceeding the breakpoint, and performs mutual exclusion with the subpanel (the `drawer:open` event).
 
 ## Top link
 A link to the top page is described.
@@ -360,7 +360,7 @@ The initial value of the theme prefers the theme saved by the user (`localStorag
 - Since it runs before rendering, no flicker (FOUC) occurs when switching the theme.
 
 ### Theme control script
-The button behavior is handled by `themeToggle()` in the [[Theme script]]. On click it switches `data-theme` and saves it with `setLocalStorage()` from [[Local storage]].
+The button behavior is handled by `setupThemeToggle()` in the [[Theme script]]. On click it switches `data-theme` and saves it with `setLocalStorage()` from [[Local storage]].
 
 ## Language switcher
 When there are two or more supported locales, a dropdown for switching the language is installed. It opens and closes with a `<details>` element, and direct links to each language are listed.
@@ -467,4 +467,4 @@ const showLanguageSwitcher: boolean = locales.length > 1;
 ```
 
 ### Language switch script
-The behavior is handled by `languageSwitch()` in the [[Language switch script]]. Clicking a language link saves the selected locale to localStorage, and clicking outside the menu or pressing the Escape key closes the menu (on Escape, focus returns to the `summary`). The navigation itself is ordinary link navigation.
+The behavior is handled by `setupLanguageSwitch()` in the [[Language switch script]]. Clicking a language link saves the selected locale to localStorage, and clicking outside the menu or pressing the Escape key closes the menu (on Escape, focus returns to the `summary`). The navigation itself is ordinary link navigation.

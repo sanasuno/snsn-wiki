@@ -9,11 +9,11 @@ stableId: f98d4fca-039e-49b6-9f41-f0b3f1195c52
 ---
 `@scripts/theme.ts` estas la skripto, kiu regas la konduton de la tema baskula butono. Ĝi estas vokata el la [[Ĉefa skripto]].
 
-## themeToggle()
+## setupThemeToggle()
 ```ts
-import { setLocalStorage } from "@scripts/localStorage";
+import { setLocalStorage } from "@scripts/local-storage";
 
-export function themeToggle() {
+export function setupThemeToggle() {
     const btn = document.getElementById('theme-toggle')
     if (!btn) return;
 

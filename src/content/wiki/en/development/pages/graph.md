@@ -57,6 +57,6 @@ It passes `type="other"` and `showSubpanel={false}` to the [[Main layout]].
 The script is loaded at the end of the page.
 ```astro
 <script>
-    import '@scripts/graphpage';
+    import '@scripts/graph-page';
 </script>
 ```

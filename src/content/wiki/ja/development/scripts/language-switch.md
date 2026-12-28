@@ -2,18 +2,18 @@
 title: 言語切り替えスクリプト
 description: 言語切り替えスクリプトの開発メモです。
 order: 4
-aliases: [languageSwitch.ts]
+aliases: [language-switch.ts]
 tags: [国際化]
 date: 2026-12-07
 stableId: e47a5074-348a-49c5-81e5-c4084cdba55b
 ---
-`@scripts/languageSwitch.ts` は、言語切り替えドロップダウン（[[ヘッダー]]）の動作を制御するスクリプトです。[[メインスクリプト]] から呼ばれます。
+`@scripts/language-switch.ts` は、言語切り替えドロップダウン（[[ヘッダー]]）の動作を制御するスクリプトです。[[メインスクリプト]] から呼ばれます。
 
-## languageSwitch()
+## setupLanguageSwitch()
 ```ts
-import { setLocalStorage } from '@scripts/localStorage';
+import { setLocalStorage } from '@scripts/local-storage';
 
-export function languageSwitch(): void {
+export function setupLanguageSwitch(): void {
     const menu = document.querySelector<HTMLDetailsElement>('.language-switcher');
     if (!menu || menu.dataset.initialized === 'true') return;
     menu.dataset.initialized = 'true';

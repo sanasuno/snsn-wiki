@@ -10,9 +10,9 @@ stableId: bb14e6a6-d459-4eb8-83da-89c88ee5379e
 ---
 `@scripts/toc.ts` is the script that sets up current-position highlighting for the table of contents. It is called from the [[Main script]]. Displaying the table of contents itself is handled by the [[Table of contents]] component.
 
-## setUpToc()
+## setupToc()
 ```ts
-export function setUpToc() {
+export function setupToc() {
     const targets = [...document.querySelectorAll<HTMLAnchorElement>('.toc-nav a')].flatMap((link) => {
         const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
         return heading ? [{ link, heading }] : [];

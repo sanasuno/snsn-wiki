@@ -24,6 +24,7 @@ I also considered Docusaurus and Astro Starlight, but was not satisfied with the
 - Full-text search ([[Search page]]). The client reads a build-time index JSON and can search body text and even the contents of code blocks.
 - Syntax highlighting for code blocks (dual light/dark themes), plus language-name display and a copy button ([[Code blocks]]).
 - Click-to-enlarge images in articles (lightbox, with previous/next navigation and keyboard support; [[Lightbox script]]).
+- Article syntax ([[Infobox]], [[Key display]], [[Controller buttons]], [[Article inclusion]], [[Keyword coloring]], [[Tabs]], [[Column layout]]). Data is loaded from JSON in `src/data/` ([[Data JSON loading]]). For user-facing usage, see the [[User guide]].
 - Tag filtering and sorting on the page list ([[Page list]]).
 - Automatic OGP image generation ([[OGP images]]), a sitemap, and robots.txt.
 - Light/dark themes and a responsive layout (dimensions managed with [[PostCSS]] tokens).

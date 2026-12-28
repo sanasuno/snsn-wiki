@@ -25,7 +25,7 @@ Envolvas la `pre`-elementon en `div.code-block` kaj aldonas kaplinion (`div.code
 Pura funkcio, kiu redonas la montran nomon por lingva ID. Ĝi enhavas mapigan tabelon kiel `ts` → `TypeScript` kaj `sh` → `Shell`, kaj redonas la lingvan ID senŝanĝe por io ajn ne en la tabelo. Por la ekvivalento de neniu specifita lingvo, ĝi redonas `undefined`.
 
 ## Aktivigo de la kopibutono
-La butono mem estas eldonita dum konstruado, sed la etikeda teksto kaj klaktraktado estas aldonitaj de `setupCodeBlockCopy()` en `@scripts/codeBlock.ts` ([[Ĉefa skripto]]). Ĝis ĝi estas aktivigita, la butono estas kaŝita per CSS, do neniu nepremebla butono estas montrita kiam JS estas malŝaltita, dum la lingvonomo kaj la kodo mem restas legeblaj. Kiam ankaŭ lingvonomo mankas, la tuta kaplinio estas kaŝita.
+La butono mem estas eldonita dum konstruado, sed la etikeda teksto kaj klaktraktado estas aldonitaj de `setupCodeBlockCopy()` en `@scripts/code-block.ts` ([[Ĉefa skripto]]). Ĝis ĝi estas aktivigita, la butono estas kaŝita per CSS, do neniu nepremebla butono estas montrita kiam JS estas malŝaltita, dum la lingvonomo kaj la kodo mem restas legeblaj. Kiam ankaŭ lingvonomo mankas, la tuta kaplinio estas kaŝita.
 
 - La etikeda teksto estas transdonita de la [[Ĉefa aranĝo]] per atributoj kiel `data-copy-label` sur la `html`-elemento (tradukŝlosiloj `code.copy` / `code.copied` / `code.copyFailed`).
 - Kopiado uzas la Clipboard API, kun rezerva `execCommand('copy')` en medioj, kie ĝi ne estas disponebla. Sukceso aŭ malsukceso estas anoncita per interŝanĝo de la butona etikedo dum 2 sekundoj.

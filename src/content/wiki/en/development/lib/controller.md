@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 24cdbfe7-70d2-4bdb-b977-314d53db1ccf
 ---
-`@components/ControllerButton.astro` displays a controller button. Definitions and input normalization live in `@lib/controller.ts`, and the article syntax is handled by `remarkDirectives` in `@lib/directives.ts`. Styling is in `@styles/controller.css`.
+`@components/ControllerButton.astro` displays a controller button. Definitions and input normalization live in `@lib/controller.ts`, and the article syntax is handled by `remarkDirectives` in `@lib/directives/index.ts`. Styling is in `@styles/controller.css`.
 
 ## Usage
 ```astro

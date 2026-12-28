@@ -20,7 +20,7 @@ function setSidebarToggleBtnState(btn: HTMLButtonElement, isOpen: boolean) {
 /**
  * サイドバー切り替えボタンの動作を制御する関数
  */
-export function sidebarToggle() {
+export function setupSidebarToggle() {
     const sidebar = document.getElementById('sidebar');
     if (!sidebar) return;
     const sidebarToggleBtn = document.getElementById('sidebar-toggle');
@@ -29,13 +29,13 @@ export function sidebarToggle() {
     if (sidebarToggleBtn.dataset.initialized === 'true') return;
     sidebarToggleBtn.dataset.initialized = 'true';
 
-    const initialOpen = sidebar.classList.contains('open');
+    const initialOpen = sidebar.classList.contains('is-open');
     setSidebarToggleBtnState(sidebarToggleBtn, initialOpen);
 
     sidebarToggleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        sidebar.classList.toggle('open');
-        const isOpen = sidebar.classList.contains('open');
+        sidebar.classList.toggle('is-open');
+        const isOpen = sidebar.classList.contains('is-open');
         setSidebarToggleBtnState(sidebarToggleBtn, isOpen);
         if (isOpen) {
             document.dispatchEvent(new CustomEvent('drawer:open', { detail: 'sidebar' }));
@@ -43,8 +43,8 @@ export function sidebarToggle() {
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && sidebar.classList.contains('open')) {
-            sidebar.classList.remove('open');
+        if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+            sidebar.classList.remove('is-open');
             setSidebarToggleBtnState(sidebarToggleBtn, false);
             sidebarToggleBtn.focus();
         }
@@ -52,7 +52,7 @@ export function sidebarToggle() {
 
     document.addEventListener('drawer:open', (e) => {
         if ((e as CustomEvent<string>).detail !== 'sidebar') {
-            sidebar.classList.remove('open');
+            sidebar.classList.remove('is-open');
             setSidebarToggleBtnState(sidebarToggleBtn, false);
         }
     });
@@ -60,11 +60,11 @@ export function sidebarToggle() {
     document.addEventListener('click', (e) => {
         if (
             e.target instanceof Element &&
-            sidebar.classList.contains('open') &&
+            sidebar.classList.contains('is-open') &&
             !sidebar.contains(e.target) &&
             !sidebarToggleBtn.contains(e.target)
         ) {
-            sidebar.classList.remove('open');
+            sidebar.classList.remove('is-open');
             setSidebarToggleBtnState(sidebarToggleBtn, false);
         }
     });
@@ -72,7 +72,7 @@ export function sidebarToggle() {
     const bp = getComputedStyle(document.documentElement).getPropertyValue('--mobile-breakpoint').trim() || '768px';
     window.matchMedia(`(width <= ${bp})`).addEventListener('change', (e) => {
         if (!e.matches) {
-            sidebar.classList.remove('open');
+            sidebar.classList.remove('is-open');
             setSidebarToggleBtnState(sidebarToggleBtn, false);
         }
     });
@@ -81,7 +81,7 @@ export function sidebarToggle() {
 /**
  * サイドバーセクションの開閉を初期化する関数
  */
-export function sidebarSections() {
+export function setupSidebarSections() {
     document.querySelectorAll<HTMLButtonElement>('.sidebar-section-title').forEach((btn) => {
         if (btn.dataset.initialized === 'true') return;
         btn.dataset.initialized = 'true';
@@ -89,11 +89,11 @@ export function sidebarSections() {
         const body = btn.nextElementSibling;
         if (!(body instanceof HTMLElement)) return;
 
-        const sync = () => btn.setAttribute('aria-expanded', String(!body.classList.contains('collapsed')));
+        const sync = () => btn.setAttribute('aria-expanded', String(!body.classList.contains('is-collapsed')));
         sync();
 
         btn.addEventListener('click', () => {
-            body.classList.toggle('collapsed');
+            body.classList.toggle('is-collapsed');
             sync();
         });
     });
@@ -102,7 +102,7 @@ export function sidebarSections() {
 /**
  * 現在のページリンクを表示領域内にスクロールする関数
  */
-export function revealCurrentLink() {
+export function setupRevealCurrentLink() {
     const sidebar = document.getElementById('sidebar');
     const current = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!sidebar || !current) return;

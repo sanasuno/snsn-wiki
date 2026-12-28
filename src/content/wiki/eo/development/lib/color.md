@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 072b8c9a-8dc2-419d-aecf-f8869169dfd7
 ---
-`@components/Color.astro` kolorigas tekston laŭ ŝlosilvorto. La logiko estas en `@lib/keyword-color.ts`, kaj la artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives.ts`.
+`@components/Color.astro` kolorigas tekston laŭ ŝlosilvorto. La logiko estas en `@lib/keyword-color.ts`, kaj la artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives/index.ts`.
 
 ## Tabelo
 La mapado de ŝlosilvortoj al kolorklasoj estas en `src/data/keyword-colors.json`.
@@ -43,5 +43,5 @@ En artikolaj tekstoj skribu ĝin kiel enlinian direktivon (diskutaj afiŝoj iras
 - `keyword` en formo `#rgb` / `#rrggbb` / `#rrggbbaa` estas rekta koloro. Nevalidaj formoj estas eraroj.
 - Eksplicite specifita nekonata ŝlosilvorto estas eraro (tajperara detekto).
 - Kun `link`, la atributa valoro estas la celo (artikolonomo, slugo aŭ https-URL); sen valoro, la teksto mem estas la celo. Artikolaj ligoj iras tra la sama rezolvo kiel vikiligoj, kaj mankantaj artikoloj ricevas `wikilink-missing`. Skemoj krom http/https estas eraroj.
-- `nobold` malŝaltas la grason.
+- `no-bold` malŝaltas la grason.
 - La komponanto ankaŭ subtenas slotojn, sed tiam `keyword` estas deviga.

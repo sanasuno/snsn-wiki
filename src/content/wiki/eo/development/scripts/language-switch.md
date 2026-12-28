@@ -2,18 +2,18 @@
 title: Lingvoŝanĝa skripto
 description: Disvolvigaj notoj pri la lingvoŝanĝa skripto.
 order: 4
-aliases: [languageSwitch.ts]
+aliases: [language-switch.ts]
 tags: [Internaciigo]
 date: 2026-12-07
 stableId: e47a5074-348a-49c5-81e5-c4084cdba55b
 ---
-`@scripts/languageSwitch.ts` estas skripto, kiu regas la lingvoŝanĝan falmenuon ([[Kaplinio]]). Ĝi estas vokata el [[Ĉefa skripto]].
+`@scripts/language-switch.ts` estas skripto, kiu regas la lingvoŝanĝan falmenuon ([[Kaplinio]]). Ĝi estas vokata el [[Ĉefa skripto]].
 
-## languageSwitch()
+## setupLanguageSwitch()
 ```ts
-import { setLocalStorage } from '@scripts/localStorage';
+import { setLocalStorage } from '@scripts/local-storage';
 
-export function languageSwitch(): void {
+export function setupLanguageSwitch(): void {
     const menu = document.querySelector<HTMLDetailsElement>('.language-switcher');
     if (!menu || menu.dataset.initialized === 'true') return;
     menu.dataset.initialized = 'true';

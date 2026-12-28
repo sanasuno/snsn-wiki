@@ -7,7 +7,7 @@ date: 2026-12-07
 updated: 2026-12-26
 stableId: 97faefca-f69a-42c4-9934-6dfa7f160972
 ---
-`tests/` contains unit tests using Node.js's standard `node:test`. There are no additional test-framework dependencies; TypeScript test files run directly via Node.js 22 type stripping. In principle, targets are limited to pure functions. The exception is `fontawesome-subset.test.ts`, which scans `src/` and pins down that all Font Awesome icons in use are included in the generated subset CSS (detecting forgotten regeneration). Inconsistencies in Astro-dependent processing are detected by the build in [[CI and deployment]].
+`tests/` contains unit tests using Node.js's standard `node:test`. There are no additional test-framework dependencies; TypeScript test files run directly via Node.js 22 type stripping. In principle, targets are limited to pure functions. The exceptions are scanning/fixture tests: `fontawesome-subset.test.ts` scans `src/` and pins down that all Font Awesome icons in use are included in the generated subset CSS (detecting forgotten regeneration), and `data.test.ts` / `directives.test.ts` verify with temporary files and fixture articles. Inconsistencies in Astro-dependent processing are detected by the build in [[CI and deployment]].
 
 ## Running
 ```sh
@@ -67,8 +67,15 @@ When adding an alias, add it to both tsconfig and this mapping table.
 | `tests/comments.test.ts` | Configuration validation, matching keys, and language fallback in the [[Comments library]] | 10 |
 | `tests/stable-id.test.ts` | Assignment, duplicate/retired ID checks, and diff immutability in `scripts/stable-id-lib.mjs` | 17 |
 | `tests/talk.test.ts` | Matching, aggregation, and post rendering in the [[Talk library]], plus talk checks in check-content | 15 |
+| `tests/data.test.ts` | Path validation, caching, freezing, and error distinction in [[Data JSON loading]] | 7 |
+| `tests/infobox.test.ts` | Resolution, validation, and field rows in [[Infobox]] | 11 |
+| `tests/kbd.test.ts` | Key combination parsing in [[Key display]] | 4 |
+| `tests/controller.test.ts` | Definitions, aliases, and normalization in [[Controller buttons]] | 6 |
+| `tests/keyword-color.test.ts` | Search, longest match, and color validation in [[Keyword coloring]] | 6 |
+| `tests/directives.test.ts` | Rendering and errors of article syntax (infobox / kbd / controller / include / color / tabs / columns) | 37 |
+| `tests/wikilink.test.ts` | Conversion and nested-link suppression in [[Wikilinks]] | 2 |
 
-124 in total. `slug-core.test.ts` pins down that an empty slug does not return `undefined` or an empty string. The empty-slug rules themselves are in the [[slug-core.ts#routeSlug|routeSlug()]] and other sections.
+197 in total. `slug-core.test.ts` pins down that an empty slug does not return `undefined` or an empty string. The empty-slug rules themselves are in the [[slug-core.ts#routeSlug|routeSlug()]] and other sections.
 
 ## Adding tests
 1. Place a `*.test.ts` file in `tests/`. Imports can use the same aliases as normal code (`@lib/...`).

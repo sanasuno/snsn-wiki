@@ -2,13 +2,13 @@
 title: Grafikaj koloroj
 description: Disvolvigaj notoj pri la agordo de grafikaj koloroj.
 order: 2
-aliases: [graph.color.ts]
+aliases: [graph/color.ts]
 tags: [Grafiko]
 date: 2026-12-07
 updated: 2026-12-07
 stableId: 8fb75814-6f13-4ffb-8273-c31a8f456690
 ---
-`@graph/graph.color.ts` estas la dosiero, kiu difinas la kolorojn uzatajn por desegni la grafikon.
+`@graph/graph/color.ts` estas la dosiero, kiu difinas la kolorojn uzatajn por desegni la grafikon.
 
 ## getGraphColor()
 Funkcio, kiu redonas koloran objekton laŭ la temo (hela/malhela).

@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 072b8c9a-8dc2-419d-aecf-f8869169dfd7
 ---
-`@components/Color.astro` はキーワードに応じてテキストを色付けするコンポーネントです。判定は `@lib/keyword-color.ts`、記事内記法は `@lib/directives.ts` の `remarkDirectives` が担当します。
+`@components/Color.astro` はキーワードに応じてテキストを色付けするコンポーネントです。判定は `@lib/keyword-color.ts`、記事内記法は `@lib/directives/index.ts` の `remarkDirectives` が担当します。
 
 ## テーブル
 キーワードと色クラスの対応は `src/data/keyword-colors.json` に置きます。
@@ -43,5 +43,5 @@ stableId: 072b8c9a-8dc2-419d-aecf-f8869169dfd7
 - `keyword` が `#rgb` / `#rrggbb` / `#rrggbbaa` 形式なら直接カラー指定になります。不正な形式はエラーです。
 - 明示指定で未知のキーワードはエラーになります（タイプミス検出）。
 - `link` は属性値がリンク先（記事名・スラッグ・https URL）、値なしならテキスト自体がリンク先です。記事リンクはウィキリンクと同じ解決を通り、存在しない記事は `wikilink-missing` になります。http/https以外のスキームはエラーです。
-- `nobold` を付けると太字にしません。
+- `no-bold` を付けると太字にしません。
 - コンポーネントはスロットにも対応しますが、その場合は `keyword` が必須です。

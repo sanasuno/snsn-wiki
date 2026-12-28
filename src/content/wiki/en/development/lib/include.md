@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 1afd0fee-e557-4769-a7aa-a8fcb3444feb
 ---
-`@components/Include.astro` includes another article's body. Target resolution lives in `@lib/include.ts`, and the article syntax and rendering are handled by `remarkDirectives` in `@lib/directives.ts`. Styling is in `@styles/include.css`.
+`@components/Include.astro` includes another article's body. Target resolution lives in `@lib/include.ts`, and the article syntax and rendering are handled by `remarkDirectives` in `@lib/directives/index.ts`. Styling is in `@styles/include.css`.
 
 ## Usage
 ```astro

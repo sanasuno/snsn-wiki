@@ -2,13 +2,13 @@
 title: ページ並び替えスクリプト
 description: ページ一覧の並び替えスクリプトの開発メモです。
 order: 12
-aliases: [pageSort.ts]
+aliases: [page-sort.ts]
 tags: [一覧]
 date: 2026-12-17
 updated: 2026-12-17
 stableId: 02cf2f1f-4ea7-4959-a878-d548eb76b1d6
 ---
-`@scripts/pageSort.ts` は、[[ページ一覧]] の並び替えを担当するスクリプトです。[[ページ一覧]] から読み込まれます。
+`@scripts/page-sort.ts` は、[[ページ一覧]] の並び替えを担当するスクリプトです。[[ページ一覧]] から読み込まれます。
 
 ## setupPageSort()
 - 並び替えUI（`#page-sort`、`#page-sort-key`、`#sort-order`）と一覧（`#page-list`）が無いページでは何もしません。

@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 072b8c9a-8dc2-419d-aecf-f8869169dfd7
 ---
-`@components/Color.astro` colors text according to a keyword. The logic lives in `@lib/keyword-color.ts`, and the article syntax is handled by `remarkDirectives` in `@lib/directives.ts`.
+`@components/Color.astro` colors text according to a keyword. The logic lives in `@lib/keyword-color.ts`, and the article syntax is handled by `remarkDirectives` in `@lib/directives/index.ts`.
 
 ## Table
 The mapping from keywords to color classes lives in `src/data/keyword-colors.json`.
@@ -43,5 +43,5 @@ In article bodies, write it as an inline directive (talk posts go through the sa
 - A `keyword` in `#rgb` / `#rrggbb` / `#rrggbbaa` form is a direct color. Invalid forms are errors.
 - An explicitly specified unknown keyword is an error (typo detection).
 - With `link`, the attribute value is the target (article name, slug, or https URL); without a value, the text itself is the target. Article links go through the same resolution as wikilinks, and missing articles get `wikilink-missing`. Schemes other than http/https are errors.
-- `nobold` disables the bold.
+- `no-bold` disables the bold.
 - The component also supports slots, but then `keyword` is required.

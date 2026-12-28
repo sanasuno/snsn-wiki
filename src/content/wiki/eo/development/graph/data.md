@@ -2,13 +2,13 @@
 title: Grafikaj datumoj
 description: Disvolvigaj notoj pri generado de grafikaj datumoj.
 order: 1
-aliases: [graph.data.ts, graph.types.ts]
+aliases: [graph/data.ts, graph/types.ts]
 tags: [Grafiko]
 date: 2026-12-07
 updated: 2026-12-25
 stableId: 661b9eb3-eee6-4984-96e0-13cba18a0f17
 ---
-`@graph/graph.data.ts` estas la dosiero, kiu generas grafikajn datumojn (nodojn kaj eĝojn) el vikiligiloj. La tipdifinoj estas en `@graph/graph.types.ts`.
+`@graph/graph/data.ts` estas la dosiero, kiu generas grafikajn datumojn (nodojn kaj eĝojn) el vikiligiloj. La tipdifinoj estas en `@graph/graph/types.ts`.
 
 ## Importoj
 ```ts
@@ -18,7 +18,7 @@ import { buildCache } from '@lib/slug';
 import { getCategory } from '@lib/category';
 import { getNormalizedSlug, getWikiUrl } from '@lib/path';
 import { extractWikiLinks } from '@lib/wikilink';
-import type { GraphData, GraphNode, GraphLink } from '@graph/graph.types';
+import type { GraphData, GraphNode, GraphLink } from '@graph/graph/types';
 ```
 
 ## Tipdifinoj

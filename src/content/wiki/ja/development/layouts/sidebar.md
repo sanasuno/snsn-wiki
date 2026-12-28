@@ -221,6 +221,6 @@ if (autoAddUnknownCategories) {
 
 ## サイドバー操作スクリプト
 開閉・折りたたみ・現在ページへのスクロールは [[サイドバースクリプト]]（`@scripts/sidebar.ts`）が担当します（[[メインスクリプト]] から呼ばれます）。
-- `sidebarToggle()` : モバイル用ドロワーの開閉。`drawer:open` イベントでサブパネルと排他制御します（[[ヘッダー]]）。
-- `sidebarSections()` : セクション見出しボタンで折りたたみを切り替え、`aria-expanded` を同期します。
-- `revealCurrentLink()` : 現在ページのリンクが表示領域外にある場合、サイドバーをスクロールして中央に表示します。
+- `setupSidebarToggle()` : モバイル用ドロワーの開閉。`drawer:open` イベントでサブパネルと排他制御します（[[ヘッダー]]）。
+- `setupSidebarSections()` : セクション見出しボタンで折りたたみを切り替え、`aria-expanded` を同期します。
+- `setupRevealCurrentLink()` : 現在ページのリンクが表示領域外にある場合、サイドバーをスクロールして中央に表示します。

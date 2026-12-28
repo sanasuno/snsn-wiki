@@ -2,17 +2,17 @@
 title: フォールバックリンクスクリプト
 description: フォールバックリンク操作スクリプトの開発メモです。
 order: 8
-aliases: [fallbackLinks.ts]
+aliases: [fallback-links.ts]
 tags: [国際化]
 date: 2026-12-07
 updated: 2026-12-07
 stableId: a7f99b89-3d5e-4caa-a5c0-24023b4021c2
 ---
-`@scripts/fallbackLinks.ts` は、フォールバック表示時に本文中のウィキリンクを表示ロケール向けに書き換えるスクリプトです。[[メインスクリプト]] から呼ばれます。
+`@scripts/fallback-links.ts` は、フォールバック表示時に本文中のウィキリンクを表示ロケール向けに書き換えるスクリプトです。[[メインスクリプト]] から呼ばれます。
 
-## localizeFallbackLinks()
+## setupFallbackLinks()
 ```ts
-export function localizeFallbackLinks() {
+export function setupFallbackLinks() {
     const article = document.querySelector<HTMLElement>('.article-content');
     const uiLocale = document.documentElement.dataset.lang;
     const srcLocale = article?.lang;

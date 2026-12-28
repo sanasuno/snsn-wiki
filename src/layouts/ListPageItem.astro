@@ -9,7 +9,7 @@ import { getWikiUrl, getCategoryUrl, getTagUrl, getLocale } from '@lib/path';
 import { getCategory, translateCategory } from '@lib/category';
 import { formatDate } from '@lib/date';
 import { getPublishedWikiPages, getCategoryId } from '@lib/pages';
-import '@styles/listpageitem.css';
+import '@styles/list-page-item.css';
 
 interface Props {
     page: CollectionEntry<'wiki'>;
@@ -26,51 +26,55 @@ const isFallback = pageLocale !== locale;
 const contentLang = isFallback ? pageLocale : undefined;
 ---
 <li
-    class="listpage-item"
+    class="list-page-item"
     data-tags={JSON.stringify(page.data.tags)}
     data-title={page.data.title}
     data-date={page.data.date?.getTime()}
     data-updated={page.data.updated?.getTime()}
 >
-    <div class="listpage-item-content">
-        <a href={getWikiUrl(page.id, locale)} class="listpage-item-title" lang={contentLang}>
+    <div class="list-page-item-content">
+        <a href={getWikiUrl(page.id, locale)} class="list-page-item-title" lang={contentLang}>
             <i class="far fa-file-lines" aria-hidden="true"></i>
             {page.data.title}
         </a>
         {category && (
-            <a href={getCategoryUrl(locale, category)} class="listpage-item-category">
+            <a href={getCategoryUrl(locale, category)} class="list-page-item-category">
                 {translateCategory(category, locale)}
             </a>
         )}
         {isFallback && (
-            <span class="listpage-item-fallback" title={t('fallback.notice', locale)}>
+            <span class="list-page-item-fallback" title={t('fallback.notice', locale)}>
                 <i class="fas fa-language" aria-hidden="true"></i>
                 {t('fallback.badge', locale)}: <span lang={pageLocale}>{t('lang.name', pageLocale)}</span>
             </span>
         )}
     </div>
     {page.data.description && (
-        <p class="listpage-item-description" lang={contentLang}>
+        <p class="list-page-item-description" lang={contentLang}>
             {page.data.description}
         </p>
     )}
-    <div class="listpage-item-meta">
-        {page.data.date && (
-            <p class="listpage-item-date">
-                <i class="far fa-calendar-plus" aria-hidden="true"></i>
-                {formatDate(page.data.date, locale)}
+    <div class="list-page-item-meta">
+        {(page.data.updated ?? page.data.date) && (
+            <p class="list-page-item-date list-page-item-date-shown">
+                <i class={page.data.updated ? 'fas fa-clock-rotate-left' : 'far fa-calendar-plus'} aria-hidden="true"></i>
+                <time datetime={(page.data.updated ?? page.data.date)!.toISOString()}>
+                    {formatDate((page.data.updated ?? page.data.date)!, locale)}
+                </time>
             </p>
         )}
-        {page.data.updated && (
-            <p class="listpage-item-date">
-                <i class={page.data.updated ? 'fas fa-clock-rotate-left' : 'far fa-calendar-plus'} aria-hidden="true"></i>
-                {formatDate(page.data.updated, locale)}
+        {page.data.date && (
+            <p class="list-page-item-date list-page-item-date-created" hidden>
+                <i class="far fa-calendar-plus" aria-hidden="true"></i>
+                <time datetime={page.data.date.toISOString()}>
+                    {formatDate(page.data.date, locale)}
+                </time>
             </p>
         )}
         {page.data.tags.length > 0 && (
-            <div class="listpage-item-tags">
+            <div class="list-page-item-tags">
                 {page.data.tags.map((tag) => (
-                    <a href={getTagUrl(locale, tag)} class="listpage-item-tag">#{tag}</a>
+                    <a href={getTagUrl(locale, tag)} class="list-page-item-tag">#{tag}</a>
                 ))}
             </div>
         )}

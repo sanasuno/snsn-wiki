@@ -29,31 +29,31 @@ const contentLang = isFallback ? pageLocale : undefined;
 
 ## Montro
 ```astro
-<li class="listpage-item" data-tags={JSON.stringify(page.data.tags)} data-title={page.data.title} data-date={page.data.date?.getTime()} data-updated={shown?.getTime()}>
-    <div class="listpage-item-left">
-        <div class="listpage-item-content">
-            <a href={getWikiUrl(page.id, locale)} class="listpage-item-title">
+<li class="list-page-item" data-tags={JSON.stringify(page.data.tags)} data-title={page.data.title} data-date={page.data.date?.getTime()} data-updated={shown?.getTime()}>
+    <div class="list-page-item-left">
+        <div class="list-page-item-content">
+            <a href={getWikiUrl(page.id, locale)} class="list-page-item-title">
                 <i class="far fa-file-lines" aria-hidden="true"></i>
                 {title}
             </a>
             {tags.length > 0 && (
-                <div class="listpage-item-tags">
+                <div class="list-page-item-tags">
                     {tags.map((tag) => (
-                        <a href={getTagUrl(locale, tag)} class="listpage-item-tag">#{tag}</a>
+                        <a href={getTagUrl(locale, tag)} class="list-page-item-tag">#{tag}</a>
                     ))}
                 </div>
             )}
         </div>
-        {description && <p class="listpage-item-description">{description}</p>}
+        {description && <p class="list-page-item-description">{description}</p>}
     </div>
     {shown && (
-        <div class="listpage-item-right">
-            <p class="listpage-item-updated listpage-item-date-shown">
+        <div class="list-page-item-right">
+            <p class="list-page-item-updated list-page-item-date-shown">
                 <i class={updated ? 'fas fa-clock-rotate-left' : 'far fa-calendar-plus'} aria-hidden="true"></i>
                 {formatDate(shown, locale)}
             </p>
             {date && (
-                <p class="listpage-item-updated listpage-item-date-created" hidden>
+                <p class="list-page-item-updated list-page-item-date-created" hidden>
                     <i class="far fa-calendar-plus" aria-hidden="true"></i>
                     {formatDate(date, locale)}
                 </p>
@@ -65,6 +65,6 @@ const contentLang = isFallback ? pageLocale : undefined;
 1. La titolo estas montrata kun piktogramo `fa-file-lines` kiel ligilo al la vikipaĝo. La URL estas generata per <code>[[path.ts#getWikiUrl|getWikiUrl()]]</code>.
 2. Ligilo al la kategorio (bazita sur la gepatra paĝo ĉe subpaĝoj, `getCategoryId()` en [[pages.ts]]) kaj la etikedoj (ligiloj al etikedaj paĝoj en la formo `#etikednomo`) estas montrataj.
 3. La priskriba teksto estas montrata, kiam `description` ekzistas.
-4. La dato estas montrata dekstre. La piktogramo estas `fa-clock-rotate-left` por la ĝisdatiga dato kaj `fa-calendar-plus` por la kreodato, kaj la dato estas formatata per <code>[[date.ts#formatDate|formatDate()]]</code>. La kreodato estas ankaŭ bildigata kiel aparta elemento kun `hidden` (`.listpage-item-date-created`), kaj kiam la paĝlisto estas ordigata laŭ kreodato, la skripto ŝanĝas la montradon (paĝoj sen kreodato tiam ne havas daton).
+4. La dato estas montrata dekstre. La piktogramo estas `fa-clock-rotate-left` por la ĝisdatiga dato kaj `fa-calendar-plus` por la kreodato, kaj la dato estas formatata per <code>[[date.ts#formatDate|formatDate()]]</code>. La kreodato estas ankaŭ bildigata kiel aparta elemento kun `hidden` (`.list-page-item-date-created`), kaj kiam la paĝlisto estas ordigata laŭ kreodato, la skripto ŝanĝas la montradon (paĝoj sen kreodato tiam ne havas daton).
 
 La ordigo flanke de la listo estas decidata de la vokanto. `data-tags` / `data-title` / `data-date` / `data-updated` estas legataj de la filtraj kaj ordigaj skriptoj de la [[Paĝlisto]] ([[Paĝfiltra skripto]] kaj [[Paĝordiga skripto]]).

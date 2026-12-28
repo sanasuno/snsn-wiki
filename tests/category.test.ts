@@ -18,8 +18,9 @@ describe('getCategoryArray / getCategory', () => {
         assert.equal(getCategory('ja/development/lib/slug'), 'development/lib');
     });
 
-    it('サブページは親ページのカテゴリになる', () => {
-        assert.deepEqual(getCategoryArray('ja/development/lib/slug/sub', true), [
+    it('サブページは親ページIDに解決してから渡す', () => {
+        // getCategoryId（@lib/pages）が親ページIDに解決する前提のAPI
+        assert.deepEqual(getCategoryArray('ja/development/lib/slug'), [
             'development',
             'development/lib',
         ]);

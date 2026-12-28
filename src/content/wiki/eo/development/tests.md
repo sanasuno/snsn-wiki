@@ -7,7 +7,7 @@ date: 2026-12-07
 updated: 2026-12-26
 stableId: 97faefca-f69a-42c4-9934-6dfa7f160972
 ---
-`tests/` enhavas unuotestojn per la norma `node:test` de Node.js. Ne estas aldonaj dependaĵoj de testa kadro; TypeScript-testdosieroj funkcias rekte per tipforigo de Node.js 22. Principe, celoj estas limigitaj al puraj funkcioj. La escepto estas `fontawesome-subset.test.ts`, kiu skanas `src/` kaj fiksas, ke ĉiuj uzataj Font Awesome-piktogramoj estas inkluzivitaj en la generita subara CSS (detektante forgesitan regeneron). Malkoherecoj en Astro-dependa prilaboro estas detektataj de la konstruo en [[CI kaj deplojo]].
+`tests/` enhavas unuotestojn per la norma `node:test` de Node.js. Ne estas aldonaj dependaĵoj de testa kadro; TypeScript-testdosieroj funkcias rekte per tipforigo de Node.js 22. Principe, celoj estas limigitaj al puraj funkcioj. La esceptoj estas skanaj/fiksturaj testoj: `fontawesome-subset.test.ts` skanas `src/` kaj fiksas, ke ĉiuj uzataj Font Awesome-piktogramoj estas inkluzivitaj en la generita subara CSS (detektante forgesitan regeneron), kaj `data.test.ts` / `directives.test.ts` kontrolas per provizoraj dosieroj kaj fiksturaj artikoloj. Malkoherecoj en Astro-dependa prilaboro estas detektataj de la konstruo en [[CI kaj deplojo]].
 
 ## Rulado
 ```sh
@@ -67,8 +67,15 @@ Aldonante kromnomon, aldonu ĝin al ambaŭ tsconfig kaj ĉi tiu mapotabelo.
 | `tests/comments.test.ts` | Agorda validigo, kunligaj ŝlosiloj kaj lingva rezervo en la [[Komenta biblioteko]] | 10 |
 | `tests/stable-id.test.ts` | Atribuo, kontroloj de duobliĝintaj/emeritigita ID, kaj diferenca neŝanĝebleco en `scripts/stable-id-lib.mjs` | 17 |
 | `tests/talk.test.ts` | Kunligo, agregado kaj afiŝa bildigo en la [[Diskuta biblioteko]], plus diskuto-kontroloj en check-content | 15 |
+| `tests/data.test.ts` | Vojkontrolo, kaŝmemoro, frostigo kaj erardistingo en [[Datum-JSON-ŝargado]] | 7 |
+| `tests/infobox.test.ts` | Rezolvo, validigo kaj kampaj vicoj en [[Infobox]] | 11 |
+| `tests/kbd.test.ts` | Analizo de klavkombinoj en [[Klavmontrado]] | 4 |
+| `tests/controller.test.ts` | Difinoj, aliasoj kaj normaligo en [[Regilbutonoj]] | 6 |
+| `tests/keyword-color.test.ts` | Serĉo, plej longa kongruo kaj kolora validigo en [[Ŝlosilvorta kolorigado]] | 6 |
+| `tests/directives.test.ts` | Bildigo kaj eraroj de artikola sintakso (infobox / kbd / regilo / enpreno / koloro / langetoj / kolumnoj) | 37 |
+| `tests/wikilink.test.ts` | Konverto kaj subpremo de nestitaj ligoj en [[Vikiligiloj]] | 2 |
 
-Entute 124. `slug-core.test.ts` fiksas, ke malplena slug ne redonas `undefined` aŭ malplenan ĉenon. La reguloj pri malplena slug mem estas en la sekcioj [[slug-core.ts#routeSlug|routeSlug()]] kaj aliaj.
+Entute 197. `slug-core.test.ts` fiksas, ke malplena slug ne redonas `undefined` aŭ malplenan ĉenon. La reguloj pri malplena slug mem estas en la sekcioj [[slug-core.ts#routeSlug|routeSlug()]] kaj aliaj.
 
 ## Aldonado de testoj
 1. Metu dosieron `*.test.ts` en `tests/`. Importoj povas uzi la samajn kromnomojn kiel normala kodo (`@lib/...`).

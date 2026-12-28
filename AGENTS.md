@@ -2,3 +2,9 @@
 - 翻訳キーは keys.ts（システム標準）と keys.custom.ts（ユーザー編集）に分離されている。
 - 開発メモは src/content/wiki/ja/development/ に置く。
 - npm run check、npm test、npm run build を通してからコミットする（ルーティング衝突・親ページ欠落は build でのみ検出される）。
+- ドキュメントは ja/en/eo 3ロケールで揃える（stableId 共有、order 連番）。コード例だけでなく実際に描画される使用例も書く。
+- エラーは公開ページに文言を出さず、例外でビルドを落とす。未知のブロックディレクティブはエラー、未知のインラインディレクティブは元の文字列として残す。
+- 検索インデックスの完全性を優先する（コードブロック内の文字を取り除かない）。
+- stableId は手書きせず `npm run assign-stable-ids` で付与し、一度付いたら変更・削除しない。
+- Font Awesome アイコンを追加したら `python3 scripts/subset-fontawesome.py . .` でサブセットを再生成する（忘れるとテストが落ちる）。
+- astro check は結果行全体（errors/warnings/hints）を確認する。末尾だけ見てエラーを見落とさない。

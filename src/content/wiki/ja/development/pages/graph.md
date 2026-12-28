@@ -57,6 +57,6 @@ const controls = [
 スクリプトはページ末尾で読み込みます。
 ```astro
 <script>
-    import '@scripts/graphpage';
+    import '@scripts/graph-page';
 </script>
 ```

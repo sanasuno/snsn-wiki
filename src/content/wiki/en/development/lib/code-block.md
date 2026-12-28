@@ -25,7 +25,7 @@ Wraps the `pre` element in `div.code-block` and adds a header (`div.code-block-h
 A pure function that returns the display name for a language ID. It holds a mapping table such as `ts` → `TypeScript` and `sh` → `Shell`, and returns the language ID as-is for anything not in the table. For the equivalent of no language specified, it returns `undefined`.
 
 ## Enabling the copy button
-The button itself is output at build time, but the label text and click handling are attached by `setupCodeBlockCopy()` in `@scripts/codeBlock.ts` ([[Main script]]). Until it is enabled, the button is hidden by CSS, so no unpressable button is shown when JS is disabled, while the language name and the code itself remain readable. When there is no language name either, the whole header is hidden.
+The button itself is output at build time, but the label text and click handling are attached by `setupCodeBlockCopy()` in `@scripts/code-block.ts` ([[Main script]]). Until it is enabled, the button is hidden by CSS, so no unpressable button is shown when JS is disabled, while the language name and the code itself remain readable. When there is no language name either, the whole header is hidden.
 
 - The label text is passed by the [[Main layout]] via attributes such as `data-copy-label` on the `html` element (translation keys `code.copy` / `code.copied` / `code.copyFailed`).
 - Copying uses the Clipboard API, falling back to `execCommand('copy')` in environments where it is unavailable. Success or failure is announced by swapping the button label for 2 seconds.

@@ -13,7 +13,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { buildCache, resolveSlug } from './slug';
-import { translations, defaultLocale } from '../i18n/i18n.config';
+import { defaultLocale } from '../i18n/i18n.config';
+import { isLocale } from './locale';
+import { buildWikiUrl } from './url';
 
 export interface IncludeTarget {
     /** 記事ID（例: 'ja/development/lib/kbd'） */
@@ -26,8 +28,6 @@ export interface IncludeTarget {
     body: string;
 }
 
-const locales = Object.keys(translations);
-
 /**
  * include対象の記事を解決して本文を読む関数
  * スラッグはウィキリンクと同じ解決（ファイル名・タイトル・alias）を通す。
@@ -38,22 +38,34 @@ const locales = Object.keys(translations);
  */
 export function resolveIncludeTarget(slug: string, locale: string): IncludeTarget | null {
     const { map, slugs } = buildCache();
-    const baseSlug = resolveSlug(slug.trim(), map);
-    if (!baseSlug) return null;
+    const resolved = resolveSlug(slug.trim(), map);
+    // folder/index.md 形式はスラッグ上 folder とも folder/index とも書ける。
+    // トップ記事は空スラッグ / index のどちらでも指せる。
+    const slugCandidates = [...new Set([
+        resolved,
+        resolved ? `${resolved}/index` : 'index',
+        resolved.replace(/\/index$/, ''),
+    ])].filter(Boolean);
 
-    const candidates = [...new Set([locale, defaultLocale])].filter((l) =>
-        locales.includes(l)
-    );
+    const candidates = [...new Set([locale, defaultLocale])].filter(isLocale);
     for (const candidate of candidates) {
+      for (const baseSlug of slugCandidates) {
         const id = `${candidate}/${baseSlug}`;
         if (!slugs.has(id)) continue;
-        const file = path.resolve(process.cwd(), 'src/content/wiki', `${id}.md`);
-        let raw: string;
-        try {
-            raw = fs.readFileSync(file, 'utf-8');
-        } catch {
-            continue;
+        // folder/index.md 形式はスラッグ上 folder になるため、両方の実ファイルを探す
+        let raw: string | undefined;
+        for (const rel of [`${id}.md`, `${id}/index.md`]) {
+            try {
+                raw = fs.readFileSync(
+                    path.resolve(process.cwd(), 'src/content/wiki', rel),
+                    'utf-8'
+                );
+                break;
+            } catch {
+                // 次の候補へ
+            }
         }
+        if (raw === undefined) continue;
         const parsed = parseFrontmatter(raw);
         const meta = (parsed?.frontmatter ?? {}) as Record<string, unknown>;
         return {
@@ -63,6 +75,7 @@ export function resolveIncludeTarget(slug: string, locale: string): IncludeTarge
             title: typeof meta.title === 'string' ? meta.title : baseSlug,
             body: parsed?.content ?? raw,
         };
+      }
     }
     return null;
 }
@@ -74,7 +87,5 @@ export function resolveIncludeTarget(slug: string, locale: string): IncludeTarge
  * @returns 末尾スラッシュ付きURL
  */
 export function includeTargetUrl(target: IncludeTarget, base: string): string {
-    const slug = target.baseSlug.replace(/\/index$/, '');
-    const encoded = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    return `${base}/${target.locale}/wiki/${encoded ? `${encoded}/` : ''}`;
+    return buildWikiUrl(base, target.locale, target.baseSlug);
 }

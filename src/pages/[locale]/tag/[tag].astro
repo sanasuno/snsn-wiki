@@ -9,7 +9,7 @@ import { getPublishedWikiPages } from '@lib/pages';
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
 import { getTagMap } from '@lib/tags';
-import '@styles/listpage.css';
+import '@styles/list-page.css';
 
 export async function getStaticPaths() {
     const wikiPages = await getPublishedWikiPages();
@@ -53,13 +53,13 @@ const switchLinks = locales.map((loc) => ({
     showSubpanel={false}
     isSubpage={true}
 >
-    <div class="listpage-header">
-        <div class="listpage-counter">
+    <div class="list-page-header">
+        <div class="list-page-counter">
             {sortedPages.length} {t('count.pages', locale)}
         </div>
     </div>
-    <div class="listpage-content">
-        <ul class="listpage-item-list">
+    <div class="list-page-content">
+        <ul class="list-page-item-list">
             {sortedPages.map((page) => <ListPageItem page={page} locale={locale} /> )}
         </ul>
     </div>

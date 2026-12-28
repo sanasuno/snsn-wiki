@@ -56,7 +56,7 @@ function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs:
 3. 実パスが存在しない場合は <code>[[slug.ts#resolveSlug|resolveSlug()]]</code> でファイル名・タイトル・alias から解決します。
 
 ## extractWikiLinks()
-本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を重複なしで返す関数です。グラフデータ生成（[[graph.data.ts]]）で使います。
+本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を重複なしで返す関数です。グラフデータ生成（[[graph/data.ts]]）で使います。
 
 ```ts
 export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): string[] {

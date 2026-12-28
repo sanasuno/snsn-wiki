@@ -9,7 +9,7 @@ import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
 import { getTagMap } from '@lib/tags';
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
-import '@styles/listpage.css';
+import '@styles/list-page.css';
 import '@styles/pages.css';
 
 export const getStaticPaths = () =>
@@ -63,8 +63,8 @@ const alternateLinks = locales.map((loc) => ({
         </section>
     )}
 
-    <div class="listpage-header page-toolbar">
-        <div class="listpage-counter" id="page-counter" role="status" data-unit={t('count.pages', locale)}>
+    <div class="list-page-header page-toolbar">
+        <div class="list-page-counter" id="page-counter" role="status" data-unit={t('count.pages', locale)}>
             {sortedPages.length} {t('count.pages', locale)}
         </div>
         <div class="page-sort" id="page-sort" data-label-asc={t('pages.sort.asc', locale)} data-label-desc={t('pages.sort.desc', locale)} hidden>
@@ -82,14 +82,14 @@ const alternateLinks = locales.map((loc) => ({
             </button>
         </div>
     </div>
-    <div class="listpage-content">
-        <ul class="listpage-item-list" id="page-list">
+    <div class="list-page-content">
+        <ul class="list-page-item-list" id="page-list">
             {sortedPages.map((page) => <ListPageItem page={page} locale={locale} />)}
         </ul>
     </div>
     <script>
-        import { setupPageFilter } from '@scripts/pageFilter';
-        import { setupPageSort } from '@scripts/pageSort';
+        import { setupPageFilter } from '@scripts/page-filter';
+        import { setupPageSort } from '@scripts/page-sort';
         setupPageFilter();
         setupPageSort();
     </script>

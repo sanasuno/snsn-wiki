@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 0752b768-98b2-49d9-aee5-2734d5575ae4
 ---
-`@components/Kbd.astro` はキーの組み合わせを表示するコンポーネントです。パースは `@lib/kbd.ts` の `parseKeys`、記事内記法は `@lib/directives.ts` の `remarkDirectives` が担当します。見た目は `@styles/kbd.css` で、生HTMLの `<kbd>` にも効きます。
+`@components/Kbd.astro` はキーの組み合わせを表示するコンポーネントです。パースは `@lib/kbd.ts` の `parseKeys`、記事内記法は `@lib/directives/index.ts` の `remarkDirectives` が担当します。見た目は `@styles/kbd.css` で、生HTMLの `<kbd>` にも効きます。
 
 ## 使い方
 ```astro

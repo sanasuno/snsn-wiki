@@ -18,25 +18,25 @@ export function setupSubpanelDrawer() {
     };
 
     const setOpen = (open: boolean) => {
-        subpanel.classList.toggle('open', open);
+        subpanel.classList.toggle('is-open', open);
         syncState(open);
         if (open) document.dispatchEvent(new CustomEvent('drawer:open', { detail: 'subpanel' }));
     };
 
     button.addEventListener('click', (e) => {
         e.stopPropagation();
-        setOpen(!subpanel.classList.contains('open'));
+        setOpen(!subpanel.classList.contains('is-open'));
     });
 
     document.addEventListener('drawer:open', (e) => {
         if ((e as CustomEvent<string>).detail !== 'subpanel') {
-            subpanel.classList.remove('open');
+            subpanel.classList.remove('is-open');
             syncState(false);
         }
     });
 
     document.addEventListener('click', (e) => {
-        if (!(e.target instanceof Element) || !subpanel.classList.contains('open')) return;
+        if (!(e.target instanceof Element) || !subpanel.classList.contains('is-open')) return;
         const outside = !subpanel.contains(e.target) && !button.contains(e.target);
         if (outside || e.target.closest('.subpanel a')) setOpen(false);
     });
@@ -47,7 +47,7 @@ export function setupSubpanelDrawer() {
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && subpanel.classList.contains('open')) {
+        if (e.key === 'Escape' && subpanel.classList.contains('is-open')) {
             setOpen(false);
             button.focus();
         }

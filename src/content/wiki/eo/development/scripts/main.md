@@ -10,35 +10,35 @@ stableId: d6adba26-798f-4602-83dc-0092b4cee195
 `@scripts/main.ts` estas dosiero, kiu kunigas la skriptojn ŝargatajn de la ĉefa aranĝo.
 
 ```ts
-import { themeToggle } from '@scripts/theme';
-import { sidebarToggle, sidebarSections, revealCurrentLink } from '@scripts/sidebar';
-import { languageSwitch } from '@scripts/languageSwitch';
-import { setUpToc } from '@scripts/toc';
+import { setupThemeToggle } from '@scripts/theme';
+import { setupSidebarToggle, setupSidebarSections, setupRevealCurrentLink } from '@scripts/sidebar';
+import { languageSwitch } from '@scripts/language-switch';
+import { setupToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
-import { localizeFallbackLinks } from '@scripts/fallbackLinks';
-import { setupHeaderSearch } from '@scripts/headerSearch';
-import { setupCodeBlockCopy } from '@scripts/codeBlock';
+import { setupFallbackLinks } from '@scripts/fallback-links';
+import { setupHeaderSearch } from '@scripts/header-search';
+import { setupCodeBlockCopy } from '@scripts/code-block';
 import { setupLightbox } from '@scripts/lightbox';
 
-themeToggle();
-sidebarToggle();
-sidebarSections();
-revealCurrentLink();
-languageSwitch();
-setUpToc();
+setupThemeToggle();
+setupSidebarToggle();
+setupSidebarSections();
+setupRevealCurrentLink();
+setupLanguageSwitch();
+setupToc();
 setupSubpanelDrawer();
-localizeFallbackLinks();
+setupFallbackLinks();
 setupHeaderSearch();
 setupCodeBlockCopy();
 setupLightbox();
 ```
 
-- `themeToggle()` : Tema ŝanĝo ([[Tema skripto]])
-- `sidebarToggle()` / `sidebarSections()` / `revealCurrentLink()` : Operacioj de la flankbreto ([[Flankbreta skripto]])
-- `languageSwitch()` : Lingva ŝanĝo ([[Lingvoŝanĝa skripto]])
-- `setUpToc()` : Elstarigo de la nuna pozicio en la enhavtabelo ([[Enhavtabela skripto]])
+- `setupThemeToggle()` : Tema ŝanĝo ([[Tema skripto]])
+- `setupSidebarToggle()` / `setupSidebarSections()` / `setupRevealCurrentLink()` : Operacioj de la flankbreto ([[Flankbreta skripto]])
+- `setupLanguageSwitch()` : Lingva ŝanĝo ([[Lingvoŝanĝa skripto]])
+- `setupToc()` : Elstarigo de la nuna pozicio en la enhavtabelo ([[Enhavtabela skripto]])
 - `setupSubpanelDrawer()` : Tirkesto de la subpanelo ([[Subpanela skripto]])
-- `localizeFallbackLinks()` : Reverko de ligiloj en rezervaj vidoj ([[Rezerva ligila skripto]])
+- `setupFallbackLinks()` : Reverko de ligiloj en rezervaj vidoj ([[Rezerva ligila skripto]])
 - `setupHeaderSearch()` : Falmenuo de la serĉkampo en la kaplinio ([[Serĉaj skriptoj]])
 - `setupCodeBlockCopy()` : Ŝaltado de la kopibutonoj de kodblokoj ([[Kodblokoj]])
 - `setupLightbox()` : Pligrandigo de bildoj en artikoloj ([[Lightbox-skripto]])

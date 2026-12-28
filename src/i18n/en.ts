@@ -2,8 +2,8 @@
  * @i18n/en.ts
  * English translation file
  */
-import { enCustom } from "./en.custom";
-import type { TranslationKey } from "./keys";
+import { enCustom } from './en.custom';
+import type { TranslationKey } from './keys';
 
 export const en = {
     'lang.name': 'English',
@@ -108,9 +108,9 @@ export const en = {
     'count.categories': 'category(ies)',
     'count.tags': 'tag(s)',
     
-    'categorypage.title': 'Category',
-    'categorypage.description': 'Category page',
-    'categorypage.directpages': 'Direct pages',
+    'category-page.title': 'Category',
+    'category-page.description': 'Category page',
+    'category-page.direct-pages': 'Direct pages',
 
     'tagpage.title': 'Tag',
     'tagpage.description': 'Tag page',

@@ -3,12 +3,12 @@
  * テーマ切り替えスクリプト
  */
 
-import { setLocalStorage } from "@scripts/localStorage";
+import { setLocalStorage } from '@scripts/local-storage';
 
 /**
  * テーマ切り替え関数
  */
-export function themeToggle() {
+export function setupThemeToggle() {
     // テーマ切り替えボタンを取得
     const btn = document.getElementById('theme-toggle')
     if (!btn) return;

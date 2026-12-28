@@ -25,27 +25,8 @@ const MIN_HIT = 12;
 - ノード半径は現在のページが 10、それ以外が 7 です。
 - ラベルは16文字を超えると省略します。ノード数が12を超える場合は、現在のページとホバー中のノードだけラベルを表示します。
 
-## getNeighborhood()
-現在のページと隣接ページだけの部分グラフを作る関数です。
-
-```ts
-function getNeighborhood(data: GraphData, slug: string) {
-    const ids = new Set([slug]);
-    for (const { source, target } of data.links) {
-        if (source === slug) ids.add(target);
-        if (target === slug) ids.add(source);
-    }
-    // d3 が書き換えるのでコピーを渡す
-    const nodes: Node[] = data.nodes.filter((n) => ids.has(n.id)).map((n) => ({ ...n }));
-    const links: Link[] = data.links
-        .filter((l) => ids.has(l.source) && ids.has(l.target))
-        .map((l) => ({ ...l }));
-    return { nodes, links };
-}
-```
-1. 現在のスラッグと、辺でつながるノード（リンク先・被リンク元）の ID 集合を作ります。
-2. 集合内のノードと、両端が集合内にある辺だけを残します。D3 がオブジェクトを書き換えるため、コピーを渡します。
-- 近傍 JSON（[[グラフAPI]]）はサーバー側でも同じ切り出しをしていますが、クライアント側でも同じ処理を通します。
+## 近傍の切り出し
+現在のページと隣接ページだけの部分グラフは、API側（`@graph/neighborhood.ts` の `getNeighborhood()`）で切り出して返します。クライアント側では `@graph/render.ts` の `copyGraphData()` でコピーだけ行います（D3 がオブジェクトを書き換えるため）。
 
 ## renderMinigraph()
 描画の本体です。モジュール読み込み時に実行されます。
@@ -65,7 +46,7 @@ async function renderMinigraph() {
 ```
 1. コンテナ・canvas・ステータス要素を取得します。現在のスラッグはトップページで空文字になるため、`undefined` かどうかで判定します。
 2. `data-api-url` から近傍グラフ JSON を取得します。取得失敗時はステータスにエラー文言を表示します。
-3. `getNeighborhood()` で部分グラフを作ります。ノードが1つ以下（隣接ページなし）の場合は空メッセージを表示します。
+3. 近傍JSONをコピーします。ノードが1つ以下（隣接ページなし）の場合は空メッセージを表示します。
 
 ```ts
 // canvas 内のノードはキーボードや読み上げで辿れないので、同じリンクを DOM にも置く
@@ -96,7 +77,7 @@ function draw() {
     // 辺 → ノードの順に描画する
 }
 ```
-1. 配色は [[graph.color.ts]] から取得します。現在のページは `nodeCurrent`、それ以外は `node` の色です。
+1. 配色は [[graph/color.ts]] から取得します。現在のページは `nodeCurrent`、それ以外は `node` の色です。
 2. デバイスピクセル比に合わせて変換し、ズーム変換を適用してから辺とノードを描画します。ホバー中のノードは最後に描いて手前に出し、半径を少し大きくします。
 3. テーマ変更は `MutationObserver`（`data-theme` 属性）で検知して再描画します。
 

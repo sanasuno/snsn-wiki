@@ -4,6 +4,7 @@
  */
 import { isLocale, type Locale } from '@lib/i18n';
 import { normalizeSlugLike } from '@lib/slug-core';
+import { buildWikiUrl } from '@lib/url';
 export { normalizeSlugLike }
 
 /**
@@ -117,9 +118,7 @@ export function getWikiUrl(pageId: string, locale: Locale = getLocale(pageId)): 
     if (/[?#%\\]/.test(slug)) {
         throw new Error(`[wiki routing] Unsafe characters in slug: ${pageId}`);
     }
-    // 日本語や空白を含むスラッグも絶対URLとして正しくなるよう、セグメントごとにエンコードする
-    const encoded = slug.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    return ensureTrailingSlash(`${getWikiBaseUrl(locale)}${encoded}`);
+    return buildWikiUrl(getBaseUrl(), locale, slug);
 }
 
 /**

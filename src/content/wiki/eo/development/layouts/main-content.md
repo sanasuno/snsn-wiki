@@ -90,7 +90,7 @@ const parentHref = type === 'wiki'
 const parentLabel = type === 'wiki'
     ? parentPage?.data.title
     : type === 'category'
-        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('categorypage.title', locale)
+        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('category-page.title', locale)
         : type === 'tag'
             ? t('tagpage.title', locale)
             : '';
@@ -114,6 +114,6 @@ const parentLabel = type === 'wiki'
 - La titolo estas montrata kiel `h1`. Ĉe rezerva montro, la efektiva artikola lokaĵo (`fallbackLocale`) estas metata en la atributon `lang`.
 - La metainformoj montras, ĉe vikipaĝoj, la kategorion (ligilon al la kategoria paĝo, aŭ montradon «senkategoria», kiam senkategoria), la kreodaton (`fa-calendar-plus`) kaj la ĝisdatigan daton (`fa-clock-rotate-left`). Datoj estas formatataj per <code>[[date.ts#formatDate|formatDate()]]</code>.
 - Kiam rektaj subpaĝoj ekzistas, listo de ligiloj al la subpaĝoj estas montrata sub la titolo (`getSubpages()` en [[pages.ts]], en ordo order → titolo).
-- La ĉefa teksto estas ricevata per `<slot />`. La hejma, kategoria, etikeda kaj paĝlista paĝoj ricevas la klason `listpage-body`, kaj aliaj ricevas `article-content`. Etikedoj (ligiloj en la formo `#etikednomo`) estas montrataj fine de la ĉefa teksto.
+- La ĉefa teksto estas ricevata per `<slot />`. La hejma, kategoria, etikeda kaj paĝlista paĝoj ricevas la klason `list-page-body`, kaj aliaj ricevas `article-content`. Etikedoj (ligiloj en la formo `#etikednomo`) estas montrataj fine de la ĉefa teksto.
 - Ĉe vikipaĝoj, ligilo al la diskutpaĝo (redakta diskuto, [[Diskutpaĝoj]]) estas montrata en la metainformoj. Ĝi ne estas montrata, kiam `siteConfig.talkPage` estas `false`, aŭ ĉe artikoloj sen `stableId`. La etikedo varias laŭ la nombro de nesolvitaj eroj el `getTalkSummary()` en la [[Diskuta biblioteko]].
 - Komenta sekcio (la komponanto `Comments`) estas metata fine de la ĉefa teksto de vikipaĝoj. Kiam la provizanto estas `none` (la defaŭlto), nenio estas bildigata.

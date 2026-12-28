@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 673719d5-1c23-4123-869a-e1a76c8bb2f7
 ---
-`@components/Tabs.astro` / `@components/Tab.astro` はタブ表示のコンポーネントです。記事内記法は `@lib/directives.ts` の `remarkDirectives`、初期化は `@scripts/tabs.ts`、見た目は `@styles/tabs.css` が担当します。
+`@components/Tabs.astro` / `@components/Tab.astro` はタブ表示のコンポーネントです。記事内記法は `@lib/directives/index.ts` の `remarkDirectives`、初期化は `@scripts/tabs.ts`、見た目は `@styles/tabs.css` が担当します。
 
 ## 使い方
 ```astro

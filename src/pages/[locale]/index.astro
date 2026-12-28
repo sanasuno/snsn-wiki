@@ -9,7 +9,7 @@ import MainLayout from '@layouts/MainLayout.astro';
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
 import { getRecentPages } from '@lib/recent';
 import ListPageItem from '@layouts/ListPageItem.astro';
-import '@styles/listpage.css';
+import '@styles/list-page.css';
 
 export const getStaticPaths = () => {
     return locales.map((locale) => ({
@@ -38,7 +38,7 @@ const recentWikiPages = getRecentPages(uniqueWikiPages, 10, locale).map(({ page 
     { recentWikiPages.length > 0 && (
         <div class="home-page-recent">
             <h2>{t('homepage.recent', locale)}</h2>
-            <ul class="listpage-item-list">
+            <ul class="list-page-item-list">
                 {recentWikiPages.map((page) => (
                     <ListPageItem page={page} locale={locale} />
                 ))}

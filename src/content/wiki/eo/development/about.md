@@ -24,6 +24,7 @@ Mi konsideris ankaŭ Docusaurus kaj Astro Starlight, sed ne estis kontenta pri i
 - Plenteksta serĉo ([[Serĉpaĝo]]). La kliento legas konstru-tempan indekson JSON kaj povas serĉi en la teksto kaj eĉ en la enhavo de kodblokoj.
 - Sintaksa reliefigo por kodblokoj (duobla hela/malhela temo), plus montro de lingvonomo kaj kopibutono ([[Kodblokoj]]).
 - Bildoj en artikoloj pligrandigeblaj per klako (lightbox, kun antaŭa/sekva navigado kaj klavara subteno; [[Lightbox-skripto]]).
+- Artikola sintakso ([[Infobox]], [[Klavmontrado]], [[Regilbutonoj]], [[Artikola enpreno]], [[Ŝlosilvorta kolorigado]], [[Langetoj]], [[Kolumna aranĝo]]). Datumoj ŝargiĝas el JSON en `src/data/` ([[Datum-JSON-ŝargado]]). Por uzanta uzado, vidu la [[Uzogvido]].
 - Etikeda filtrado kaj ordigo en la paĝlisto ([[Paĝlisto]]).
 - Aŭtomata genero de OGP-bildoj ([[OGP-bildoj]]), reteja mapo kaj robots.txt.
 - Hela/malhela temo kaj respondema aranĝo (dimensioj administrataj per [[PostCSS]]-ĵetonoj).

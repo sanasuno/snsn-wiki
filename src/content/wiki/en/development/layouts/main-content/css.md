@@ -90,6 +90,6 @@ Main styles for body elements:
 - Images (`img`), divider lines (`hr`), tags (`.page-tags` / `.page-tag`).
 
 ## List pages
-- `.listpage-counter`: The item count display.
-- `.listpage-content` / `.listpage-section` / `.listpage-section-header` / `.listpage-section-title` / `.listpage-section-count`: The section structure of category and tag lists ([[Category page]] and [[Tag page]]).
-- `.listpage-item` and below: The styles for the [[List item]]. The title and tags are placed on the left and the date on the right.
+- `.list-page-counter`: The item count display.
+- `.list-page-content` / `.list-page-section` / `.list-page-section-header` / `.list-page-section-title` / `.list-page-section-count`: The section structure of category and tag lists ([[Category page]] and [[Tag page]]).
+- `.list-page-item` and below: The styles for the [[List item]]. The title and tags are placed on the left and the date on the right.

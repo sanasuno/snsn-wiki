@@ -18,7 +18,7 @@ stableId: 36340749-f60d-4c4a-9a33-770dedb12323
 - 代替リンクは全ロケールの検索ページです。サブパネルは表示しません（`showSubpanel={false}`、`type="list"`）。検索結果ページ自体は検索エンジンに載せないため `noindex={true}` を付け、サイトマップからも除外します（[[astro.config.ts]]）。
 
 ## 動作
-動作は [[検索スクリプト]] の `searchpage.ts` が担当します。URL の `?q=` / `?page=` を初期状態として検索し、入力やページ移動に合わせて結果と URL（History API）を更新します。インデックスは [[グラフAPI]] と同じ `api/` 配下の `/<locale>/api/search.json` から取得します。見た目は [[検索 CSS]] が担当します。
+動作は [[検索スクリプト]] の `search-page.ts` が担当します。URL の `?q=` / `?page=` を初期状態として検索し、入力やページ移動に合わせて結果と URL（History API）を更新します。インデックスは [[グラフAPI]] と同じ `api/` 配下の `/<locale>/api/search.json` から取得します。見た目は [[検索 CSS]] が担当します。
 
 ## 翻訳キー
 `search.resultsCountPaged`（複数ページのときの表示範囲の案内）/ `search.pagination` / `search.pagination.prev` / `search.pagination.next` / `search.pagination.page`

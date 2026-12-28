@@ -2,12 +2,13 @@
  * @i18n/eo.custom.ts
  * Esperanta kustoma traduka dosiero
  */
-import type { CustomKey } from "./keys.custom";
+import type { CustomKey } from './keys.custom';
 export const eoCustom = {
     // Retaj agordoj
     'site.title': 'snsn-wiki',
     'site.description': 'Persona sciobazo-retejo konstruita per Astro',
     
+    'category.guide': 'Uzogvido',
     'category.development': 'Programado',
     'category.development.css': 'CSS',
     'category.development.graph': 'Grafiko',

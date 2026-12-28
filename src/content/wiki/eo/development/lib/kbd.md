@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 0752b768-98b2-49d9-aee5-2734d5575ae4
 ---
-`@components/Kbd.astro` montras klavkombinaĵon. Analizado estas en `parseKeys` en `@lib/kbd.ts`, kaj la artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives.ts`. La stilado estas en `@styles/kbd.css` kaj validas ankaŭ por kruda HTML-`<kbd>`.
+`@components/Kbd.astro` montras klavkombinaĵon. Analizado estas en `parseKeys` en `@lib/kbd.ts`, kaj la artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives/index.ts`. La stilado estas en `@styles/kbd.css` kaj validas ankaŭ por kruda HTML-`<kbd>`.
 
 ## Uzado
 ```astro

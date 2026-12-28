@@ -9,11 +9,11 @@ stableId: f98d4fca-039e-49b6-9f41-f0b3f1195c52
 ---
 `@scripts/theme.ts` is the script that controls the behavior of the theme toggle button. It is called from the [[Main script]].
 
-## themeToggle()
+## setupThemeToggle()
 ```ts
-import { setLocalStorage } from "@scripts/localStorage";
+import { setLocalStorage } from "@scripts/local-storage";
 
-export function themeToggle() {
+export function setupThemeToggle() {
     const btn = document.getElementById('theme-toggle')
     if (!btn) return;
 

@@ -125,7 +125,7 @@ Butono por ŝalti la flankbreton estas metata.
 ```
 
 ### Flankbreta ŝaltskripto
-La konduton prizorgas `sidebarToggle()` en la [[Flankbreta skripto]]. Ĝi malfermas kaj fermas ĉe butona klako kaj ĝisdatigas `aria-expanded` kaj la piktogramon (`fa-bars` / `fa-xmark`), fermas ĉe ekstera klako, la klavo Escape kaj superado de la rompopunkto, kaj faras reciprokan ekskludadon kun la subpanelo (la evento `drawer:open`).
+La konduton prizorgas `setupSidebarToggle()` en la [[Flankbreta skripto]]. Ĝi malfermas kaj fermas ĉe butona klako kaj ĝisdatigas `aria-expanded` kaj la piktogramon (`fa-bars` / `fa-xmark`), fermas ĉe ekstera klako, la klavo Escape kaj superado de la rompopunkto, kaj faras reciprokan ekskludadon kun la subpanelo (la evento `drawer:open`).
 
 ## Ĉefpaĝa ligilo
 Ligilo al la ĉefpaĝo estas priskribata.
@@ -360,7 +360,7 @@ La komenca valoro de la temo preferas la temon konservitan de la uzanto (`localS
 - Ĉar ĝi funkcias antaŭ bildigo, neniu trembrilo (FOUC) okazas dum tema ŝanĝado.
 
 ### Tema regskripto
-La butonan konduton prizorgas `themeToggle()` en la [[Tema skripto]]. Ĉe klako ĝi ŝanĝas `data-theme` kaj konservas ĝin per `setLocalStorage()` el [[Loka konservado]].
+La butonan konduton prizorgas `setupThemeToggle()` en la [[Tema skripto]]. Ĉe klako ĝi ŝanĝas `data-theme` kaj konservas ĝin per `setLocalStorage()` el [[Loka konservado]].
 
 ## Lingvoŝanĝilo
 Kiam du aŭ pli da subtenataj lokaĵoj ekzistas, falmenuo por ŝanĝi la lingvon estas instalata. Ĝi malfermiĝas kaj fermiĝas per elemento `<details>`, kaj rektaj ligiloj al ĉiu lingvo estas listigitaj.
@@ -467,4 +467,4 @@ const showLanguageSwitcher: boolean = locales.length > 1;
 ```
 
 ### Lingvoŝanĝa skripto
-La konduton prizorgas `languageSwitch()` en la [[Lingvoŝanĝa skripto]]. Klako de lingva ligilo konservas la elektitan lokaĵon en localStorage, kaj klako ekster la menuo aŭ premado de la klavo Escape fermas la menuon (ĉe Escape, fokuso revenas al `summary`). La navigado mem estas ordinara ligila navigado.
+La konduton prizorgas `setupLanguageSwitch()` en la [[Lingvoŝanĝa skripto]]. Klako de lingva ligilo konservas la elektitan lokaĵon en localStorage, kaj klako ekster la menuo aŭ premado de la klavo Escape fermas la menuon (ĉe Escape, fokuso revenas al `summary`). La navigado mem estas ordinara ligila navigado.

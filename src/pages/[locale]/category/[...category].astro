@@ -9,7 +9,7 @@ import { getPublishedWikiPages, getUniquePagesByLocale, getCategoryId } from '@l
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
 import { t, locales, type Locale } from '@lib/i18n';
-import '@styles/listpage.css';
+import '@styles/list-page.css';
 
 export async function getStaticPaths() {
     const pages = await getPublishedWikiPages();
@@ -78,8 +78,8 @@ const alternateLinks = locales.map((loc) => ({
 }))
 ---
 <MainLayout
-    title={category === '' ? t('categorypage.title', locale) : translateCategory(category, locale)}
-    description={t('categorypage.description', locale)}
+    title={category === '' ? t('category-page.title', locale) : translateCategory(category, locale)}
+    description={t('category-page.description', locale)}
     locale={locale}
     alternateLinks={alternateLinks}
     type="category"
@@ -87,24 +87,24 @@ const alternateLinks = locales.map((loc) => ({
     isSubpage={categoryArray.length > 0}
     showSubpanel={false}
 >
-    <div class="listpage-header">
-        <div class="listpage-counter">
+    <div class="list-page-header">
+        <div class="list-page-counter">
             {childCategoryPages.length} {t('count.categories', locale)} / {sortedPages.length} {t('count.pages', locale)}
         </div>
     </div>
-    <div class="listpage-content">
+    <div class="list-page-content">
         {childCategoryPages.length > 0 && (
-            <ul class="listpage-list">
+            <ul class="list-page-list">
                 {childCategoryPages.map((child) => (
-                    <li class="listpage-section">
-                        <div class="listpage-section-header">
-                            <a href={child.href} class="listpage-section-title">
+                    <li class="list-page-section">
+                        <div class="list-page-section-header">
+                            <a href={child.href} class="list-page-section-title">
                                 <h2>
                                     <i class="fas fa-folder" aria-hidden="true"></i> 
                                     {child.label}
                                 </h2>
                             </a>
-                            <div class="listpage-section-count">
+                            <div class="list-page-section-count">
                                 {child.pages.length} {t('count.pages', locale)}
                             </div>
                         </div>
@@ -113,13 +113,16 @@ const alternateLinks = locales.map((loc) => ({
             </ul>
         )}
         {directPages.length > 0 && (
-            <section class="listpage-section">
-                <div class="listpage-section-header">
-                    <div class="listpage-section-count">
+            <section class="list-page-section">
+                <div class="list-page-section-header">
+                    <div class="list-page-section-title">
+                        <h2>{t('category-page.direct-pages', locale)}</h2>
+                    </div>
+                    <div class="list-page-section-count">
                         {directPages.length} {t('count.pages', locale)}
                     </div>
                 </div>
-                <ul class="listpage-item-list">
+                <ul class="list-page-item-list">
                     {directPages.map((page) => <ListPageItem page={page} locale={locale} />)}
                 </ul>
             </section>

@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 673719d5-1c23-4123-869a-e1a76c8bb2f7
 ---
-`@components/Tabs.astro` / `@components/Tab.astro` are the tab components. The article syntax is handled by `remarkDirectives` in `@lib/directives.ts`, initialization by `@scripts/tabs.ts`, and styling by `@styles/tabs.css`.
+`@components/Tabs.astro` / `@components/Tab.astro` are the tab components. The article syntax is handled by `remarkDirectives` in `@lib/directives/index.ts`, initialization by `@scripts/tabs.ts`, and styling by `@styles/tabs.css`.
 
 ## Usage
 ```astro

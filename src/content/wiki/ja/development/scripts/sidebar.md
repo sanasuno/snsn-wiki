@@ -24,21 +24,21 @@ function setSidebarToggleBtnState(btn: HTMLButtonElement, isOpen: boolean) {
 ```
 - `aria-expanded` を同期し、アイコンを `fa-bars`（閉）と `fa-xmark`（開）で切り替えます。
 
-## sidebarToggle()
+## setupSidebarToggle()
 モバイル用ドロワーの開閉を制御する関数です。
 
 ```ts
-export function sidebarToggle() {
+export function setupSidebarToggle() {
     const sidebar = document.getElementById('sidebar');
     if (!sidebar) return;
-    const sidebarToggleBtn = document.getElementById('sidebar-toggle');
-    if (!(sidebarToggleBtn instanceof HTMLButtonElement)) return;
+    const setupSidebarToggleBtn = document.getElementById('sidebar-toggle');
+    if (!(setupSidebarToggleBtn instanceof HTMLButtonElement)) return;
 
-    if (sidebarToggleBtn.dataset.initialized === 'true') return;
-    sidebarToggleBtn.dataset.initialized = 'true';
+    if (setupSidebarToggleBtn.dataset.initialized === 'true') return;
+    setupSidebarToggleBtn.dataset.initialized = 'true';
 
     const initialOpen = sidebar.classList.contains('open');
-    setSidebarToggleBtnState(sidebarToggleBtn, initialOpen);
+    setSidebarToggleBtnState(setupSidebarToggleBtn, initialOpen);
     // ...
 }
 ```
@@ -47,11 +47,11 @@ export function sidebarToggle() {
 3. 初期状態（`open` クラスの有無）に合わせてボタンの状態を同期します。
 
 ```ts
-sidebarToggleBtn.addEventListener('click', (e) => {
+setupSidebarToggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     sidebar.classList.toggle('open');
     const isOpen = sidebar.classList.contains('open');
-    setSidebarToggleBtnState(sidebarToggleBtn, isOpen);
+    setSidebarToggleBtnState(setupSidebarToggleBtn, isOpen);
     if (isOpen) {
         document.dispatchEvent(new CustomEvent('drawer:open', { detail: 'sidebar' }));
     }
@@ -63,15 +63,15 @@ sidebarToggleBtn.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sidebar.classList.contains('open')) {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
-        sidebarToggleBtn.focus();
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
+        setupSidebarToggleBtn.focus();
     }
 });
 
 document.addEventListener('drawer:open', (e) => {
     if ((e as CustomEvent<string>).detail !== 'sidebar') {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
     }
 });
 
@@ -80,10 +80,10 @@ document.addEventListener('click', (e) => {
         e.target instanceof Element &&
         sidebar.classList.contains('open') &&
         !sidebar.contains(e.target) &&
-        !sidebarToggleBtn.contains(e.target)
+        !setupSidebarToggleBtn.contains(e.target)
     ) {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
     }
 });
 
@@ -91,7 +91,7 @@ const bp = getComputedStyle(document.documentElement).getPropertyValue('--mobile
 window.matchMedia(`(width <= ${bp})`).addEventListener('change', (e) => {
     if (!e.matches) {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
     }
 });
 ```
@@ -100,11 +100,11 @@ window.matchMedia(`(width <= ${bp})`).addEventListener('change', (e) => {
 3. サイドバー外・ボタン外のクリックで閉じます。
 4. 画面幅がブレークポイント（CSS 変数 `--mobile-breakpoint`、[[PostCSS]] のトークン由来）を超えたら閉じます。ドロワー表示自体は [[サイドバー CSS]] が担当します。
 
-## sidebarSections()
+## setupSidebarSections()
 サイドバーセクションの開閉を初期化する関数です。
 
 ```ts
-export function sidebarSections() {
+export function setupSidebarSections() {
     document.querySelectorAll<HTMLButtonElement>('.sidebar-section-title').forEach((btn) => {
         if (btn.dataset.initialized === 'true') return;
         btn.dataset.initialized = 'true';
@@ -125,11 +125,11 @@ export function sidebarSections() {
 1. 各セクション見出しボタンについて、二重初期化を防ぎながら初期化します。
 2. 見出しの次の要素（リンク一覧）の `collapsed` クラスで開閉し、`aria-expanded` を同期します。初期状態はサーバー側で決まります（[[サイドバー]]）。
 
-## revealCurrentLink()
+## setupRevealCurrentLink()
 現在のページリンクを表示領域内にスクロールする関数です。
 
 ```ts
-export function revealCurrentLink() {
+export function setupRevealCurrentLink() {
     const sidebar = document.getElementById('sidebar');
     const current = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!sidebar || !current) return;

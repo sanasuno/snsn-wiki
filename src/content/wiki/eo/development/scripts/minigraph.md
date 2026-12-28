@@ -25,27 +25,8 @@ const MIN_HIT = 12;
 - La nodradiuso estas 10 por la nuna paĝo kaj 7 alie.
 - Etikedoj pli longaj ol 16 signoj estas mallongigataj. Se estas pli ol 12 nodoj, etikedoj estas montrataj nur por la nuna paĝo kaj la ŝvebata nodo.
 
-## getNeighborhood()
-Funkcio, kiu konstruas subgrafikon el nur la nuna paĝo kaj ĝiaj apudaj paĝoj.
-
-```ts
-function getNeighborhood(data: GraphData, slug: string) {
-    const ids = new Set([slug]);
-    for (const { source, target } of data.links) {
-        if (source === slug) ids.add(target);
-        if (target === slug) ids.add(source);
-    }
-    // d3 が書き換えるのでコピーを渡す
-    const nodes: Node[] = data.nodes.filter((n) => ids.has(n.id)).map((n) => ({ ...n }));
-    const links: Link[] = data.links
-        .filter((l) => ids.has(l.source) && ids.has(l.target))
-        .map((l) => ({ ...l }));
-    return { nodes, links };
-}
-```
-1. Konstrui aron de ID-oj el la nuna slug kaj la nodoj konektitaj per eĝoj (ligilceloj kaj ligilfontoj).
-2. Konservi nur la nodojn en la aro kaj la eĝojn, kies ambaŭ finoj estas en la aro. Ĉar D3 reverkigas la objektojn, kopioj estas transdonataj.
-- La najbara JSON ([[Grafika API]]) estas eltranĉata same servilflanke, sed la sama prilaboro estas aplikata ankaŭ klientflanke.
+## Najbaraĵa eltirado
+La subgrafo de la nuna paĝo kaj ĝiaj najbaroj estas eltirata API-flanke (`getNeighborhood()` en `@graph/neighborhood.ts`). La kliento nur kopias ĝin per `copyGraphData()` el `@graph/render.ts` (ĉar D3 ŝanĝas la objektojn).
 
 ## renderMinigraph()
 La ĉefa desegna rutino. Ĝi ruliĝas, kiam la modulo estas ŝargata.
@@ -96,7 +77,7 @@ function draw() {
     // 辺 → ノードの順に描画する
 }
 ```
-1. La koloroj estas akirataj el [[graph.color.ts]]. La nuna paĝo uzas la koloron `nodeCurrent`, kaj la aliaj uzas `node`.
+1. La koloroj estas akirataj el [[graph/color.ts]]. La nuna paĝo uzas la koloron `nodeCurrent`, kaj la aliaj uzas `node`.
 2. Post transformado laŭ la aparata piksela proporcio kaj aplikado de la zomtransformo, eĝoj kaj nodoj estas desegnataj. La ŝvebata nodo estas desegnata laste, en la fronto, kun iom pli granda radiuso.
 3. Temaj ŝanĝoj estas detektataj per `MutationObserver` (la atributo `data-theme`) kaj ekigas redesegnadon.
 

@@ -10,35 +10,35 @@ stableId: d6adba26-798f-4602-83dc-0092b4cee195
 `@scripts/main.ts` は、メインレイアウトで読み込むスクリプトをまとめたファイルです。
 
 ```ts
-import { themeToggle } from '@scripts/theme';
-import { sidebarToggle, sidebarSections, revealCurrentLink } from '@scripts/sidebar';
-import { languageSwitch } from '@scripts/languageSwitch';
-import { setUpToc } from '@scripts/toc';
+import { setupThemeToggle } from '@scripts/theme';
+import { setupSidebarToggle, setupSidebarSections, setupRevealCurrentLink } from '@scripts/sidebar';
+import { languageSwitch } from '@scripts/language-switch';
+import { setupToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
-import { localizeFallbackLinks } from '@scripts/fallbackLinks';
-import { setupHeaderSearch } from '@scripts/headerSearch';
-import { setupCodeBlockCopy } from '@scripts/codeBlock';
+import { setupFallbackLinks } from '@scripts/fallback-links';
+import { setupHeaderSearch } from '@scripts/header-search';
+import { setupCodeBlockCopy } from '@scripts/code-block';
 import { setupLightbox } from '@scripts/lightbox';
 
-themeToggle();
-sidebarToggle();
-sidebarSections();
-revealCurrentLink();
-languageSwitch();
-setUpToc();
+setupThemeToggle();
+setupSidebarToggle();
+setupSidebarSections();
+setupRevealCurrentLink();
+setupLanguageSwitch();
+setupToc();
 setupSubpanelDrawer();
-localizeFallbackLinks();
+setupFallbackLinks();
 setupHeaderSearch();
 setupCodeBlockCopy();
 setupLightbox();
 ```
 
-- `themeToggle()` : テーマ切り替え（[[テーマスクリプト]]）
-- `sidebarToggle()` / `sidebarSections()` / `revealCurrentLink()` : サイドバー操作（[[サイドバースクリプト]]）
-- `languageSwitch()` : 言語切り替え（[[言語切り替えスクリプト]]）
-- `setUpToc()` : 目次の現在位置ハイライト（[[目次スクリプト]]）
+- `setupThemeToggle()` : テーマ切り替え（[[テーマスクリプト]]）
+- `setupSidebarToggle()` / `setupSidebarSections()` / `setupRevealCurrentLink()` : サイドバー操作（[[サイドバースクリプト]]）
+- `setupLanguageSwitch()` : 言語切り替え（[[言語切り替えスクリプト]]）
+- `setupToc()` : 目次の現在位置ハイライト（[[目次スクリプト]]）
 - `setupSubpanelDrawer()` : サブパネルのドロワー（[[サブパネルスクリプト]]）
-- `localizeFallbackLinks()` : フォールバック表示時のリンク書き換え（[[フォールバックリンクスクリプト]]）
+- `setupFallbackLinks()` : フォールバック表示時のリンク書き換え（[[フォールバックリンクスクリプト]]）
 - `setupHeaderSearch()` : ヘッダー検索欄のドロップダウン（[[検索スクリプト]]）
 - `setupCodeBlockCopy()` : コードブロックのコピーボタン有効化（[[コードブロック]]）
 - `setupLightbox()` : 記事内画像の拡大表示（[[lightboxスクリプト]]）

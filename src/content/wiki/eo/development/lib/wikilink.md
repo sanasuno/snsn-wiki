@@ -56,7 +56,7 @@ function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs:
 3. Se la reala vojo ne ekzistas, ĝi estas rezoluta el la dosiernomo, titolo aŭ kromnomo per <code>[[slug.ts#resolveSlug|resolveSlug()]]</code>.
 
 ## extractWikiLinks()
-Funkcio, kiu redonas, sen duoblaĵoj, la slug-ojn (sen lokaĵo) de ekzistantaj paĝoj, al kiuj vikiligiloj en la teksto montras. Ĝi estas uzata en la genero de grafikaj datumoj ([[graph.data.ts]]).
+Funkcio, kiu redonas, sen duoblaĵoj, la slug-ojn (sen lokaĵo) de ekzistantaj paĝoj, al kiuj vikiligiloj en la teksto montras. Ĝi estas uzata en la genero de grafikaj datumoj ([[graph/data.ts]]).
 
 ```ts
 export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): string[] {

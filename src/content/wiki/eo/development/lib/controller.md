@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 24cdbfe7-70d2-4bdb-b977-314d53db1ccf
 ---
-`@components/ControllerButton.astro` montras regilbutonon. Difinoj kaj eniga normaligo estas en `@lib/controller.ts`, kaj la artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives.ts`. La stilado estas en `@styles/controller.css`.
+`@components/ControllerButton.astro` montras regilbutonon. Difinoj kaj eniga normaligo estas en `@lib/controller.ts`, kaj la artikola sintakso estas pritraktata de `remarkDirectives` en `@lib/directives/index.ts`. La stilado estas en `@styles/controller.css`.
 
 ## Uzado
 ```astro

@@ -2,25 +2,25 @@
  * @scripts/main.ts
  * メインスクリプト
  */
-import { themeToggle } from '@scripts/theme';
-import { sidebarToggle, sidebarSections, revealCurrentLink } from '@scripts/sidebar';
-import { languageSwitch } from '@scripts/languageSwitch';
-import { setUpToc } from '@scripts/toc';
+import { setupThemeToggle } from '@scripts/theme';
+import { setupSidebarToggle, setupSidebarSections, setupRevealCurrentLink } from '@scripts/sidebar';
+import { setupLanguageSwitch } from '@scripts/language-switch';
+import { setupToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
-import { localizeFallbackLinks } from '@scripts/fallbackLinks';
-import { setupHeaderSearch } from '@scripts/headerSearch';
-import { setupCodeBlockCopy } from '@scripts/codeBlock';
+import { setupFallbackLinks } from '@scripts/fallback-links';
+import { setupHeaderSearch } from '@scripts/header-search';
+import { setupCodeBlockCopy } from '@scripts/code-block';
 import { setupLightbox } from '@scripts/lightbox';
 import { setupTabs } from '@scripts/tabs';
 
-themeToggle();
-sidebarToggle();
-sidebarSections();
-revealCurrentLink();
-languageSwitch();
-setUpToc();
+setupThemeToggle();
+setupSidebarToggle();
+setupSidebarSections();
+setupRevealCurrentLink();
+setupLanguageSwitch();
+setupToc();
 setupSubpanelDrawer();
-localizeFallbackLinks();
+setupFallbackLinks();
 setupHeaderSearch();
 setupCodeBlockCopy();
 setupLightbox();

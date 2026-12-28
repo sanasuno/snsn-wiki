@@ -90,7 +90,7 @@ const parentHref = type === 'wiki'
 const parentLabel = type === 'wiki'
     ? parentPage?.data.title
     : type === 'category'
-        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('categorypage.title', locale)
+        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('category-page.title', locale)
         : type === 'tag'
             ? t('tagpage.title', locale)
             : '';
@@ -114,6 +114,6 @@ const parentLabel = type === 'wiki'
 - タイトルは `h1` で表示します。フォールバック表示では `lang` 属性に実際の記事のロケール（`fallbackLocale`）を設定します。
 - メタ情報は、ウィキページではカテゴリ（カテゴリページへのリンク、未分類の場合は「未分類」表示）、作成日（`fa-calendar-plus`）と更新日（`fa-clock-rotate-left`）を表示します。日付は <code>[[date.ts#formatDate|formatDate()]]</code> で整形します。
 - 直下のサブページがある場合は、タイトルの下にサブページへのリンク一覧を表示します（[[pages.ts]] の `getSubpages()`、order → タイトル順）。
-- 本文は `<slot />` で受け取ります。トップ・カテゴリ・タグ・ページ一覧では `listpage-body`、それ以外は `article-content` クラスを付けます。本文の末尾にはタグ（`#タグ名` 形式のリンク）を表示します。
+- 本文は `<slot />` で受け取ります。トップ・カテゴリ・タグ・ページ一覧では `list-page-body`、それ以外は `article-content` クラスを付けます。本文の末尾にはタグ（`#タグ名` 形式のリンク）を表示します。
 - ウィキページでは、メタ情報にトークページ（編集議論、[[トークページ]]）へのリンクを表示します。`siteConfig.talkPage` が `false` の場合と、`stableId` の無い記事では表示しません。ラベルは [[トークライブラリ]] の `getTalkSummary()` で未解決件数を出し分けます。
 - ウィキページの本文末尾にはコメント欄（`Comments` コンポーネント）を置きます。provider が `none`（既定）のときは何も描画されません。

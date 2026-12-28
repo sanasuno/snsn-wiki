@@ -7,7 +7,7 @@ date: 2026-12-07
 updated: 2026-12-17
 stableId: 8fbd3dde-f09f-4a51-921a-ea715fd2344a
 ---
-グラフデータと検索インデックスは、ビルド時に生成される静的 JSON として配信されます。データの生成は [[graph.data.ts]] が担当し、レスポンス形式は [[graph.types.ts]] の `GraphData`（`nodes` と `links`）です。
+グラフデータと検索インデックスは、ビルド時に生成される静的 JSON として配信されます。データの生成は [[graph/data.ts]] が担当し、レスポンス形式は [[graph/types.ts]] の `GraphData`（`nodes` と `links`）です。
 
 ## 全体グラフ
 `./src/pages/[locale]/api/graph.json.ts` は、ロケール全体のグラフデータを返します。[[グラフページ]] が使用します。
@@ -26,7 +26,7 @@ export const GET: APIRoute = async ({ params }) => {
 };
 ```
 1. ロケールごとに1ファイルを生成します。
-2. `GET` はロケールを検証し、<code>[[graph.data.ts#getGraphData|getGraphData()]]</code> の結果を JSON で返します。
+2. `GET` はロケールを検証し、<code>[[graph/data.ts#getGraphData|getGraphData()]]</code> の結果を JSON で返します。
 
 ## 近傍グラフ
 `./src/pages/[locale]/api/graph/[...slug].json.ts` は、指定ページとその隣接ページ（リンク先・被リンク元）だけのグラフデータを返します。[[ミニグラフ]] が使用します。
@@ -79,9 +79,9 @@ export const getStaticPaths = () => {
 
 export const GET: APIRoute = async ({ params }) => {
     const { locale } = params as { locale: Locale };
-    const index = await buildIndex(locale);
+    const index = await buildSearchIndex(locale);
     return new Response(JSON.stringify(index, null, 0), { headers: { 'Content-Type': 'application/json' } });
 }
 ```
 1. ロケールごとに1ファイルを生成します。パラメータは `getStaticPaths()` が生成するため、ロケールの検証は行いません。
-2. 中身は [[search.ts]] の DTO（`SearchEntry`）の配列で、構築は [[検索ライブラリ]] の `buildIndex()` が担当します。本文全文とコードブロックの中身を含みます。
+2. 中身は [[search.ts]] の DTO（`SearchEntry`）の配列で、構築は [[検索ライブラリ]] の `buildSearchIndex()` が担当します。本文全文とコードブロックの中身を含みます。

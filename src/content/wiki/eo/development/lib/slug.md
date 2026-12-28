@@ -147,7 +147,7 @@ function listWikiFiles(dir: string, prefix=''): string[] {
 ```
 
 ## buildCache()
-Funkcio, kiu akiras la kaŝmemoron de la slug-mapo. Ĝi estas uzata en vikiligila transformo ([[wikilink.ts]]), la filtrilo de la retejmapo ([[astro.config.ts]]) kaj la genero de grafikaj datumoj ([[graph.data.ts]]).
+Funkcio, kiu akiras la kaŝmemoron de la slug-mapo. Ĝi estas uzata en vikiligila transformo ([[wikilink.ts]]), la filtrilo de la retejmapo ([[astro.config.ts]]) kaj la genero de grafikaj datumoj ([[graph/data.ts]]).
 
 ```ts
 export function buildCache(): SlugMapCache {

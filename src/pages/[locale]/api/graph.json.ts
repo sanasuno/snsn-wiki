@@ -4,7 +4,7 @@
  */
 import type { APIRoute } from 'astro';
 import { locales, isLocale } from '@lib/i18n';
-import { getGraphData } from '@graph/graph.data';
+import { getGraphData } from '@graph/data';
 
 export const getStaticPaths = () => locales.map((locale) => ({ params: { locale } }));
 

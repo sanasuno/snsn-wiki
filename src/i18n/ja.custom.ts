@@ -2,12 +2,13 @@
  * @i18n/ja.custom.ts
  * 日本語カスタム翻訳ファイル
  */
-import type { CustomKey } from "./keys.custom";
+import type { CustomKey } from './keys.custom';
 export const jaCustom = {
     // サイト設定
     'site.title': 'snsn-wiki',
     'site.description': 'Astro製個人用ナレッジベースサイト',
 
+    'category.guide': '利用ガイド',
     'category.development': '開発',
     'category.development.css': 'CSS',
     'category.development.graph': 'グラフ',

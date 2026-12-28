@@ -2,13 +2,13 @@
 title: Paĝordiga skripto
 description: Disvolvigaj notoj pri la ordiga skripto de la paĝlisto.
 order: 12
-aliases: [pageSort.ts]
+aliases: [page-sort.ts]
 tags: [Listoj]
 date: 2026-12-17
 updated: 2026-12-17
 stableId: 02cf2f1f-4ea7-4959-a878-d548eb76b1d6
 ---
-`@scripts/pageSort.ts` estas la skripto respondeca pri ordigado de la [[Paĝlisto]]. Ĝi estas ŝargata el la [[Paĝlisto]].
+`@scripts/page-sort.ts` estas la skripto respondeca pri ordigado de la [[Paĝlisto]]. Ĝi estas ŝargata el la [[Paĝlisto]].
 
 ## setupPageSort()
 - Faras nenion sur paĝoj sen la ordiga interfaco (`#page-sort`, `#page-sort-key`, `#sort-order`) kaj la listo (`#page-list`).

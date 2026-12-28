@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 7dec33e7-f2b9-4e63-bbaf-210ee3468b25
 ---
-`@components/Columns.astro` / `@components/Col.astro` are the column layout components. The article syntax is handled by `remarkDirectives` in `@lib/directives.ts`, and styling by `@styles/columns.css`.
+`@components/Columns.astro` / `@components/Col.astro` are the column layout components. The article syntax is handled by `remarkDirectives` in `@lib/directives/index.ts`, and styling by `@styles/columns.css`.
 
 ## Usage
 ```astro

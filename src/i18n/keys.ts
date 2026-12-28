@@ -106,9 +106,9 @@ export const structuralKeys = [
     'count.categories',
     'count.tags',
 
-    'categorypage.title',
-    'categorypage.description',
-    'categorypage.directpages',
+    'category-page.title',
+    'category-page.description',
+    'category-page.direct-pages',
 
     'tagpage.title',
     'tagpage.description',

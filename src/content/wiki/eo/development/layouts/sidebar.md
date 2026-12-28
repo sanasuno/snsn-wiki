@@ -221,6 +221,6 @@ if (autoAddUnknownCategories) {
 
 ## Skripto por flankbreta funkciigo
 Malfermadon/fermadon, faldadon kaj rulumadon al la nuna paĝo prizorgas la [[Flankbreta skripto]] (`@scripts/sidebar.ts`) (vokata el la [[Ĉefa skripto]]).
-- `sidebarToggle()`: Malfermas kaj fermas la poŝtelefonan tirkeston. Faras reciprokan ekskludadon kun la subpanelo per la evento `drawer:open` ([[Kaplinio]]).
-- `sidebarSections()`: Ŝaltas faldadon per la sekciaj rubrikbutonoj kaj sinkronigas `aria-expanded`.
-- `revealCurrentLink()`: Kiam la ligilo de la nuna paĝo estas ekster la videbla areo, rulumas la flankbreton por montri ĝin centre.
+- `setupSidebarToggle()`: Malfermas kaj fermas la poŝtelefonan tirkeston. Faras reciprokan ekskludadon kun la subpanelo per la evento `drawer:open` ([[Kaplinio]]).
+- `setupSidebarSections()`: Ŝaltas faldadon per la sekciaj rubrikbutonoj kaj sinkronigas `aria-expanded`.
+- `setupRevealCurrentLink()`: Kiam la ligilo de la nuna paĝo estas ekster la videbla areo, rulumas la flankbreton por montri ĝin centre.

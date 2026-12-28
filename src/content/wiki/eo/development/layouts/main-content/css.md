@@ -90,6 +90,6 @@ stableId: 18db1fb8-9e8b-4f3a-859f-e6294f86147a
 - Bildoj (`img`), disigaj linioj (`hr`), etikedoj (`.page-tags` / `.page-tag`).
 
 ## Listpaĝoj
-- `.listpage-counter`: La montro de eronombro.
-- `.listpage-content` / `.listpage-section` / `.listpage-section-header` / `.listpage-section-title` / `.listpage-section-count`: La sekcia strukturo de kategoriaj kaj etikedaj listoj ([[Kategoria paĝo]] kaj [[Etikeda paĝo]]).
-- `.listpage-item` kaj sube: La stiloj por la [[Listero]]. La titolo kaj etikedoj estas metataj maldekstre kaj la dato dekstre.
+- `.list-page-counter`: La montro de eronombro.
+- `.list-page-content` / `.list-page-section` / `.list-page-section-header` / `.list-page-section-title` / `.list-page-section-count`: La sekcia strukturo de kategoriaj kaj etikedaj listoj ([[Kategoria paĝo]] kaj [[Etikeda paĝo]]).
+- `.list-page-item` kaj sube: La stiloj por la [[Listero]]. La titolo kaj etikedoj estas metataj maldekstre kaj la dato dekstre.

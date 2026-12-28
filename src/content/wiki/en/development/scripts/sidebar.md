@@ -24,21 +24,21 @@ function setSidebarToggleBtnState(btn: HTMLButtonElement, isOpen: boolean) {
 ```
 - Synchronizes `aria-expanded` and switches the icon between `fa-bars` (closed) and `fa-xmark` (open).
 
-## sidebarToggle()
+## setupSidebarToggle()
 A function that controls opening and closing the mobile drawer.
 
 ```ts
-export function sidebarToggle() {
+export function setupSidebarToggle() {
     const sidebar = document.getElementById('sidebar');
     if (!sidebar) return;
-    const sidebarToggleBtn = document.getElementById('sidebar-toggle');
-    if (!(sidebarToggleBtn instanceof HTMLButtonElement)) return;
+    const setupSidebarToggleBtn = document.getElementById('sidebar-toggle');
+    if (!(setupSidebarToggleBtn instanceof HTMLButtonElement)) return;
 
-    if (sidebarToggleBtn.dataset.initialized === 'true') return;
-    sidebarToggleBtn.dataset.initialized = 'true';
+    if (setupSidebarToggleBtn.dataset.initialized === 'true') return;
+    setupSidebarToggleBtn.dataset.initialized = 'true';
 
     const initialOpen = sidebar.classList.contains('open');
-    setSidebarToggleBtnState(sidebarToggleBtn, initialOpen);
+    setSidebarToggleBtnState(setupSidebarToggleBtn, initialOpen);
     // ...
 }
 ```
@@ -47,11 +47,11 @@ export function sidebarToggle() {
 3. Synchronizes the button state with the initial state (whether the `open` class is present).
 
 ```ts
-sidebarToggleBtn.addEventListener('click', (e) => {
+setupSidebarToggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     sidebar.classList.toggle('open');
     const isOpen = sidebar.classList.contains('open');
-    setSidebarToggleBtnState(sidebarToggleBtn, isOpen);
+    setSidebarToggleBtnState(setupSidebarToggleBtn, isOpen);
     if (isOpen) {
         document.dispatchEvent(new CustomEvent('drawer:open', { detail: 'sidebar' }));
     }
@@ -63,15 +63,15 @@ sidebarToggleBtn.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sidebar.classList.contains('open')) {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
-        sidebarToggleBtn.focus();
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
+        setupSidebarToggleBtn.focus();
     }
 });
 
 document.addEventListener('drawer:open', (e) => {
     if ((e as CustomEvent<string>).detail !== 'sidebar') {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
     }
 });
 
@@ -80,10 +80,10 @@ document.addEventListener('click', (e) => {
         e.target instanceof Element &&
         sidebar.classList.contains('open') &&
         !sidebar.contains(e.target) &&
-        !sidebarToggleBtn.contains(e.target)
+        !setupSidebarToggleBtn.contains(e.target)
     ) {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
     }
 });
 
@@ -91,7 +91,7 @@ const bp = getComputedStyle(document.documentElement).getPropertyValue('--mobile
 window.matchMedia(`(width <= ${bp})`).addEventListener('change', (e) => {
     if (!e.matches) {
         sidebar.classList.remove('open');
-        setSidebarToggleBtnState(sidebarToggleBtn, false);
+        setSidebarToggleBtnState(setupSidebarToggleBtn, false);
     }
 });
 ```
@@ -100,11 +100,11 @@ window.matchMedia(`(width <= ${bp})`).addEventListener('change', (e) => {
 3. Closes on a click outside the sidebar and outside the button.
 4. Closes when the screen width exceeds the breakpoint (the CSS variable `--mobile-breakpoint`, derived from a [[PostCSS]] token). The drawer display itself is handled by [[Sidebar CSS]].
 
-## sidebarSections()
+## setupSidebarSections()
 A function that initializes opening and closing of sidebar sections.
 
 ```ts
-export function sidebarSections() {
+export function setupSidebarSections() {
     document.querySelectorAll<HTMLButtonElement>('.sidebar-section-title').forEach((btn) => {
         if (btn.dataset.initialized === 'true') return;
         btn.dataset.initialized = 'true';
@@ -125,11 +125,11 @@ export function sidebarSections() {
 1. Initializes each section heading button while preventing double initialization.
 2. Opens and closes via the `collapsed` class of the element after the heading (the link list), synchronizing `aria-expanded`. The initial state is decided on the server side ([[Sidebar]]).
 
-## revealCurrentLink()
+## setupRevealCurrentLink()
 A function that scrolls the current page link into the visible area.
 
 ```ts
-export function revealCurrentLink() {
+export function setupRevealCurrentLink() {
     const sidebar = document.getElementById('sidebar');
     const current = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!sidebar || !current) return;

@@ -2,18 +2,18 @@
 title: Language switch script
 description: Development notes on the language switch script.
 order: 4
-aliases: [languageSwitch.ts]
+aliases: [language-switch.ts]
 tags: [Internationalization]
 date: 2026-12-07
 stableId: e47a5074-348a-49c5-81e5-c4084cdba55b
 ---
-`@scripts/languageSwitch.ts` is a script that controls the language switch dropdown ([[Header]]). It is called from [[Main script]].
+`@scripts/language-switch.ts` is a script that controls the language switch dropdown ([[Header]]). It is called from [[Main script]].
 
-## languageSwitch()
+## setupLanguageSwitch()
 ```ts
-import { setLocalStorage } from '@scripts/localStorage';
+import { setLocalStorage } from '@scripts/local-storage';
 
-export function languageSwitch(): void {
+export function setupLanguageSwitch(): void {
     const menu = document.querySelector<HTMLDetailsElement>('.language-switcher');
     if (!menu || menu.dataset.initialized === 'true') return;
     menu.dataset.initialized = 'true';

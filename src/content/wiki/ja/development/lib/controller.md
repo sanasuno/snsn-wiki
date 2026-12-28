@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 24cdbfe7-70d2-4bdb-b977-314d53db1ccf
 ---
-`@components/ControllerButton.astro` はコントローラーボタンを表示するコンポーネントです。定義と入力正規化は `@lib/controller.ts`、記事内記法は `@lib/directives.ts` の `remarkDirectives` が担当します。見た目は `@styles/controller.css` です。
+`@components/ControllerButton.astro` はコントローラーボタンを表示するコンポーネントです。定義と入力正規化は `@lib/controller.ts`、記事内記法は `@lib/directives/index.ts` の `remarkDirectives` が担当します。見た目は `@styles/controller.css` です。
 
 ## 使い方
 ```astro

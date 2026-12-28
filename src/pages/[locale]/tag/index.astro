@@ -8,8 +8,7 @@ import { getTagUrl, getLocalePathUrl } from '@lib/path';
 import { getTagMap } from '@lib/tags';
 import { getPublishedWikiPages } from '@lib/pages';
 import MainLayout from '@layouts/MainLayout.astro';
-import ListPageItem from '@layouts/ListPageItem.astro';
-import '@styles/listpage.css';
+import '@styles/list-page.css';
 
 export const getStaticPaths = () => {
     return locales.map((locale) => ({
@@ -37,21 +36,21 @@ const alternateLinks = locales.map((loc) => ({
     showSubpanel={false}
     alternateLinks={alternateLinks}
 >
-    <div class="listpage-header">
-        <div class="listpage-counter">
+    <div class="list-page-header">
+        <div class="list-page-counter">
             {tagMap.size} {t('count.tags', locale)}
         </div>
     </div>
-    <div class="listpage-content">
-        <ul class="listpage-list">
+    <div class="list-page-content">
+        <ul class="list-page-list">
             {sortedTags.map(([tag, pages]) => {
                 return (
-                    <li class="listpage-section">
-                        <div class="listpage-section-header">
-                            <a href={getTagUrl(locale, tag)} class="listpage-section-title">
+                    <li class="list-page-section">
+                        <div class="list-page-section-header">
+                            <a href={getTagUrl(locale, tag)} class="list-page-section-title">
                                 <h2>#{tag}</h2>
                             </a>
-                            <div class="listpage-section-count">
+                            <div class="list-page-section-count">
                                 {pages.length} {t('count.pages', locale)}
                             </div>
                         </div>

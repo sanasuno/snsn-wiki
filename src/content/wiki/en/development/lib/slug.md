@@ -147,7 +147,7 @@ function listWikiFiles(dir: string, prefix=''): string[] {
 ```
 
 ## buildCache()
-A function that obtains the slug map cache. It is used in wikilink conversion ([[wikilink.ts]]), the sitemap filter ([[astro.config.ts]]), and graph data generation ([[graph.data.ts]]).
+A function that obtains the slug map cache. It is used in wikilink conversion ([[wikilink.ts]]), the sitemap filter ([[astro.config.ts]]), and graph data generation ([[graph/data.ts]]).
 
 ```ts
 export function buildCache(): SlugMapCache {

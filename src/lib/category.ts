@@ -7,23 +7,23 @@ import { slugify } from '@lib/slug-core';
 
 /**
  * ページIDからカテゴリ配列を取得する関数
- * @param pageId ページID
- * @param isSubpage サブページかどうか
+ * サブページは先に @lib/pages の getCategoryId で親ページのIDに解決すること
+ * （カテゴリ導出はこの経路に一本化する）。
+ * @param pageId ページID（サブページは解決済みの親ページID）
  * @returns カテゴリ配列
  */
-export function getCategoryArray(pageId: string, isSubpage: boolean = false): string[] {
-    const parts = pageId.split('/').slice(1, isSubpage ? -2 : -1).map(slugify);
+export function getCategoryArray(pageId: string): string[] {
+    const parts = pageId.split('/').slice(1, -1).map(slugify);
     return parts.map((_, i) => parts.slice(0, i + 1).join('/'));
 }
 
 /**
  * ページIDからカテゴリ文字列を取得する関数
- * @param pageId ページID
- * @param isSubpage サブページかどうか
+ * @param pageId ページID（サブページは解決済みの親ページID）
  * @returns カテゴリ文字列
  */
-export function getCategory(pageId: string, isSubpage: boolean = false): string {
-    return getCategoryArray(pageId, isSubpage).at(-1) ?? '';
+export function getCategory(pageId: string): string {
+    return getCategoryArray(pageId).at(-1) ?? '';
 }
 
 /**
@@ -40,13 +40,12 @@ export function translateCategory(category: string, locale: Locale): string {
 
 /**
  * ページIDから翻訳されたカテゴリ名を取得する関数
- * @param pageId ページID
+ * @param pageId ページID（サブページは解決済みの親ページID）
  * @param locale ロケール
- * @param isSubpage サブページかどうか
  * @returns 翻訳されたカテゴリ名
  */
-export function getTranslatedCategory(pageId: string, locale: Locale, isSubpage: boolean = false ): string {
-    const category = getCategory(pageId, isSubpage);
+export function getTranslatedCategory(pageId: string, locale: Locale): string {
+    const category = getCategory(pageId);
     return translateCategory(category, locale);
 }
 

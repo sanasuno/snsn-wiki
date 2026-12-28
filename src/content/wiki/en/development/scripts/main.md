@@ -10,35 +10,35 @@ stableId: d6adba26-798f-4602-83dc-0092b4cee195
 `@scripts/main.ts` is a file that bundles the scripts loaded by the main layout.
 
 ```ts
-import { themeToggle } from '@scripts/theme';
-import { sidebarToggle, sidebarSections, revealCurrentLink } from '@scripts/sidebar';
-import { languageSwitch } from '@scripts/languageSwitch';
-import { setUpToc } from '@scripts/toc';
+import { setupThemeToggle } from '@scripts/theme';
+import { setupSidebarToggle, setupSidebarSections, setupRevealCurrentLink } from '@scripts/sidebar';
+import { languageSwitch } from '@scripts/language-switch';
+import { setupToc } from '@scripts/toc';
 import { setupSubpanelDrawer } from '@scripts/subpanel';
-import { localizeFallbackLinks } from '@scripts/fallbackLinks';
-import { setupHeaderSearch } from '@scripts/headerSearch';
-import { setupCodeBlockCopy } from '@scripts/codeBlock';
+import { setupFallbackLinks } from '@scripts/fallback-links';
+import { setupHeaderSearch } from '@scripts/header-search';
+import { setupCodeBlockCopy } from '@scripts/code-block';
 import { setupLightbox } from '@scripts/lightbox';
 
-themeToggle();
-sidebarToggle();
-sidebarSections();
-revealCurrentLink();
-languageSwitch();
-setUpToc();
+setupThemeToggle();
+setupSidebarToggle();
+setupSidebarSections();
+setupRevealCurrentLink();
+setupLanguageSwitch();
+setupToc();
 setupSubpanelDrawer();
-localizeFallbackLinks();
+setupFallbackLinks();
 setupHeaderSearch();
 setupCodeBlockCopy();
 setupLightbox();
 ```
 
-- `themeToggle()` : Theme switching ([[Theme script]])
-- `sidebarToggle()` / `sidebarSections()` / `revealCurrentLink()` : Sidebar operations ([[Sidebar script]])
-- `languageSwitch()` : Language switching ([[Language switch script]])
-- `setUpToc()` : Table of contents current-position highlighting ([[Table of contents script]])
+- `setupThemeToggle()` : Theme switching ([[Theme script]])
+- `setupSidebarToggle()` / `setupSidebarSections()` / `setupRevealCurrentLink()` : Sidebar operations ([[Sidebar script]])
+- `setupLanguageSwitch()` : Language switching ([[Language switch script]])
+- `setupToc()` : Table of contents current-position highlighting ([[Table of contents script]])
 - `setupSubpanelDrawer()` : Subpanel drawer ([[Subpanel script]])
-- `localizeFallbackLinks()` : Link rewriting in fallback views ([[Fallback link script]])
+- `setupFallbackLinks()` : Link rewriting in fallback views ([[Fallback link script]])
 - `setupHeaderSearch()` : Header search box dropdown ([[Search scripts]])
 - `setupCodeBlockCopy()` : Enabling code block copy buttons ([[Code blocks]])
 - `setupLightbox()` : Enlarging images in articles ([[Lightbox script]])

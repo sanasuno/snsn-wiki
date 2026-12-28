@@ -29,7 +29,7 @@
     transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
 .tab-btn:hover,
-.tab-btn.active {
+.tab-btn.is-active {
     color: var(--color-accent);
     border-bottom-color: var(--color-accent);
     background-color: var(--color-bg);
@@ -46,7 +46,7 @@
 .tabs-ready > .tab-panel {
     display: none;
 }
-.tabs-ready > .tab-panel.active {
+.tabs-ready > .tab-panel.is-active {
     display: block;
 }
 

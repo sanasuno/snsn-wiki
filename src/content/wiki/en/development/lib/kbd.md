@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 0752b768-98b2-49d9-aee5-2734d5575ae4
 ---
-`@components/Kbd.astro` displays a key combination. Parsing lives in `parseKeys` in `@lib/kbd.ts`, and the article syntax is handled by `remarkDirectives` in `@lib/directives.ts`. Styling is in `@styles/kbd.css` and also applies to raw HTML `<kbd>`.
+`@components/Kbd.astro` displays a key combination. Parsing lives in `parseKeys` in `@lib/kbd.ts`, and the article syntax is handled by `remarkDirectives` in `@lib/directives/index.ts`. Styling is in `@styles/kbd.css` and also applies to raw HTML `<kbd>`.
 
 ## Usage
 ```astro

@@ -90,7 +90,7 @@ const parentHref = type === 'wiki'
 const parentLabel = type === 'wiki'
     ? parentPage?.data.title
     : type === 'category'
-        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('categorypage.title', locale)
+        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('category-page.title', locale)
         : type === 'tag'
             ? t('tagpage.title', locale)
             : '';
@@ -114,6 +114,6 @@ const parentLabel = type === 'wiki'
 - The title is shown as an `h1`. In a fallback display, the actual article locale (`fallbackLocale`) is set in the `lang` attribute.
 - The meta information shows, for wiki pages, the category (a link to the category page, or an "uncategorized" display when uncategorized), the creation date (`fa-calendar-plus`), and the updated date (`fa-clock-rotate-left`). Dates are formatted with <code>[[date.ts#formatDate|formatDate()]]</code>.
 - When there are direct subpages, a list of links to the subpages is shown below the title (`getSubpages()` in [[pages.ts]], in order → title order).
-- The body is received with `<slot />`. The home, category, tag, and page list pages get the `listpage-body` class, and others get `article-content`. Tags (links in the `#tag name` form) are shown at the end of the body.
+- The body is received with `<slot />`. The home, category, tag, and page list pages get the `list-page-body` class, and others get `article-content`. Tags (links in the `#tag name` form) are shown at the end of the body.
 - For wiki pages, a link to the talk page (editing discussion, [[Talk pages]]) is shown in the meta information. It is not shown when `siteConfig.talkPage` is `false` or for articles without a `stableId`. The label varies with the number of unresolved items from `getTalkSummary()` in the [[Talk library]].
 - A comments section (the `Comments` component) is placed at the end of the body of wiki pages. When the provider is `none` (the default), nothing is rendered.

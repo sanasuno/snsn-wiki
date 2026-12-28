@@ -71,7 +71,7 @@ const navItems = headerNavItems.map((item) => ({
     
     <nav class="header-nav" aria-label={t('header.nav.title', locale)}>
         {navItems.map((item) => (
-            <a href={item.href} class:list={['header-nav-link', { active: item.active, 'has-icon': !!item.icon }]} aria-current={item.active ? "page" : undefined}>
+            <a href={item.href} class:list={['header-nav-link', { 'is-active': item.active, 'has-icon': !!item.icon }]} aria-current={item.active ? "page" : undefined}>
                 {item.icon && <i class={item.icon} aria-hidden="true"></i>}
                 <span class="header-nav-label">
                     {t(item.i18nKey, locale)}

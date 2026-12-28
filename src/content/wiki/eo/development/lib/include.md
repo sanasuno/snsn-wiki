@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 1afd0fee-e557-4769-a7aa-a8fcb3444feb
 ---
-`@components/Include.astro` enprenas la tekston de alia artikolo. Rezolvo de la celo estas en `@lib/include.ts`, kaj la artikola sintakso kaj bildigo estas pritraktataj de `remarkDirectives` en `@lib/directives.ts`. La stilado estas en `@styles/include.css`.
+`@components/Include.astro` enprenas la tekston de alia artikolo. Rezolvo de la celo estas en `@lib/include.ts`, kaj la artikola sintakso kaj bildigo estas pritraktataj de `remarkDirectives` en `@lib/directives/index.ts`. La stilado estas en `@styles/include.css`.
 
 ## Uzado
 ```astro

@@ -147,7 +147,7 @@ function listWikiFiles(dir: string, prefix=''): string[] {
 ```
 
 ## buildCache()
-スラッグマップのキャッシュを取得する関数です。ウィキリンク変換（[[wikilink.ts]]）、サイトマップのフィルタ（[[astro.config.ts]]）、グラフデータ生成（[[graph.data.ts]]）で使います。
+スラッグマップのキャッシュを取得する関数です。ウィキリンク変換（[[wikilink.ts]]）、サイトマップのフィルタ（[[astro.config.ts]]）、グラフデータ生成（[[graph/data.ts]]）で使います。
 
 ```ts
 export function buildCache(): SlugMapCache {

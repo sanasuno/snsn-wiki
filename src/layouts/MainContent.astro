@@ -3,7 +3,7 @@
  * @layouts/MainContent.astro
  * メインコンテンツレイアウト
  */
-import { siteConfig } from '../../src/site.config';
+import { siteConfig } from '@/site.config';
 import { t, type Locale } from '@lib/i18n';
 import { ensureTrailingSlash, removeTrailingSlash, getLocaleBaseUrl, getWikiUrl, getTalkUrl, getLocale, getNormalizedSlug, getParentSlug, getCategoryUrl, getTagUrl, getCurrentPath } from '@lib/path';
 import { findPageBySlug, getPublishedWikiPages, getCategoryId, getSubpages } from '@lib/pages';
@@ -12,6 +12,9 @@ import { formatDate } from '@lib/date';
 import Comments from '@components/comments/Comments.astro';
 import { getTalkSummary } from '@lib/talk-collection';
 import '@styles/main-content.css';
+import '@styles/article.css';
+import '@styles/code-block.css';
+import '@styles/lightbox.css';
 
 interface Props {
     title: string;
@@ -65,7 +68,7 @@ const parentHref = type === 'wiki'
 const parentLabel = type === 'wiki'
     ? parentPage?.data.title
     : type === 'category'
-        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('categorypage.title', locale)
+        ? translateCategory(id?.split('/').slice(0, -1).join('/') ?? '', locale) || t('category-page.title', locale)
         : type === 'tag'
             ? t('tagpage.title', locale)
             : '';
@@ -201,7 +204,7 @@ const crumbIcons = {
             </div>
         )}
     </header>
-    <article class={type === 'home' || type === 'category' || type === 'tag' || type === 'list' ? 'listpage-body' : 'article-content'} lang={isFallback ? fallbackLocale : locale}>
+    <article class={type === 'home' || type === 'category' || type === 'tag' || type === 'list' ? 'list-page-body' : 'article-content'} lang={isFallback ? fallbackLocale : locale}>
         <slot />
         {tags.length > 0 && (
             <div class="page-tags">

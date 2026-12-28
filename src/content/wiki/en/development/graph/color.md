@@ -2,13 +2,13 @@
 title: Graph colors
 description: Development notes on the graph color settings.
 order: 2
-aliases: [graph.color.ts]
+aliases: [graph/color.ts]
 tags: [Graph]
 date: 2026-12-07
 updated: 2026-12-07
 stableId: 8fb75814-6f13-4ffb-8273-c31a8f456690
 ---
-`@graph/graph.color.ts` is the file that defines the colors used for graph drawing.
+`@graph/graph/color.ts` is the file that defines the colors used for graph drawing.
 
 ## getGraphColor()
 A function that returns a color object according to the theme (light/dark).

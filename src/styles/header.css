@@ -172,7 +172,7 @@
     color: var(--color-text);
 }
 
-.header-nav a.active {
+.header-nav a.is-active {
     background-color: var(--color-bg-accent);
     color: var(--color-accent-text);
 }

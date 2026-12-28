@@ -7,7 +7,7 @@
  * pre（トーク投稿など。code の language-* クラスから言語を取る）の両方を
  * div.code-block で包み、ヘッダー（言語名＋コピーボタン）を付ける。
  * サニタイザは button を落とすため、必ず sanitizeRawHtml() の後段に置く。
- * コピーボタンは JS（@scripts/codeBlock）が有効化するまで CSS で隠すので、
+ * コピーボタンは JS（@scripts/code-block）が有効化するまで CSS で隠すので、
  * JS 無効時でも言語名とコード自体は読める。
  */
 import type { HastPluginDefinition } from 'satteri';

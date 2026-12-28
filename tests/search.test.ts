@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-    extractCodeText,
+    isSearchEntry,
+    parseSearchIndex,
+    tokenizeQuery,
+    type SearchEntry,
+} from '@lib/search/entry';
+import {
     extractEntrySnippet,
     extractSnippet,
     highlightMatches,
-    isSearchEntry,
-    mdToText,
-    parseSearchIndex,
-    searchIndex,
     splitMatches,
-    tokenizeQuery,
-    getPageNumbers,
-    paginate,
-    type SearchEntry,
-} from '@lib/search';
+} from '@lib/search/highlight';
+import { extractCodeText, mdToText } from '@lib/search/text';
+import { searchEntries } from '@lib/search/query';
+import { getPageNumbers, paginate } from '@lib/pagination';
 
 const entry = (partial: Partial<SearchEntry>): SearchEntry => ({
     id: 'a',
@@ -33,7 +33,7 @@ describe('tokenizeQuery', () => {
     });
 });
 
-describe('searchIndex', () => {
+describe('searchEntries', () => {
     const index = [
         entry({ id: 'title-hit', title: '検索の仕組み', body: '関係ない本文' }),
         entry({ id: 'tag-hit', title: '別の頁', body: '関係ない本文', tags: ['検索'] }),
@@ -43,7 +43,7 @@ describe('searchIndex', () => {
 
     it('タイトル > タグ > 本文の順に並ぶ', () => {
         assert.deepEqual(
-            searchIndex(index, '検索').map((e) => e.id),
+            searchEntries(index, '検索').map((e) => e.id),
             ['title-hit', 'tag-hit', 'body-hit'],
         );
     });
@@ -53,21 +53,21 @@ describe('searchIndex', () => {
             entry({ id: 'both', title: '検索と索引' }),
             entry({ id: 'one', title: '検索だけ' }),
         ];
-        assert.deepEqual(searchIndex(idx, '検索 索引').map((e) => e.id), ['both']);
+        assert.deepEqual(searchEntries(idx, '検索 索引').map((e) => e.id), ['both']);
     });
 
     it('大文字小文字と全角半角を区別しない', () => {
         const idx = [entry({ id: 'x', title: 'Astro 入門' })];
-        assert.equal(searchIndex(idx, 'ＡＳＴＲＯ').length, 1);
+        assert.equal(searchEntries(idx, 'ＡＳＴＲＯ').length, 1);
     });
 
     it('空クエリと空インデックスは空配列', () => {
-        assert.deepEqual(searchIndex(index, ''), []);
-        assert.deepEqual(searchIndex([], '検索'), []);
+        assert.deepEqual(searchEntries(index, ''), []);
+        assert.deepEqual(searchEntries([], '検索'), []);
     });
 
     it('maxResults で件数を制限する', () => {
-        assert.equal(searchIndex(index, '検索', 2).length, 2);
+        assert.equal(searchEntries(index, '検索', 2).length, 2);
     });
 
     it('コードブロックの中身でもヒットする', () => {
@@ -76,19 +76,19 @@ describe('searchIndex', () => {
             entry({ id: 'no-hit', body: '本文だけ' }),
         ];
         assert.deepEqual(
-            searchIndex(idx, 'const').map((e) => e.id),
+            searchEntries(idx, 'const').map((e) => e.id),
             ['code-hit'],
         );
         assert.deepEqual(
-            searchIndex(idx, 'computeanswer').map((e) => e.id),
+            searchEntries(idx, 'computeanswer').map((e) => e.id),
             ['code-hit'],
         );
     });
 
     it('本文とコードにまたがる複数語も AND でヒットする', () => {
         const idx = [entry({ id: 'both', body: '検索の説明', code: 'const x = 1;' })];
-        assert.equal(searchIndex(idx, '検索 const').length, 1);
-        assert.equal(searchIndex(idx, '検索 missing').length, 0);
+        assert.equal(searchEntries(idx, '検索 const').length, 1);
+        assert.equal(searchEntries(idx, '検索 missing').length, 0);
     });
 
     it('aliases はタイトルと同じ重みでヒットする', () => {
@@ -96,7 +96,7 @@ describe('searchIndex', () => {
         entry({ id: 'body', title: '別', body: 'keys.ts を参照' }),
         entry({ id: 'alias', title: '翻訳キー', aliases: ['keys.ts'], body: '' }),
     ];
-    assert.deepEqual(searchIndex(idx, 'keys.ts').map((e) => e.id), ['alias', 'body']);
+    assert.deepEqual(searchEntries(idx, 'keys.ts').map((e) => e.id), ['alias', 'body']);
 });
 });
 
@@ -212,7 +212,7 @@ describe('splitMatches / highlightMatches / extractSnippet', () => {
 
     it('本文の深い位置（300字より後ろ）の語でもヒットし、スニペットを取る', () => {
         const e = entry({ id: 'deep', body: `${'あ'.repeat(1000)}深部の語${'い'.repeat(1000)}` });
-        assert.equal(searchIndex([e], '深部の語').length, 1);
+        assert.equal(searchEntries([e], '深部の語').length, 1);
         assert.ok(extractEntrySnippet(e, '深部の語', 10).includes('深部の語'));
     });
 

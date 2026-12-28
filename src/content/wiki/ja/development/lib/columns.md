@@ -8,7 +8,7 @@ date: 2026-12-28
 updated: 2026-12-28
 stableId: 7dec33e7-f2b9-4e63-bbaf-210ee3468b25
 ---
-`@components/Columns.astro` / `@components/Col.astro` はカラムレイアウトのコンポーネントです。記事内記法は `@lib/directives.ts` の `remarkDirectives`、見た目は `@styles/columns.css` が担当します。
+`@components/Columns.astro` / `@components/Col.astro` はカラムレイアウトのコンポーネントです。記事内記法は `@lib/directives/index.ts` の `remarkDirectives`、見た目は `@styles/columns.css` が担当します。
 
 ## 使い方
 ```astro

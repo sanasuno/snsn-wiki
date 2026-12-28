@@ -2,12 +2,12 @@
 title: Local storage
 description: Development notes on the local storage handling script.
 order: 5
-aliases: [localStorage.ts]
+aliases: [local-storage.ts]
 tags: [Development]
 date: 2026-12-07
 stableId: c1ff5714-250e-49df-964e-d277dbb16ae1
 ---
-`@scripts/localStorage.ts` is a utility for localStorage operations. It swallows exceptions so values can be read and written safely.
+`@scripts/local-storage.ts` is a utility for localStorage operations. It swallows exceptions so values can be read and written safely.
 
 ## setLocalStorage()
 A function that sets a value in local storage.

@@ -125,7 +125,7 @@ const { locale, links = [] }: Props = Astro.props;
 ```
 
 ### サイドバー切り替えスクリプト
-動作は [[サイドバースクリプト]] の `sidebarToggle()` が担当します。ボタンクリックでの開閉と `aria-expanded`・アイコン（`fa-bars` / `fa-xmark`）の更新、外側クリック・Escape キー・ブレークポイント超過でのクローズ、サブパネルとの排他制御（`drawer:open` イベント）を行います。
+動作は [[サイドバースクリプト]] の `setupSidebarToggle()` が担当します。ボタンクリックでの開閉と `aria-expanded`・アイコン（`fa-bars` / `fa-xmark`）の更新、外側クリック・Escape キー・ブレークポイント超過でのクローズ、サブパネルとの排他制御（`drawer:open` イベント）を行います。
 
 ## トップリンク
 トップページへのリンクを記述します。
@@ -360,7 +360,7 @@ const navItems = headerNavItems.map((item) => ({
 - 描画前に実行されるため、テーマ切り替え時のちらつき（FOUC）が起きません。
 
 ### テーマ制御スクリプト
-ボタンの動作は [[テーマスクリプト]] の `themeToggle()` が担当します。クリックで `data-theme` を切り替え、[[ローカルストレージ]] の `setLocalStorage()` で保存します。
+ボタンの動作は [[テーマスクリプト]] の `setupThemeToggle()` が担当します。クリックで `data-theme` を切り替え、[[ローカルストレージ]] の `setLocalStorage()` で保存します。
 
 ## 言語切り替え
 対応しているロケールが2つ以上存在する場合、言語切り替え用のドロップダウンを設置します。`<details>` 要素で開閉し、各言語への直接リンクを並べます。
@@ -467,4 +467,4 @@ const showLanguageSwitcher: boolean = locales.length > 1;
 ```
 
 ### 言語切り替えスクリプト
-動作は [[言語切り替えスクリプト]] の `languageSwitch()` が担当します。言語リンクのクリックで選択ロケールを localStorage に保存し、メニュー外クリックと Escape キーでメニューを閉じます（Escape 時は `summary` にフォーカスを戻します）。遷移自体は通常のリンク遷移です。
+動作は [[言語切り替えスクリプト]] の `setupLanguageSwitch()` が担当します。言語リンクのクリックで選択ロケールを localStorage に保存し、メニュー外クリックと Escape キーでメニューを閉じます（Escape 時は `summary` にフォーカスを戻します）。遷移自体は通常のリンク遷移です。

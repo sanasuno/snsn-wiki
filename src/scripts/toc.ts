@@ -6,7 +6,7 @@
 /**
  * 目次のハイライトを設定する関数
  */
-export function setUpToc() {
+export function setupToc() {
     const targets = [...document.querySelectorAll<HTMLAnchorElement>('.toc-nav a')].flatMap((link) => {
         const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
         return heading ? [{ link, heading }] : [];
@@ -24,7 +24,7 @@ export function setUpToc() {
             current = targets.find(({ heading }) => heading.id === hash && heading.getBoundingClientRect().top >= 0)
                 ?? targets.at(-1);
         }
-        for (const { link } of targets) link.classList.toggle('active', link === current?.link);
+        for (const { link } of targets) link.classList.toggle('is-active', link === current?.link);
     };
 
     window.addEventListener('scroll', update, { passive: true });

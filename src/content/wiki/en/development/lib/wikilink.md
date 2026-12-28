@@ -56,7 +56,7 @@ function resolveTarget(pageName: string, slugMap: Record<string, string>, slugs:
 3. If the actual path does not exist, it is resolved from the file name, title, or alias with <code>[[slug.ts#resolveSlug|resolveSlug()]]</code>.
 
 ## extractWikiLinks()
-A function that returns, without duplicates, the slugs (without locale) of existing pages pointed to by wikilinks in the body. It is used in graph data generation ([[graph.data.ts]]).
+A function that returns, without duplicates, the slugs (without locale) of existing pages pointed to by wikilinks in the body. It is used in graph data generation ([[graph/data.ts]]).
 
 ```ts
 export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): string[] {

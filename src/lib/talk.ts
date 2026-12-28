@@ -14,31 +14,12 @@
  * テストから直接読めるよう、astro:content には依存しない純粋関数だけを置く。
  * コレクション読み込みは @lib/talk-collection が担う。
  */
+import type { TalkEntryLike, TalkPost, TalkTopic } from './talk-schema';
 
-/** 投稿1件（talk コレクションの topics[].posts[] の部分型） */
-export type TalkPost = {
-    author: string;
-    date: Date;
-    body: string;
-};
+export type { TalkEntryLike, TalkPost, TalkTopic };
 
-/** 話題1件 */
-export type TalkTopic = {
-    title: string;
-    resolved: boolean;
-    posts: TalkPost[];
-};
 
-/** トークエントリの最小形（コレクションエントリの部分型） */
-export type TalkEntryLike = {
-    /** コレクションID。先頭セグメントがロケール（例: ja/development/about） */
-    id: string;
-    data: {
-        articleStableId: string;
-        draft: boolean;
-        topics: TalkTopic[];
-    };
-};
+
 
 /** 話題・投稿の集計 */
 export type TalkSummary = {

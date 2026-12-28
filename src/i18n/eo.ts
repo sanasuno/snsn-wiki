@@ -3,8 +3,8 @@
  * Esperanta traduka dosiero
  */
 
-import { eoCustom } from "./eo.custom";
-import type { TranslationKey } from "./keys";
+import { eoCustom } from './eo.custom';
+import type { TranslationKey } from './keys';
 
 export const eo = {
     'lang.name': 'Esperanto',
@@ -109,9 +109,9 @@ export const eo = {
     'count.categories': 'kategorio(j)',
     'count.tags': 'etikedo(j)',
     
-    'categorypage.title': 'Kategorio',
-    'categorypage.description': 'Kategoria paĝo',
-    'categorypage.directpages': 'Rektaj paĝoj',
+    'category-page.title': 'Kategorio',
+    'category-page.description': 'Kategoria paĝo',
+    'category-page.direct-pages': 'Rektaj paĝoj',
 
     'tagpage.title': 'Etikedo',
     'tagpage.description': 'Etikeda paĝo',

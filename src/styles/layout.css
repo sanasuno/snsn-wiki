@@ -101,11 +101,11 @@
         scrollbar-width: thin;
     }
 
-    .subpanel.open {
+    .subpanel.is-open {
         transform: translateX(0);
     }
 
-    .subpanel:not(.open) {
+    .subpanel:not(.is-open) {
         visibility: hidden;
     }
 }

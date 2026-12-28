@@ -57,6 +57,6 @@ const controls = [
 La skripto estas ŝargata ĉe la fino de la paĝo.
 ```astro
 <script>
-    import '@scripts/graphpage';
+    import '@scripts/graph-page';
 </script>
 ```

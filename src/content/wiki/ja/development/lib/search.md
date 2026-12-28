@@ -2,7 +2,7 @@
 title: 検索ライブラリ
 description: 検索関連のライブラリの開発メモです。
 order: 11
-aliases: [search.ts, search-index.ts]
+aliases: [search.ts, search/entry.ts, search/build.ts]
 tags: [開発, 検索]
 date: 2026-12-16
 updated: 2026-12-25
@@ -13,13 +13,17 @@ stableId: e5209cf2-e690-4a5a-bd1a-22546e155bfd
 ## 構成
 | ファイル | 役割 |
 |---|---|
-| `@lib/search.ts` | 純関数群。DTO 型 `SearchEntry`、`searchIndex()`、`mdToText()`、ハイライト・スニペット抽出、`paginate()`、`getPageNumbers()` |
-| `@lib/search-index.ts` | ビルド時専用。`buildIndex(locale)` がインデックスを構築する |
+| `@lib/search/entry.ts` | DTO 型 `SearchEntry`、検証、正規化、クエリ分割 |
+| `@lib/search/query.ts` | `searchEntries()` の実行と採点 |
+| `@lib/search/text.ts` | `mdToText()` とコードブロック抽出 |
+| `@lib/search/highlight.ts` | ハイライト・スニペット抽出 |
+| `@lib/pagination.ts` | `paginate()`、`getPageNumbers()`（検索とは独立） |
+| `@lib/search/build.ts` | ビルド時専用。`buildSearchIndex(locale)` がインデックスを構築する |
 | `src/pages/[locale]/api/search.json.ts` | ロケールごとのインデックス JSON エンドポイント |
-| `@scripts/headerSearch.ts` | ヘッダー検索欄。入力中ドロップダウン（上位8件）、Enter で検索ページへ |
-| `@scripts/searchpage.ts` | 検索ページ。`?q=` / `?page=` を初期状態として扱い、入力やページ移動に合わせて結果と URL を更新 |
-| `@scripts/searchRender.ts` | 結果描画の共通ヘルパー（`innerHTML` を使わず `textContent` と `<mark>` で組み立てる） |
-| `@scripts/searchIndex.ts` | インデックスの共有ローダー `loadSearchIndex(locale)`（ロケールごとにキャッシュし、失敗時は破棄して次回再試行） |
+| `@scripts/header-search.ts` | ヘッダー検索欄。入力中ドロップダウン（上位8件）、Enter で検索ページへ |
+| `@scripts/search-page.ts` | 検索ページ。`?q=` / `?page=` を初期状態として扱い、入力やページ移動に合わせて結果と URL を更新 |
+| `@scripts/search-render.ts` | 結果描画の共通ヘルパー（`innerHTML` を使わず `textContent` と `<mark>` で組み立てる） |
+| `@scripts/search-loader.ts` | インデックスの共有ローダー `loadSearchIndex(locale)`（ロケールごとにキャッシュし、失敗時は破棄して次回再試行） |
 
 ## インデックス（DTO）
 `CollectionEntry` をそのまま出さず、必要な項目だけの DTO にします。
@@ -53,7 +57,7 @@ export interface SearchEntry {
 - インデックスはヘッダーでは初回フォーカス時に遅延読み込みします（全ページで即時取得しないため）。読み込みに失敗した場合は次回のフォーカス・入力で再試行します。
 - ヘッダーのドロップダウンは上位8件を表示します。検索ページは1ページ50件で、50件を超える場合はページ送りを表示し、件数表示に表示中の範囲を併記します。入力はそれぞれ150ms / 200msのデバウンスで処理します。
 - ページの切り出しは `paginate()`（範囲外のページ番号は補正）、ページ送りの番号は `getPageNumbers()`（先頭・末尾・現在の前後を表示し、離れた番号は省略）が担当します。
-- インデックスの読み込みは `@scripts/searchIndex.ts` の `loadSearchIndex()` をヘッダーと検索ページで共有します（ロケールごとに1回だけ取得し、失敗した場合はキャッシュを破棄して次回再試行します）。
+- インデックスの読み込みは `@scripts/search-loader.ts` の `loadSearchIndex()` をヘッダーと検索ページで共有します（ロケールごとに1回だけ取得し、失敗した場合はキャッシュを破棄して次回再試行します）。
 - IME変換中（`isComposing`）のキー操作ではドロップダウンの候補選択・決定を行いません。検索ページでは古い検索結果が新しい入力を上書きしないよう、リクエスト番号で順序を保証します。
 
 ## テスト

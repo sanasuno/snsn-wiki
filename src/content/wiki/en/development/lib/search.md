@@ -2,7 +2,7 @@
 title: Search library
 description: Development notes on the search-related library.
 order: 11
-aliases: [search.ts, search-index.ts]
+aliases: [search.ts, search/entry.ts, search/build.ts]
 tags: [Development, Search]
 date: 2026-12-16
 updated: 2026-12-25
@@ -13,13 +13,17 @@ Search works by reading, on the client, a static index JSON generated at build t
 ## Structure
 | File | Role |
 |---|---|
-| `@lib/search.ts` | Pure functions. The DTO type `SearchEntry`, `searchIndex()`, `mdToText()`, highlighting and snippet extraction, `paginate()`, `getPageNumbers()` |
-| `@lib/search-index.ts` | Build-time only. `buildIndex(locale)` builds the index |
+| `@lib/search/entry.ts` | The DTO type `SearchEntry`, validation, normalization, query tokenization |
+| `@lib/search/query.ts` | `searchEntries()` execution and scoring |
+| `@lib/search/text.ts` | `mdToText()` and code-block extraction |
+| `@lib/search/highlight.ts` | Highlighting and snippet extraction |
+| `@lib/pagination.ts` | `paginate()`, `getPageNumbers()` (independent of search) |
+| `@lib/search/build.ts` | Build-time only. `buildSearchIndex(locale)` builds the index |
 | `src/pages/[locale]/api/search.json.ts` | The index JSON endpoint for each locale |
-| `@scripts/headerSearch.ts` | The header search box. A dropdown while typing (top 8 results), Enter goes to the search page |
-| `@scripts/searchpage.ts` | The search page. Treats `?q=` / `?page=` as the initial state and updates the results and URL as the user types or moves between pages |
-| `@scripts/searchRender.ts` | Shared helpers for rendering results (built with `textContent` and `<mark>`, without using `innerHTML`) |
-| `@scripts/searchIndex.ts` | The shared index loader `loadSearchIndex(locale)` (cached per locale; on failure the cache is discarded and the next attempt retries) |
+| `@scripts/header-search.ts` | The header search box. A dropdown while typing (top 8 results), Enter goes to the search page |
+| `@scripts/search-page.ts` | The search page. Treats `?q=` / `?page=` as the initial state and updates the results and URL as the user types or moves between pages |
+| `@scripts/search-render.ts` | Shared helpers for rendering results (built with `textContent` and `<mark>`, without using `innerHTML`) |
+| `@scripts/search-loader.ts` | The shared index loader `loadSearchIndex(locale)` (cached per locale; on failure the cache is discarded and the next attempt retries) |
 
 ## Index (DTO)
 `CollectionEntry` is not output as-is; it is turned into a DTO with only the necessary fields.
@@ -53,7 +57,7 @@ export interface SearchEntry {
 - In the header, the index is loaded lazily on first focus (so that it is not fetched immediately on every page). If loading fails, it is retried on the next focus or input.
 - The header dropdown shows the top 8 results. The search page shows 50 results per page; if there are more than 50, pagination is shown and the currently displayed range is included in the count display. Input is processed with a debounce of 150ms / 200ms respectively.
 - Slicing out pages is handled by `paginate()` (out-of-range page numbers are corrected), and the pagination numbers by `getPageNumbers()` (showing the first, last, and the neighbors of the current page, omitting distant numbers).
-- Loading the index is shared between the header and the search page via `loadSearchIndex()` in `@scripts/searchIndex.ts` (fetched only once per locale; on failure the cache is discarded and the next attempt retries).
+- Loading the index is shared between the header and the search page via `loadSearchIndex()` in `@scripts/search-loader.ts` (fetched only once per locale; on failure the cache is discarded and the next attempt retries).
 - Key operations during IME composition (`isComposing`) do not select or confirm dropdown candidates. On the search page, a request number guarantees ordering so that old search results do not overwrite newer input.
 
 ## Tests

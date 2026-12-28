@@ -7,7 +7,7 @@ date: 2026-12-07
 updated: 2026-12-26
 stableId: 97faefca-f69a-42c4-9934-6dfa7f160972
 ---
-`tests/` は、Node.js 標準の `node:test` によるユニットテストです。テストフレームワークの追加依存はなく、Node.js 22 の型ストリップで TypeScript のテストファイルを直接実行します。対象は原則として純関数に限ります。例外は `fontawesome-subset.test.ts` で、`src/` を走査して使用中の Font Awesome アイコンが生成物のサブセットCSSにすべて含まれることを固定します（再生成忘れの検出）。Astro に依存する処理の不整合は、[[CIとデプロイ]] のビルドで検出します。
+`tests/` は、Node.js 標準の `node:test` によるユニットテストです。テストフレームワークの追加依存はなく、Node.js 22 の型ストリップで TypeScript のテストファイルを直接実行します。対象は原則として純関数に限ります。例外は走査・フィクスチャ系で、`fontawesome-subset.test.ts` は `src/` を走査して使用中の Font Awesome アイコンが生成物のサブセットCSSにすべて含まれることを固定し（再生成忘れの検出）、`data.test.ts` / `directives.test.ts` は一時ファイルやテスト用記事を置いて検証します。Astro に依存する処理の不整合は、[[CIとデプロイ]] のビルドで検出します。
 
 ## 実行
 ```sh
@@ -67,8 +67,15 @@ function withTsExtension(file) {
 | `tests/comments.test.ts` | [[コメントライブラリ]] の設定検証・対応付けキー・言語フォールバック | 10 |
 | `tests/stable-id.test.ts` | `scripts/stable-id-lib.mjs` の付与・重複/廃止ID検査・差分不変性 | 17 |
 | `tests/talk.test.ts` | [[トークライブラリ]] の対応付け・集計・投稿描画と、check-content のトーク検査 | 15 |
+| `tests/data.test.ts` | [[データJSON読み込み]] のパス検証・キャッシュ・凍結・エラー区別 | 7 |
+| `tests/infobox.test.ts` | [[Infobox]] の解決・検証・フィールド行 | 11 |
+| `tests/kbd.test.ts` | [[キー表示]] のキー組み合わせ解析 | 4 |
+| `tests/controller.test.ts` | [[コントローラーボタン]] の定義・別名・正規化 | 6 |
+| `tests/keyword-color.test.ts` | [[キーワード色付け]] の検索・最長一致・カラー検証 | 6 |
+| `tests/directives.test.ts` | 記事内記法（infobox / kbd / コントローラー / include / color / tabs / columns）の描画とエラー | 37 |
+| `tests/wikilink.test.ts` | [[ウィキリンク]] の変換とリンク内ネストの抑止 | 2 |
 
-合計124件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
+合計197件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
 
 ## テストの追加
 1. `tests/` に `*.test.ts` を置きます。import は通常のコードと同じエイリアス（`@lib/...`）が使えます。

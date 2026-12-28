@@ -24,7 +24,7 @@ stableId: f01b0792-abb8-420d-b290-5ff064396d88
 - 狭い画面（`--sidebar-collapsed`）では回り込みをやめ、本文幅いっぱいに置きます。
 
 ## 記事内記法
-`@lib/directives.ts` の `remarkDirectives` が、記事本文のディレクティブ記法を描画します（トーク投稿でも同じ経路です）。
+`@lib/directives/index.ts` の `remarkDirectives` が、記事本文のディレクティブ記法を描画します（トーク投稿でも同じ経路です）。
 
 :::infobox[タイトル]
 本文（Markdown可）
