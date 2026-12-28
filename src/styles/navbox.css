@@ -1,0 +1,62 @@
+/* ナビゲーションボックス（@components/Navbox.astro と記事内 ::navbox 記法で共通） */
+.navbox {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    margin: 1.5rem 0;
+    overflow: hidden;
+    font-size: 0.875rem;
+}
+.navbox-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+}
+.navbox-title a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+.navbox-title a:hover {
+    text-decoration: underline;
+}
+.navbox-row {
+    display: grid;
+    grid-template-columns: minmax(6em, max-content) 1fr;
+}
+.navbox-row:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+}
+.navbox-label {
+    padding: 8px 14px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-secondary);
+    border-right: 1px solid var(--color-border);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+}
+.navbox-links {
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.navbox-sep {
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 600px) {
+    .navbox-row {
+        grid-template-columns: 1fr;
+    }
+    .navbox-label {
+        border-right: none;
+        border-bottom: 1px solid var(--color-border);
+    }
+}

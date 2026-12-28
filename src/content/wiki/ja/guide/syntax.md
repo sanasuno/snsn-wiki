@@ -83,6 +83,11 @@ JSONデータ（`src/data/<名前>.json`）から情報ボックスを表示し�
 ::::
 ```
 
+## ナビゲーションボックス
+関連記事へのリンク集を `::navbox{id="sample"}` で置けます。定義は `src/data/navboxes.json` です。
+
+::navbox{id="sample"}
+
 ## ルビ
 :ruby[漢字]{rt="かんじ"} のように読みを付けられます。書き方は `:ruby[漢字]{rt="かんじ"}` です。
 

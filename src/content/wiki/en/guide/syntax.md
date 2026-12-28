@@ -83,6 +83,11 @@ Right column
 ::::
 ```
 
+## Navigation box
+Place a set of links to related articles with `::navbox{id="sample"}`. Definitions live in `src/data/navboxes.json`.
+
+::navbox{id="sample"}
+
 ## Ruby text
 You can add readings like :ruby[漢字]{rt="かんじ"}. Write it as `:ruby[漢字]{rt="かんじ"}`.
 

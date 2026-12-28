@@ -42,7 +42,7 @@ import { fileURLToPath } from 'node:url';
 import { isLocale, locales, resolveLocale, localeFromContentPath } from '../locale';
 import { text } from './mdast';
 import { parseDirective, buildInfobox } from './infobox';
-import { buildTabs, buildColumns } from './layout';
+import { buildTabs, buildColumns, buildNavbox } from './layout';
 import { buildKbd, buildColor, buildControllerButton, buildRuby, CONTROLLER_DIRECTIVES } from './inline';
 import { renderIncludeHtml as renderIncludeHtmlWith } from './include';
 
@@ -162,6 +162,22 @@ export function remarkDirectives(
             ctx.replaceNode(node, buildInfobox(parsed, base) as never);
         },
         leafDirective(node, ctx) {
+            if (node.name === 'navbox') {
+                const attrs = node.attributes ?? {};
+                for (const key of Object.keys(attrs)) {
+                    if (key !== 'id') {
+                        throw new Error(`[navbox] unknown attribute "${key}" (allowed: id)`);
+                    }
+                }
+                const id = attrs.id ?? ctx.textContent(node as never).trim();
+                if (!id) {
+                    throw new Error('[navbox] id is required: ::navbox{id="..."}');
+                }
+                const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
+                const locale = resolveLocale(options.locale, localeFromContentPath(filePath));
+                ctx.replaceNode(node, buildNavbox(id, base, locale) as never);
+                return;
+            }
             if (node.name === 'include') {
                 const attrs = node.attributes ?? {};
                 for (const key of Object.keys(attrs)) {

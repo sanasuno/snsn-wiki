@@ -3,7 +3,8 @@
  * ::::tabs / ::::columns 記法の変換
  * ※ astro.config.ts から読み込まれるため、エイリアス import 禁止
  */
-import { assertNoAttributes, hasDirectiveLabel, type MdNode } from './mdast';
+import { assertNoAttributes, element, hasDirectiveLabel, text, type MdNode } from './mdast';
+import { resolveNavbox, type NavboxLink } from '../navbox';
 
 /**
  * ::::tabs / :::tab[ラベル] をタブ表示に変換する。
@@ -105,4 +106,75 @@ export function buildColumns(node: MdNode): MdNode {
         },
         children: columns,
     };
+}
+
+function navboxLinkNode(link: NavboxLink): MdNode {
+    const classes = ['wikilink'];
+    if (link.missing) classes.push('wikilink-missing');
+    return {
+        type: 'paragraph',
+        data: {
+            hName: 'a',
+            hProperties: {
+                className: link.external ? [] : classes,
+                href: link.href,
+                ...(link.external ? { target: '_blank', rel: ['noopener'] } : {}),
+            },
+        },
+        children: [text(link.text)],
+    };
+}
+
+/**
+ * ::navbox{id="sample"} をナビゲーションボックスに変換する。
+ * データは src/data/navboxes.json（@lib/navbox）。
+ */
+export function buildNavbox(id: string, base: string, locale: string): MdNode {
+    const navbox = resolveNavbox(id, base, locale);
+    const titleChildren: MdNode[] = [];
+    if (navbox.icon) {
+        titleChildren.push({
+            type: 'paragraph',
+            data: { hName: 'i', hProperties: { className: navbox.icon.split(/\s+/) } },
+            children: [],
+        });
+    }
+    titleChildren.push(
+        navbox.titleHref
+            ? {
+                  type: 'paragraph',
+                  data: {
+                      hName: 'a',
+                      hProperties: {
+                          href: navbox.titleHref,
+                          ...(navbox.titleExternal
+                              ? { target: '_blank', rel: ['noopener'] }
+                              : {}),
+                      },
+                  },
+                  children: [text(navbox.title)],
+              }
+            : element('span', '', [text(navbox.title)])
+    );
+    return element('nav', 'navbox', [
+        element('div', 'navbox-title', titleChildren),
+        element(
+            'div',
+            'navbox-body',
+            navbox.rows.map((row) =>
+                element('div', 'navbox-row', [
+                    element('div', 'navbox-label', [text(row.label)]),
+                    element(
+                        'div',
+                        'navbox-links',
+                        row.links.flatMap((link, i) =>
+                            i === 0
+                                ? [navboxLinkNode(link)]
+                                : [element('span', 'navbox-sep', [text(' ・ ')]), navboxLinkNode(link)]
+                        )
+                    ),
+                ])
+            )
+        ),
+    ]);
 }

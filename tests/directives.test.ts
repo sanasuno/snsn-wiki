@@ -443,3 +443,22 @@ describe('remarkDirectives（:ruby 記法）', () => {
         );
     });
 });
+
+describe('remarkDirectives（::navbox 記法）', () => {
+    it('navboxに変換する（リンクはウィキリンク解決を通る）', () => {
+        const html = render('::navbox{id="sample"}');
+        assert.match(html, /<nav class="navbox">/);
+        assert.match(html, /<div class="navbox-title"><a href="\/snsn-wiki\/ja\/wiki\/development\/lib\/directives\/">独自記法<\/a><\/div>/);
+        assert.match(html, /class="wikilink" href="\/snsn-wiki\/ja\/wiki\/development\/lib\/kbd\/"/);
+        assert.match(html, /navbox-sep/);
+    });
+
+    it('未知のid・id必須・未知の属性はエラーになる', () => {
+        assert.throws(() => render('::navbox{id="no-such"}'), /unknown navbox id/);
+        assert.throws(() => render('::navbox'), /id is required/);
+        assert.throws(
+            () => render('::navbox{id="sample" foo="y"}'),
+            /unknown attribute/
+        );
+    });
+});

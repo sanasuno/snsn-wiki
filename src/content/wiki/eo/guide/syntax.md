@@ -83,6 +83,11 @@ Dekstra kolumno
 ::::
 ```
 
+## Naviga skatolo
+Metu aron de ligoj al rilataj artikoloj per `::navbox{id="sample"}`. Difinoj estas en `src/data/navboxes.json`.
+
+::navbox{id="sample"}
+
 ## Rubia teksto
 Vi povas aldoni legadojn kiel :ruby[漢字]{rt="かんじ"}. Skribu ĝin kiel `:ruby[漢字]{rt="かんじ"}`.
 

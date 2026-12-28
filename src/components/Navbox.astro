@@ -1,0 +1,55 @@
+---
+/**
+ * @components/Navbox.astro
+ * ナビゲーションボックス。記事本文では ::navbox{id="..."} 記法
+ * （@lib/directives）を使う。データは src/data/navboxes.json、
+ * 解決・検証は @lib/navbox、見た目は @styles/navbox.css で共通。
+ */
+import { resolveNavbox } from '@lib/navbox';
+import { getBaseUrl } from '@lib/path';
+import { defaultLocale } from '@i18n/i18n.config';
+
+interface Props {
+    id: string;
+    locale?: string;
+}
+const { id, locale = defaultLocale } = Astro.props;
+const navbox = resolveNavbox(id, getBaseUrl(), locale);
+---
+<nav class="navbox">
+    <div class="navbox-title">
+        {navbox.icon && <i class={navbox.icon} />}
+        {navbox.titleHref ? (
+            <a
+                href={navbox.titleHref}
+                target={navbox.titleExternal ? '_blank' : undefined}
+                rel={navbox.titleExternal ? 'noopener' : undefined}
+            >{navbox.title}</a>
+        ) : (
+            <span>{navbox.title}</span>
+        )}
+    </div>
+    <div class="navbox-body">
+        {navbox.rows.map((row) => (
+            <div class="navbox-row">
+                <div class="navbox-label">{row.label}</div>
+                <div class="navbox-links">
+                    {row.links.map((link, i) => (
+                        <>
+                            {i > 0 && <span class="navbox-sep"> ・ </span>}
+                            <a
+                                class:list={[
+                                    !link.external && 'wikilink',
+                                    link.missing && 'wikilink-missing',
+                                ]}
+                                href={link.href}
+                                target={link.external ? '_blank' : undefined}
+                                rel={link.external ? 'noopener' : undefined}
+                            >{link.text}</a>
+                        </>
+                    ))}
+                </div>
+            </div>
+        ))}
+    </div>
+</nav>
