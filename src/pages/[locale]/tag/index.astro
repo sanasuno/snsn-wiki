@@ -9,6 +9,7 @@ import { getTagMap } from '@lib/tags';
 import { getPublishedWikiPages } from '@lib/pages';
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
+import '@styles/listpage.css';
 
 export const getStaticPaths = () => {
     return locales.map((locale) => ({

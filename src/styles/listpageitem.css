@@ -1,0 +1,109 @@
+/* ====================================
+    @styles/listpageitem.css
+    リストページアイテムCSSファイル
+    リストページアイテムのCSSを記述します
+   ==================================== */
+
+li.listpage-item[hidden] {
+    display: none;
+}
+
+li.listpage-item {
+    margin: 0 4px;
+    padding: 0 0 8px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.listpage-item-content {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin-top: 4px;
+    gap: 4px;
+}
+
+.listpage-item-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+.listpage-item-title:hover {
+    text-decoration: underline;
+}
+
+.listpage-item-title i {
+    color: var(--color-text);
+}
+
+.listpage-item-category {
+    font-size: 0.8rem;
+    background-color: var(--color-bg-secondary);
+    padding: 1px 6px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.listpage-item-category:hover {
+    background-color: var(--color-bg-accent);
+    border-color: var(--color-border-accent);
+    color: var(--color-accent-text);
+}
+
+.listpage-item-description {
+    margin: 4px 6px;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+}
+
+.listpage-item-meta {
+    margin: 4px;
+    display: flex;
+    gap: 4px;
+}
+
+.listpage-item-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.listpage-item-tag {
+    font-size: 0.8rem;
+    padding: 1px 6px;
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-accent-text);
+    text-decoration: none;
+}
+
+.listpage-item-tag:hover {
+    background-color: var(--color-bg-accent);
+    border-color: var(--color-border-accent);
+    color: var(--color-accent-text);
+}
+
+.listpage-item-fallback {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    white-space: nowrap;
+}
+
+.listpage-item-date {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+}

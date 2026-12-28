@@ -9,6 +9,7 @@ import { getPublishedWikiPages, getUniquePagesByLocale, getCategoryId } from '@l
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
 import { t, locales, type Locale } from '@lib/i18n';
+import '@styles/listpage.css';
 
 export async function getStaticPaths() {
     const pages = await getPublishedWikiPages();

@@ -41,8 +41,16 @@ const alternateLinks = locales.map((loc) => ({
         data-msg-next-page={t('search.pagination.next', locale)}
         data-msg-page={t('search.pagination.page', locale)}
     >
-        <form class="search-bar" role="search" aria-label={t('search.label', locale)} action={getLocalePathUrl(locale, 'search')} method="get">
-            <label class="visually-hidden" for="search-input">{t('search.label', locale)}</label>
+        <form
+            class="search-bar"
+            role="search"
+            aria-label={t('search.label', locale)}
+            action={getLocalePathUrl(locale, 'search')}
+            method="get"
+        >
+            <label class="visually-hidden" for="search-input">
+                {t('search.label', locale)}
+            </label>
             <i class="fas fa-search" aria-hidden="true"></i>
             <input
                 type="search"

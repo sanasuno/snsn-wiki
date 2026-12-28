@@ -9,6 +9,7 @@ import { getPublishedWikiPages } from '@lib/pages';
 import MainLayout from '@layouts/MainLayout.astro';
 import ListPageItem from '@layouts/ListPageItem.astro';
 import { getTagMap } from '@lib/tags';
+import '@styles/listpage.css';
 
 export async function getStaticPaths() {
     const wikiPages = await getPublishedWikiPages();

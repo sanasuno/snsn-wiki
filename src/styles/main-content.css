@@ -49,12 +49,6 @@ code {
     border-collapse: collapse;
 }
 
-.page-header {
-    margin-bottom: 20px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--color-border);
-}
-
 /* -------- フォールバック警告 -------- */
 .fallback-notice {
     display: flex;
@@ -72,6 +66,14 @@ code {
     font-size: 1.125rem;
 }
 
+/* -------- ページヘッダー -------- */
+.page-header {
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* -------- パンくずリスト -------- */
 .breadcrumb {
     font-size: 0.825rem;
     margin-block-end: 0.75rem;
@@ -117,15 +119,17 @@ code {
     font-weight: 500;
 }
 
-.page-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
+/* -------- ページタイトル -------- */
+.page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px 0;
+    color: var(--color-text);
 }
 
+/* -------- サブページ戻り -------- */
 .subpage-back {
     margin-bottom: 1rem;
     font-size: 0.85rem;
@@ -146,6 +150,7 @@ code {
     text-decoration: underline;
 }
 
+/* -------- サブページ一覧 -------- */
 .subpages {
     font-size: 0.85rem;
     display: flex;
@@ -178,23 +183,17 @@ code {
     text-decoration: underline;
 }
 
-.page-meta-dates {
+/* -------- ページメタ -------- */
+.page-meta {
     display: flex;
-    gap: 12px;
-}
-
-.page-date {
-    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
     align-items: center;
-    gap: 4px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--color-text-muted);
 }
 
-.page-date i {
-    font-size: 0.7rem;
-}
-
+/* -------- カテゴリ -------- */
 .page-meta-category {
     display: flex;
     gap: 8px;
@@ -225,13 +224,33 @@ code {
     color: var(--color-accent-text);
 }
 
-.page-title {
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    margin: 0 0 12px 0;
-    color: var(--color-text);
+/* 記事ページの議論リンク（MainContent の page-meta 内） */
+.page-meta-talk a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+.page-meta-talk a:hover {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+}
+
+/* -------- 日付 -------- */
+.page-meta-dates {
+    display: flex;
+    gap: 12px;
+}
+
+.page-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+
+.page-date i {
+    font-size: 0.7rem;
 }
 
 /* 記事本文 */
@@ -658,182 +677,4 @@ body.lightbox-open {
 
 .article-content .page-tag:visited {
     color: var(--color-accent-text);
-}
-
-.listpage-counter {
-    margin: 0 0 8px;    
-}
-
-.listpage-content {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-ul.listpage-list {
-    list-style: none;
-    margin: 12px 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-.listpage-section {
-    display: flex;
-    flex-direction: column;
-}
-
-.listpage-section-header {
-    display: flex;
-    align-items: baseline;
-    gap: 24px;
-}
-
-a.listpage-section-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--color-link);
-    text-decoration: none;
-}
-
-a.listpage-section-title:hover {
-    text-decoration: underline;
-}
-
-.listpage-section-title h2 {
-    font-size: 1.25rem;
-}
-
-.listpage-section-count {
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-}
-
-ul.listpage-item-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-li.listpage-item[hidden] {
-    display: none;
-}
-
-li.listpage-item {
-    margin: 4px 0;
-    padding: 0;
-    border-bottom: 1px solid var(--color-border);
-    display: flex;
-    justify-content: space-between;
-}
-
-.listpage-item-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: baseline;
-}
-
-.listpage-item-content {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px;
-}
-
-.listpage-item-title {
-    color: var(--color-link);
-    text-decoration: none;
-}
-
-.listpage-item-title:hover {
-    text-decoration: underline;
-}
-
-.listpage-item-title i {
-    color: var(--color-text);
-}
-
-.listpage-item-category {
-    font-size: 0.8rem;
-    background-color: var(--color-bg-secondary);
-    padding: 1px 6px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    text-decoration: none;
-    transition: var(--transition);
-}
-
-.listpage-item-category:hover {
-    background-color: var(--color-bg-accent);
-    border-color: var(--color-border-accent);
-    color: var(--color-accent-text);
-}
-
-.listpage-item-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.listpage-item-tag {
-    font-size: 0.7rem;
-    padding: 1px 6px;
-    background-color: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    color: var(--color-accent-text);
-    text-decoration: none;
-}
-
-.listpage-item-tag:hover {
-    background-color: var(--color-bg-accent);
-    border-color: var(--color-border-accent);
-    color: var(--color-accent-text);
-}
-
-.listpage-item-fallback {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 1px 6px;
-    font-size: 0.7rem;
-    color: var(--color-text-muted);
-    background-color: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    white-space: nowrap;
-}
-
-.listpage-item-description {
-    margin: 4px;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-}
-
-.listpage-item-updated[hidden] {
-    display: none;
-}
-
-.listpage-item-updated {
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    white-space: nowrap;
-}
-
-/* 記事ページの議論リンク（MainContent の page-meta 内） */
-.page-meta-talk a {
-    color: var(--color-text-muted);
-    text-decoration: none;
-}
-
-.page-meta-talk a:hover {
-    color: var(--color-accent-text);
-    text-decoration: underline;
 }

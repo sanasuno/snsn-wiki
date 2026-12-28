@@ -9,6 +9,7 @@ import MainLayout from '@layouts/MainLayout.astro';
 import { getPublishedWikiPages, getUniquePagesByLocale } from '@lib/pages';
 import { getRecentPages } from '@lib/recent';
 import ListPageItem from '@layouts/ListPageItem.astro';
+import '@styles/listpage.css';
 
 export const getStaticPaths = () => {
     return locales.map((locale) => ({
