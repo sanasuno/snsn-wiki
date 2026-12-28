@@ -26,6 +26,13 @@ stableId: f01b0792-abb8-420d-b290-5ff064396d88
 ## Artikola sintakso
 `remarkInfobox` en `@lib/infobox-directive.ts` bildigas direktivan sintakson en artikolaj tekstoj (diskutaj afiŝoj iras laŭ la sama vojo).
 
+:::infobox[Titolo]
+Teksto (Markdown permesata)
+
+- Etikedo: valoro
+- Etikedo2: valoro2
+:::
+
 ```md
 :::infobox[Titolo]{src="characters" id="1" image="/images/a.png"}
 Teksto (Markdown permesata)

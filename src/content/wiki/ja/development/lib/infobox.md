@@ -26,6 +26,13 @@ stableId: f01b0792-abb8-420d-b290-5ff064396d88
 ## 記事内記法
 `@lib/infobox-directive.ts` の `remarkInfobox` が、記事本文のディレクティブ記法を描画します（トーク投稿でも同じ経路です）。
 
+:::infobox[タイトル]
+本文（Markdown可）
+
+- ラベル: 値
+- ラベル2：値2
+:::
+
 ```md
 :::infobox[タイトル]{src="characters" id="1" image="/images/a.png"}
 本文（Markdown可）

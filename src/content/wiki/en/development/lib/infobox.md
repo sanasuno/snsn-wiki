@@ -26,6 +26,13 @@ stableId: f01b0792-abb8-420d-b290-5ff064396d88
 ## Article syntax
 `remarkInfobox` in `@lib/infobox-directive.ts` renders a directive syntax in article bodies (talk posts go through the same path).
 
+:::infobox[Title]
+Body text (Markdown allowed)
+
+- Label: value
+- Label2: value2
+:::
+
 ```md
 :::infobox[Title]{src="characters" id="1" image="/images/a.png"}
 Body text (Markdown allowed)
