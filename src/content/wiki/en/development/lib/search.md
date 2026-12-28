@@ -37,8 +37,8 @@ export interface SearchEntry {
     category?: string;   // 末端カテゴリのパス（サブページは親ページ基準。ビルド時に導出済み）
     title: string;
     aliases?: string[];  // 別名（スラッグや他の表記。無ければ省略）
-    body: string;        // Markdown 除去済み本文プレーンテキスト全文（上限20000字）
-    code?: string;       // コードブロックの中身（空白を畳んだテキスト、最大8000字）
+    body: string;        // Markdown 除去済み本文プレーンテキスト全文（上限なし）
+    code?: string;       // コードブロックの中身（空白を畳んだテキスト）
     tags: string[];
     date?: string;       // 作成日 YYYY-MM-DD（無ければ省略）
     updated?: string;    // 更新日 YYYY-MM-DD（無ければ省略）

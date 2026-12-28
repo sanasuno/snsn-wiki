@@ -342,6 +342,17 @@ describe('toSearchEntry（検索インデックスDTO）', () => {
         assert.equal(entry.updated, undefined);
     });
 
+    it('本文・コードに文字数上限がない（全文検索）', () => {
+        const longBody = 'あ'.repeat(30000) + '末尾の語';
+        const longCode = 'x'.repeat(12000) + 'codeEnd';
+        const entry = toSearchEntry(
+            { ...page, body: longBody + '\n```\n' + longCode + '\n```' },
+            page.id,
+        );
+        assert.ok(entry.body.includes('末尾の語'));
+        assert.ok(entry.code?.includes('codeEnd'));
+    });
+
     it('alias・コードが無ければ省略する', () => {
         const entry = toSearchEntry(
             { ...page, body: '本文だけ', data: { ...page.data, aliases: [] } },

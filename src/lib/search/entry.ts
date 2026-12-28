@@ -8,7 +8,7 @@ import { isLocale, type Locale } from '@lib/i18n';
 /**
  * 検索インデックスの1件（DTO）。
  * CollectionEntry をそのまま出さず、検索と結果表示に必要な項目だけを持つ。
- * body は Markdown を除去した本文プレーンテキスト全文（上限は search/build.ts の BODY_LENGTH）。
+ * body は Markdown を除去した本文プレーンテキスト全文（上限なし。全文検索）。
  * コードブロックの中身は取り除かず、code に分けて保持して検索対象にする
  * （フェンスや言語名などの Markdown 記号自体ではヒットしない）。
  */
