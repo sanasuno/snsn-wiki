@@ -94,17 +94,19 @@ export function searchTextForKeyword(
     table: KeywordColorTable = loadKeywordColors()
 ): string | null {
     const normalized = normalize(text);
-    let best: { index: number; length: number; className: string } | null = null;
+    const state: { best: { index: number; length: number; className: string } | null } = {
+        best: null,
+    };
     const consider = (key: string, className: string) => {
         if (!key) return;
         const index = normalized.indexOf(key);
         if (index === -1) return;
         if (
-            !best ||
-            key.length > best.length ||
-            (key.length === best.length && index < best.index)
+            !state.best ||
+            key.length > state.best.length ||
+            (key.length === state.best.length && index < state.best.index)
         ) {
-            best = { index, length: key.length, className };
+            state.best = { index, length: key.length, className };
         }
     };
     for (const [key, className] of Object.entries(table.colors)) {
@@ -113,7 +115,7 @@ export function searchTextForKeyword(
     for (const [alias, element] of Object.entries(table.aliases)) {
         consider(alias, table.colors[element]);
     }
-    return best?.className ?? null;
+    return state.best?.className ?? null;
 }
 
 /** 直接カラー指定（#rgb / #rrggbb / #rrggbbaa）かどうかを判定する関数 */
