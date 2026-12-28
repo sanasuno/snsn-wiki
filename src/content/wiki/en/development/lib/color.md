@@ -34,6 +34,10 @@ In article bodies, write it as an inline directive (talk posts go through the sa
 :color[キー表示]{keyword="fire" link}
 ```
 
+:color[炎属性]{keyword="fire"}
+:color[氷属性]
+:color[キー表示]{keyword="fire" link}
+
 ## Rules
 - Without `keyword`, the text is searched automatically. The longest match wins, and ties go to the earliest position. No match means no color (bold only).
 - A `keyword` in `#rgb` / `#rrggbb` / `#rrggbbaa` form is a direct color. Invalid forms are errors.

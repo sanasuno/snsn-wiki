@@ -34,6 +34,10 @@ En artikolaj tekstoj skribu ĝin kiel enlinian direktivon (diskutaj afiŝoj iras
 :color[キー表示]{keyword="fire" link}
 ```
 
+:color[炎属性]{keyword="fire"}
+:color[氷属性]
+:color[キー表示]{keyword="fire" link}
+
 ## Reguloj
 - Sen `keyword`, la teksto estas serĉata aŭtomate. La plej longa kongruo venkas, kaj egalecoj iras al la plej frua pozicio. Neniu kongruo signifas neniun koloron (nur grasa).
 - `keyword` en formo `#rgb` / `#rrggbb` / `#rrggbbaa` estas rekta koloro. Nevalidaj formoj estas eraroj.

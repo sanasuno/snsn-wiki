@@ -34,6 +34,10 @@ stableId: 072b8c9a-8dc2-419d-aecf-f8869169dfd7
 :color[キー表示]{keyword="fire" link}
 ```
 
+:color[炎属性]{keyword="fire"}
+:color[氷属性]
+:color[キー表示]{keyword="fire" link}
+
 ## 仕様
 - `keyword` 省略時はテキストから自動検索します。最長一致を優先し、同じ長さなら出現位置が早いものを選びます。該当がなければ色なし（太字のみ）です。
 - `keyword` が `#rgb` / `#rrggbb` / `#rrggbbaa` 形式なら直接カラー指定になります。不正な形式はエラーです。
