@@ -71,7 +71,7 @@ const depth = (s:string) => s.split('/').length;
 function register(map: SlugMap, key: string, slug: string): void {
     if (!key) return;
     if (Object.hasOwn(map, key) && map[key] !== slug) {
-        console.warn(`[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}"`);
+        console.warn(`[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}" -> resolved to "${resolved}" ...`);
         if (depth(slug) < depth(map[key])) map[key] = slug;
         return;
     }
@@ -195,3 +195,5 @@ export function resolveSlug(text: string, map: SlugMap): string {
 ```
 1. テキストを <code>[[slug-core.ts#slugify|slugify()]]</code> してマップを引きます。
 2. マップにあればそのスラッグを、なければテキスト自体を正規化したものを返します（存在しないページへのリンクとして扱われます）。
+
+曖昧なキー（同名ファイル・タイトル・alias の衝突）は例外にはせず、浅いスラッグが勝ち、同深度では先に走査した方が残ります。警告には解決先（`resolved to "..."`）を明示します。

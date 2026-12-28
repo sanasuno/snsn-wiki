@@ -13,10 +13,12 @@ import {
 interface Props {
     platform: ControllerPlatform;
     button: string;
+    /** 読み上げラベルのロケール（既定 ja） */
+    locale?: string;
 }
 
-const { platform, button } = Astro.props;
-const def = resolveControllerButton(platform, button);
+const { platform, button, locale = 'ja' } = Astro.props;
+const def = resolveControllerButton(platform, button, locale);
 const label = def ? `${PLATFORM_LABELS[platform]} ${def.label}` : `${platform} ${button}`;
 ---
 {def ? (

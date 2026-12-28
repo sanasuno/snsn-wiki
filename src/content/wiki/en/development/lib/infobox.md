@@ -1,7 +1,7 @@
 ---
 title: Infobox
 description: Development notes on the Infobox component and its data-resolution library.
-order: 17
+order: 18
 aliases: [infobox.ts, Infobox.astro]
 tags: [component, data]
 date: 2026-12-28
@@ -48,3 +48,4 @@ Body text (Markdown allowed)
 - The leaf form `::infobox{...}` has no body, and its label becomes the title. The inline form `:infobox[...]` is not supported.
 - Unknown directives (such as `:::note`) are an error, because they would otherwise silently disappear.
 - Styling lives in `@styles/infobox.css`, shared with the component. `aside` was added to the sanitizer's allowed tags.
+- JSON-side validation is strict too: unknown keys in the object form, unknown keys in `fields` entries, and duplicate `id` values (including number/string mixes) or entries without an `id` in the array form are build errors, treated as typos.

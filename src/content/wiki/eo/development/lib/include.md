@@ -1,7 +1,7 @@
 ---
 title: Artikola enpreno
 description: Disvolvigaj notoj pri artikola enpreno (transkludo, la Include-komponanto kaj ::include-sintakso).
-order: 20
+order: 21
 aliases: [include.ts, Include.astro]
 tags: [komponanto, sintakso]
 date: 2026-12-28

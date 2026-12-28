@@ -1,7 +1,7 @@
 ---
 title: キー表示
 description: キーの組み合わせ表示（Kbdコンポーネントと :kbd 記法）の開発メモです。
-order: 18
+order: 19
 aliases: [kbd.ts, Kbd.astro]
 tags: [コンポーネント, 記法]
 date: 2026-12-28

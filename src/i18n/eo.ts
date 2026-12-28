@@ -13,6 +13,7 @@ export const eo = {
 
     'header.skip': 'Salti al ĉefa enhavo',
     'header.sidebar.toggle': 'Baskuligi flankan strion',
+    'header.menu.toggle': 'Baskuligi serĉon kaj menuon',
     'header.theme.toggle': 'Baskuligi temon',
     'header.language.select': 'Elekti lingvon',
     'header.nav.title': 'Navigado',

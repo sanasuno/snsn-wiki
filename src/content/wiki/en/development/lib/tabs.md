@@ -1,7 +1,7 @@
 ---
 title: Tabs
 description: Development notes on tabs (the Tabs/Tab components and ::::tabs syntax).
-order: 22
+order: 23
 aliases: [Tabs.astro, Tab.astro]
 tags: [component, syntax]
 date: 2026-12-28

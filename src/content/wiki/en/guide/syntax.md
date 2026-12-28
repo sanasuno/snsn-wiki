@@ -85,3 +85,6 @@ Right column
 
 ## Data files
 JSON files in `src/data/` serve as data sources for infoboxes, keyword coloring, and similar features. They are read at build time; missing files or broken JSON are build errors.
+
+## Escaping wikilinks
+Writing `\[[Page name]]` displays it as-is without turning it into a link.

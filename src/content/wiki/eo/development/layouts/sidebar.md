@@ -224,3 +224,5 @@ Malfermadon/fermadon, faldadon kaj rulumadon al la nuna paĝo prizorgas la [[Fla
 - `setupSidebarToggle()`: Malfermas kaj fermas la poŝtelefonan tirkeston. Faras reciprokan ekskludadon kun la subpanelo per la evento `drawer:open` ([[Kaplinio]]).
 - `setupSidebarSections()`: Ŝaltas faldadon per la sekciaj rubrikbutonoj kaj sinkronigas `aria-expanded`.
 - `setupRevealCurrentLink()`: Kiam la ligilo de la nuna paĝo estas ekster la videbla areo, rulumas la flankbreton por montri ĝin centre.
+
+La sekcia `icon` el la agordo estas bildigita en la rubriko (kiel `fas fa-book-open` por la gvidila sekcio). Kun JavaScript malŝaltita, la poŝtelefona tirkesto povas esti malfermata kaj fermata per markobutona etikedo, kaj falditaj sekcioj estas montrataj malfalditaj por resti legeblaj (CSS, kiu validas nur kiam `html.js` mankas; la konduto kun JS ŝaltita ne ŝanĝiĝas).

@@ -71,7 +71,7 @@ const depth = (s:string) => s.split('/').length;
 function register(map: SlugMap, key: string, slug: string): void {
     if (!key) return;
     if (Object.hasOwn(map, key) && map[key] !== slug) {
-        console.warn(`[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}"`);
+        console.warn(`[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}" -> resolved to "${resolved}" ...`);
         if (depth(slug) < depth(map[key])) map[key] = slug;
         return;
     }
@@ -195,3 +195,5 @@ export function resolveSlug(text: string, map: SlugMap): string {
 ```
 1. Passes the text through <code>[[slug-core.ts#slugify|slugify()]]</code> and looks it up in the map.
 2. If it is in the map, returns that slug; otherwise returns the text itself normalized (treated as a link to a page that does not exist).
+
+Ambiguous keys (collisions between same-named files, titles, and aliases) are not an exception: the shallower slug wins, and at the same depth the first scanned remains. The warning states the resolution (`resolved to "..."`).

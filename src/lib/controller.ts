@@ -111,11 +111,13 @@ const ALIASES: Record<ControllerPlatform, Record<string, string>> = {
  * 大小文字・全角半角・別名（PSの X → × など）を吸収する。
  * @param platform プラットフォーム
  * @param button ボタン名
+ * @param locale 読み上げラベルのロケール（ja / en / eo。他は日本語）
  * @returns 定義。未知のボタンなら null
  */
 export function resolveControllerButton(
     platform: ControllerPlatform,
-    button: string
+    button: string,
+    locale: string = 'ja'
 ): ControllerButtonDef | null {
     const normalized = button.trim().normalize('NFKC').toUpperCase();
     const name = ALIASES[platform][normalized] ?? normalized;
@@ -127,8 +129,61 @@ export function resolveControllerButton(
         symbol,
         color,
         shape,
-        label: label ?? `${name}ボタン`,
+        label: localizedLabel(label, name, locale),
     };
+}
+
+/** 読み上げラベルのロケール別訳（キーは日本語ラベル。無いロケールは日本語に落とす） */
+const LABEL_TRANSLATIONS: Record<string, Record<string, string>> = {
+    en: {
+        'バツボタン': 'Cross button',
+        'マルボタン': 'Circle button',
+        'シカクボタン': 'Square button',
+        'サンカクボタン': 'Triangle button',
+        '左スティック押し込み': 'Left stick press',
+        '右スティック押し込み': 'Right stick press',
+        '十字キー上': 'D-pad up',
+        '十字キー下': 'D-pad down',
+        '十字キー左': 'D-pad left',
+        '十字キー右': 'D-pad right',
+        'オプションボタン': 'Options button',
+        'クリエイトボタン': 'Create button',
+        'PSボタン': 'PS button',
+        'メニューボタン': 'Menu button',
+        'ビューボタン': 'View button',
+        'プラスボタン': 'Plus button',
+        'マイナスボタン': 'Minus button',
+        'ホームボタン': 'Home button',
+        'キャプチャーボタン': 'Capture button',
+    },
+    eo: {
+        'バツボタン': 'Krucbutono',
+        'マルボタン': 'Cirklobutono',
+        'シカクボタン': 'Kvadratbutono',
+        'サンカクボタン': 'Triangulbutono',
+        '左スティック押し込み': 'Premo de maldekstra stirstango',
+        '右スティック押し込み': 'Premo de dekstra stirstango',
+        '十字キー上': 'Krucbutonaro supren',
+        '十字キー下': 'Krucbutonaro malsupren',
+        '十字キー左': 'Krucbutonaro maldekstren',
+        '十字キー右': 'Krucbutonaro dekstren',
+        'オプションボタン': 'Options-butono',
+        'クリエイトボタン': 'Create-butono',
+        'PSボタン': 'PS-butono',
+        'メニューボタン': 'Menubutono',
+        'ビューボタン': 'View-butono',
+        'プラスボタン': 'Plusbutono',
+        'マイナスボタン': 'Minusbutono',
+        'ホームボタン': 'Home-butono',
+        'キャプチャーボタン': 'Capture-butono',
+    },
+};
+
+function localizedLabel(label: string | undefined, name: string, locale: string): string {
+    if (label) return LABEL_TRANSLATIONS[locale]?.[label] ?? label;
+    if (locale === 'en') return `${name} button`;
+    if (locale === 'eo') return `${name}-butono`;
+    return `${name}ボタン`;
 }
 
 /** プラットフォームの表示名（読み上げ・title用） */

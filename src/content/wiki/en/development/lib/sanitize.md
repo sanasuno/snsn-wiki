@@ -1,7 +1,7 @@
 ---
 title: Sanitizer
 description: Development notes on the hast plugin that filters raw HTML in the body through an allowlist.
-order: 13
+order: 14
 aliases: [sanitize.ts]
 tags: [Development, Security]
 date: 2026-12-25
@@ -37,3 +37,5 @@ In Sätteri, a structural change to an ancestor element drops patches to its des
 
 ## Tests
 `tests/sanitize.test.ts` pins down the raw HTML sanitization and the dangerous-construct detection of `scripts/check-content.mjs` (XSS regression) (see [[Tests]]).
+
+For `aria-*` attributes, only descriptive/state ones (`aria-label`, `aria-labelledby`, `aria-describedby`, `aria-hidden`, `aria-current`, `aria-live`, etc.) pass, and enumerated values (such as `aria-hidden="true|false"`) are validated. Attributes that could hijack reading order, such as `aria-owns`, `aria-flowto`, and `aria-activedescendant`, are dropped.

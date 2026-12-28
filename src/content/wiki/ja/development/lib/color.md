@@ -1,7 +1,7 @@
 ---
 title: キーワード色付け
 description: キーワード色付け（Colorコンポーネントと :color 記法）の開発メモです。
-order: 21
+order: 22
 aliases: [keyword-color.ts, Color.astro]
 tags: [コンポーネント, 記法]
 date: 2026-12-28
@@ -45,3 +45,4 @@ stableId: 072b8c9a-8dc2-419d-aecf-f8869169dfd7
 - `link` は属性値がリンク先（記事名・スラッグ・https URL）、値なしならテキスト自体がリンク先です。記事リンクはウィキリンクと同じ解決を通り、存在しない記事は `wikilink-missing` になります。http/https以外のスキームはエラーです。
 - `no-bold` を付けると太字にしません。
 - コンポーネントはスロットにも対応しますが、その場合は `keyword` が必須です。
+- ライトの色は背景 `#f0f0f0` に対してコントラスト比4.5以上、ダークの色は背景 `#1a1a1a` に対して4.5以上を保ちます（`tests/contrast.test.ts` が固定）。キーワードを増やす場合もこの基準で色を選んでください。

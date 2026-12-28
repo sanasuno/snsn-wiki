@@ -1,7 +1,7 @@
 ---
 title: Data JSON loading
 description: Development notes on the library that loads JSON files under src/data.
-order: 16
+order: 17
 aliases: [data.ts]
 tags: [data]
 date: 2026-12-28

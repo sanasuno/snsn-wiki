@@ -28,14 +28,14 @@ jobs:
             - uses: actions/checkout@v5
             - uses: actions/setup-node@v5
               with:
-                node-version: '22'
+                node-version-file: .nvmrc
                 cache: npm
             - run: npm ci
             - run: npm run check
             - run: npm run check:content
             - run: npm test
             - run: npm run build
-            - run: node scripts/check-hosting-templates.mjs
+            - run: npm run check:hosting
     stable-id:        # PR 時のみ。stableId 不変性検査（fetch-depth: 0）
     hosting-matrix:   # ルート配信／サブパス配信の両ビルド検証
 ```
@@ -67,3 +67,5 @@ PR 時のみ実行されます。全履歴を取得し（`fetch-depth: 0`）、�
 - `BASE_PATH` : ベースパス（未設定時は [[site.config.ts]] の `basePath`）
 
 `url` が `example.com` のままビルドすると警告が出ます。本番では `SITE_URL` を設定するか `site.config.ts` を変更してください。canonical・OGP・サイトマップはこの値に依存します。
+
+Node.js のバージョンは `.nvmrc`（`22.23.4`）が正で、CI・デプロイ・テンプレートは `node-version-file: .nvmrc` で読みます。`npm run check:hosting` はテンプレート整合に加え、`.nvmrc` と `engines` 下限・Netlify テンプレートの `NODE_VERSION` の一致、実物の `deploy.yml` とテンプレートの同期（コメントと `SITE_URL` / `BASE_PATH` 以外の差分なし）を検査します。依存関係の更新は `.github/dependabot.yml` が週次でPRを作ります（npm / GitHub Actions、マージは手動判断）。

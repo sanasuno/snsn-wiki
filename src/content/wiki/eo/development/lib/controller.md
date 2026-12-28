@@ -1,7 +1,7 @@
 ---
 title: Regilbutonoj
 description: Disvolvigaj notoj pri montrado de regilbutonoj (la ControllerButton-komponanto kaj :ps-sintakso).
-order: 19
+order: 20
 aliases: [controller.ts, ControllerButton.astro]
 tags: [komponanto, sintakso]
 date: 2026-12-28
@@ -29,3 +29,5 @@ Konfirmu per :ps[×] / :xb[A] / :ns[A]
 - La NS-ABXY-koloroj estas pozicia kolorkodo, ne la reala aparata aspekto (blankaj literoj sur grizo).
 - Nekonata butono en la artikola sintakso estas eraro. La komponanto defaŭltas al simpla teksto kiel `PS FOO`.
 - `role="img"` kaj `aria-label` (ekzemple "PlayStation バツボタン") estas metitaj por ekranlegiloj. `role` / `ariaLabel` estis aldonitaj al la permesataj atributoj de la sanigilo.
+- Ekranlegilaj etikedoj estas lokaĵigitaj (ja / en / eo; la artikola lokaĵo por la artikola sintakso, la `locale`-prop por la komponanto; nekonataj lokaĵoj revenas al la japana). Ekzemple, en eo ĝi estas "PlayStation Krucbutono".
+- Butonaj fonkoloroj konservas kontrastan rilaton de almenaŭ 4.5 kontraŭ blanka teksto (fiksita de `tests/contrast.test.ts`).

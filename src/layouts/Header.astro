@@ -27,6 +27,10 @@ const navItems = headerNavItems.map((item) => ({
     {t('header.skip', locale)}
 </a>
 <header class="site-header">
+    <input type="checkbox" class="no-js-toggle-input" id="no-js-sidebar-toggle" aria-label={t('header.sidebar.toggle', locale)}>
+    <label class="sidebar-toggle no-js-sidebar-toggle" for="no-js-sidebar-toggle" title={t('header.sidebar.toggle', locale)}>
+        <i class="fas fa-bars" aria-hidden="true"></i>
+    </label>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label={t('header.sidebar.toggle', locale)} aria-expanded="false" aria-controls="sidebar">
         <i class="fas fa-bars" aria-hidden="true"></i>
     </button>
@@ -55,15 +59,10 @@ const navItems = headerNavItems.map((item) => ({
             class="header-search-input"
             placeholder={t('search.placeholder', locale)}
             autocomplete="off"
-            role="combobox"
-            aria-expanded="false"
-            aria-controls="header-search-dropdown"
-            aria-autocomplete="list"
         />
         <ul
             class="header-search-dropdown"
             id="header-search-dropdown"
-            role="listbox"
             aria-label={t('search.label', locale)}
             hidden
         ></ul>
@@ -80,6 +79,11 @@ const navItems = headerNavItems.map((item) => ({
         ))}
     </nav>
     
+    <input type="checkbox" class="no-js-toggle-input" id="no-js-header-menu-toggle" aria-label={t('header.menu.toggle', locale)}>
+    <label class="header-menu-toggle no-js-header-menu-toggle" for="no-js-header-menu-toggle" title={t('header.menu.toggle', locale)}>
+        <i class="fas fa-list" aria-hidden="true"></i>
+    </label>
+
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label={t('header.theme.toggle', locale)}>
         <i class="fas fa-moon theme-icon-light" aria-hidden="true"></i>
         <i class="fas fa-sun theme-icon-dark" aria-hidden="true"></i>

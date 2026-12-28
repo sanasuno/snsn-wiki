@@ -85,3 +85,6 @@ Dekstra kolumno
 
 ## Datumdosieroj
 JSON-dosieroj en `src/data/` servas kiel datumfontoj por infoboxoj, ŝlosilvorta kolorigado kaj similaj funkcioj. Ili legiĝas ĉe konstruo; mankantaj dosieroj aŭ rompitaj JSON estas konstruaj eraroj.
+
+## Eskapado de vikiligiloj
+Skribi `\[[Paĝnomo]]` montras ĝin tiel, kiel ĝi estas, sen transformi ĝin al ligilo.

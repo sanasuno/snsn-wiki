@@ -12,7 +12,8 @@ import {
     highlightMatches,
     splitMatches,
 } from '@lib/search/highlight';
-import { extractCodeText, mdToText } from '@lib/search/text';
+import { extractCodeText, mdToText, stripDirectiveSyntax } from '@lib/search/text';
+import { toSearchEntry } from '@lib/search/entry-build';
 import { searchEntries } from '@lib/search/query';
 import { getPageNumbers, paginate } from '@lib/pagination';
 
@@ -255,5 +256,99 @@ describe('paginate / getPageNumbers', () => {
         assert.deepEqual(getPageNumbers(1, 1), [1]);
         assert.deepEqual(getPageNumbers(5, 10), [1, null, 4, 5, 6, null, 10]);
         assert.deepEqual(getPageNumbers(4, 10), [1, 2, 3, 4, 5, null, 10]);
+    });
+});
+
+describe('stripDirectiveSyntax / mdToText（独自記法）', () => {
+    it('コンテナ記法は記法名・属性を落とし、ラベルと本文を残す', () => {
+        const md = [
+            ':::infobox[キャラ名]{src="characters" id="1"}',
+            '- HP: 10',
+            '本文です。',
+            ':::',
+        ].join('\n');
+        const text = mdToText(md);
+        assert.ok(text.includes('キャラ名'));
+        assert.ok(text.includes('HP: 10'));
+        assert.ok(text.includes('本文です。'));
+        assert.ok(!text.includes('infobox'));
+        assert.ok(!text.includes('characters'));
+    });
+
+    it('タブ・カラム・include の構造部分を落とす', () => {
+        const md = [
+            '::::tabs',
+            ':::tab[概要]',
+            'タブ本文',
+            ':::',
+            '::::',
+            '::::columns{cols=2}',
+            ':::col',
+            '左カラム',
+            ':::',
+            '::::',
+            '::include{slug="guide/writing"}',
+        ].join('\n');
+        const text = mdToText(md);
+        assert.ok(text.includes('概要'));
+        assert.ok(text.includes('タブ本文'));
+        assert.ok(text.includes('左カラム'));
+        assert.ok(!text.includes('tabs'));
+        assert.ok(!text.includes('columns'));
+        assert.ok(!text.includes('guide/writing'));
+        assert.ok(!text.includes(':::'));
+    });
+
+    it('インライン記法はラベルだけ残す', () => {
+        const text = mdToText('保存は :kbd[Ctrl+Shift+P]、:color[炎属性]{keyword="fire"}、:ps[×] です');
+        assert.equal(text, '保存は Ctrl+Shift+P、炎属性、× です');
+    });
+
+    it('コードブロック・インラインコード内の記法引用は残す', () => {
+        const md = '例: `:kbd[Ctrl+P]`\n```md\n:::infobox{src="characters"}\n```';
+        assert.ok(mdToText(md).includes(':kbd[Ctrl+P]'));
+        assert.ok(extractCodeText(md).includes(':::infobox{src="characters"}'));
+    });
+
+    it('未知のインラインディレクティブと通常の文章は残す', () => {
+        assert.equal(stripDirectiveSyntax('node:test の :foo[bar]{baz=1}'), 'node:test の :foo[bar]{baz=1}');
+        assert.equal(mdToText('時刻は 12:30 です'), '時刻は 12:30 です');
+    });
+});
+
+describe('toSearchEntry（検索インデックスDTO）', () => {
+    const page = {
+        id: 'ja/guide/writing',
+        body: ':::infobox[題]{src="characters"}\n本文です。\n:::\n```ts\nconst x = 1;\n```',
+        data: {
+            title: '記事の書き方',
+            aliases: ['書き方'],
+            tags: ['ガイド'],
+            isSubpage: false,
+            date: new Date('2026-12-28T00:00:00Z'),
+            updated: undefined,
+        },
+    };
+
+    it('記法の構造部分を含まない body と、コードを保持した code を作る', () => {
+        const entry = toSearchEntry(page, page.id);
+        assert.equal(entry.locale, 'ja');
+        assert.equal(entry.category, 'guide');
+        assert.deepEqual(entry.aliases, ['書き方']);
+        assert.ok(entry.body.includes('本文です。'));
+        assert.ok(!entry.body.includes('characters'));
+        assert.equal(entry.code, 'const x = 1;');
+        assert.equal(entry.date, '2026-12-28');
+        assert.equal(entry.updated, undefined);
+    });
+
+    it('alias・コードが無ければ省略する', () => {
+        const entry = toSearchEntry(
+            { ...page, body: '本文だけ', data: { ...page.data, aliases: [] } },
+            page.id,
+        );
+        assert.equal(entry.aliases, undefined);
+        assert.equal(entry.code, undefined);
+        assert.equal(entry.body, '本文だけ');
     });
 });

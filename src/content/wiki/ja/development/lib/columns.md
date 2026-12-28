@@ -1,7 +1,7 @@
 ---
 title: カラムレイアウト
 description: カラムレイアウト（Columns/Colコンポーネントと ::::columns 記法）の開発メモです。
-order: 23
+order: 24
 aliases: [Columns.astro, Col.astro]
 tags: [コンポーネント, 記法]
 date: 2026-12-28

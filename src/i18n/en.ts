@@ -12,6 +12,7 @@ export const en = {
     
     'header.skip': 'Skip to main content',
     'header.sidebar.toggle': 'Toggle sidebar',
+    'header.menu.toggle': 'Toggle search and menu',
     'header.theme.toggle': 'Toggle theme',
     'header.language.select': 'Select language',
     'header.nav.title': 'Navigation',

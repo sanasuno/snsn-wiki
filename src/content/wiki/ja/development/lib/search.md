@@ -1,7 +1,7 @@
 ---
 title: 検索ライブラリ
 description: 検索関連のライブラリの開発メモです。
-order: 11
+order: 12
 aliases: [search.ts, search/entry.ts, search/build.ts]
 tags: [開発, 検索]
 date: 2026-12-16
@@ -19,6 +19,7 @@ stableId: e5209cf2-e690-4a5a-bd1a-22546e155bfd
 | `@lib/search/highlight.ts` | ハイライト・スニペット抽出 |
 | `@lib/pagination.ts` | `paginate()`、`getPageNumbers()`（検索とは独立） |
 | `@lib/search/build.ts` | ビルド時専用。`buildSearchIndex(locale)` がインデックスを構築する |
+| `@lib/search/entry-build.ts` | 記事1件を検索エントリに変換する純関数 `toSearchEntry()` |
 | `src/pages/[locale]/api/search.json.ts` | ロケールごとのインデックス JSON エンドポイント |
 | `@scripts/header-search.ts` | ヘッダー検索欄。入力中ドロップダウン（上位8件）、Enter で検索ページへ |
 | `@scripts/search-page.ts` | 検索ページ。`?q=` / `?page=` を初期状態として扱い、入力やページ移動に合わせて結果と URL を更新 |
@@ -53,7 +54,7 @@ export interface SearchEntry {
 - クエリは空白（全角含む）で分割し、複数語は AND 条件です。
 - 比較は NFKC 正規化 + 小文字化した部分一致で、大文字小文字と全角半角を区別しません。日本語は分かち書きせず部分文字列で一致します。
 - 並び順はスコア順（タイトル・別名一致 3 > タグ一致 2 > 本文・コード一致 1、同点は表示ロケールでのタイトル順）です。
-- ヘッダー・検索ページとも `<form role="search">` で、JavaScript が無くても Enter で `?q=` 付き検索ページへ遷移します。入力欄には `<label>`（視覚的には隠す）と `aria-expanded` / `aria-controls` / `aria-activedescendant` を付け、上下キーでドロップダウン候補を選べます。検索ページの件数表示は `aria-live="polite"` です。
+- ヘッダー・検索ページとも `<form role="search">` で、JavaScript が無くても Enter で `?q=` 付き検索ページへ遷移します。入力欄には `<label>`（視覚的には隠す）を付け、ドロップダウンは combobox/listbox ではなく通常のリスト＋リンクとしてマークアップします。上下キーでの候補選択と Enter 遷移は見た目（`is-active`）と遷移だけを担います。検索ページの件数表示は `aria-live="polite"` です。
 - インデックスはヘッダーでは初回フォーカス時に遅延読み込みします（全ページで即時取得しないため）。読み込みに失敗した場合は次回のフォーカス・入力で再試行します。
 - ヘッダーのドロップダウンは上位8件を表示します。検索ページは1ページ50件で、50件を超える場合はページ送りを表示し、件数表示に表示中の範囲を併記します。入力はそれぞれ150ms / 200msのデバウンスで処理します。
 - ページの切り出しは `paginate()`（範囲外のページ番号は補正）、ページ送りの番号は `getPageNumbers()`（先頭・末尾・現在の前後を表示し、離れた番号は省略）が担当します。
@@ -64,3 +65,5 @@ export interface SearchEntry {
 `tests/search.test.ts` が、分割・AND 条件・重み付け・正規化・コードブロック中身の保持（`extractCodeText()`）・DTO 検証・ページ分割（`paginate()` / `getPageNumbers()`）を固定しています。検索仕様を変えたらテストも更新してください。
 
 ルートは [[ルート一覧]]、エンドポイントは [[グラフAPI]] と同じ `api/` 配下です。
+
+本文テキスト化（`mdToText()`）では、独自記法の構造部分（`:::infobox{src="…"}` の記法名・属性、`::::tabs` の閉じ行など）だけを除去し、ラベル・タブ名・本文は残します。属性値での誤ヒットやスニペットへの記法混入を防ぐためです。コードブロック・インラインコード内の記法引用は文字として残し、未知のインラインディレクティブも描画と同じく元の文字列として残します。

@@ -91,3 +91,33 @@ describe('formatInfoboxValue', () => {
         assert.equal(formatInfoboxValue(undefined, 'ctx'), null);
     });
 });
+
+describe('resolveInfoboxData（未知キー・重複id）', () => {
+    it('オブジェクト形式の未知キーはエラーになる', () => {
+        assert.throws(
+            () => resolveInfoboxData({ title: 'T', titel: 'typo' }, 'x'),
+            /unknown key "titel"/,
+        );
+    });
+
+    it('fields の未知キーはエラーになる', () => {
+        assert.throws(
+            () => resolveInfoboxData({ fields: [{ label: 'HP', value: 1, unit: 'pt' }] }, 'x'),
+            /fields\[0\] has unknown key "unit"/,
+        );
+    });
+
+    it('配列形式の重複idはエラーになる（数値と文字列の混在含む）', () => {
+        assert.throws(
+            () => resolveInfoboxData([{ id: 1, name: 'A' }, { id: '1', name: 'B' }], 'arr', '1'),
+            /duplicate id "1"/,
+        );
+    });
+
+    it('配列形式で id の無い要素はエラーになる', () => {
+        assert.throws(
+            () => resolveInfoboxData([{ name: 'A' }], 'arr', '1'),
+            /items\[0\] must be/,
+        );
+    });
+});

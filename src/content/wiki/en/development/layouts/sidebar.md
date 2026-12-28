@@ -224,3 +224,5 @@ Opening/closing, collapsing, and scrolling to the current page are handled by th
 - `setupSidebarToggle()`: Opens and closes the mobile drawer. Performs mutual exclusion with the subpanel via the `drawer:open` event ([[Header]]).
 - `setupSidebarSections()`: Toggles collapsing with the section heading buttons and synchronizes `aria-expanded`.
 - `setupRevealCurrentLink()`: When the link for the current page is outside the visible area, scrolls the sidebar to display it in the center.
+
+The section `icon` from the configuration is rendered in the heading (such as `fas fa-book-open` for the guide section). With JavaScript disabled, the mobile drawer can be opened and closed with a checkbox-based label, and collapsed sections are shown expanded so they remain readable (CSS that only applies when `html.js` is absent; behavior with JS enabled is unchanged).

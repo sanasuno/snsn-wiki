@@ -1,7 +1,7 @@
 ---
 title: Sanigilo
 description: Disvolvigaj notoj pri la hast-kromaĵo, kiu filtras krudan HTML en la teksto per permeslisto.
-order: 13
+order: 14
 aliases: [sanitize.ts]
 tags: [Disvolvigo, Sekureco]
 date: 2026-12-25
@@ -37,3 +37,5 @@ En Sätteri, struktura ŝanĝo al prapatra elemento forĵetas flikaĵojn al ĝia
 
 ## Testoj
 `tests/sanitize.test.ts` fiksas la sanigadon de kruda HTML kaj la detekton de danĝeraj konstrukcioj de `scripts/check-content.mjs` (XSS-regreso) (vidu [[Testoj]]).
+
+Por `aria-*`-atributoj, nur priskribaj/stato-aj (`aria-label`, `aria-labelledby`, `aria-describedby`, `aria-hidden`, `aria-current`, `aria-live` ktp.) trapasas, kaj enumitaj valoroj (kiel `aria-hidden="true|false"`) estas validigitaj. Atributoj, kiuj povus kapti la legordon, kiel `aria-owns`, `aria-flowto` kaj `aria-activedescendant`, estas forĵetitaj.

@@ -29,3 +29,5 @@ Koloroj estas CSS-variabloj en `src/styles/theme.css`, kaj dimensioj estas ĵeto
 
 ## Kapo kaj piedo
 Kapaj kaj piedaj ligoj difiniĝas en `src/layouts/header.nav.ts` / `footer.nav.ts`.
+
+La flankbreta sekcia agordo `icon` (Font Awesome-klaso) estas montrata en la rubriko. Post aldono de piktogramo, regeneru la subaron per `npm run subset:fontawesome`.

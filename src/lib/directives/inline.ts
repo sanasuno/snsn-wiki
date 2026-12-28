@@ -120,8 +120,8 @@ export const CONTROLLER_DIRECTIVES: Record<string, ControllerPlatform> = {
  * :ps[×] :xb[A] :ns[A] をコントローラーボタン表示に変換する。
  * 未知のボタンはタイプミスとしてエラーにする。
  */
-export function buildControllerButton(platform: ControllerPlatform, button: string): MdNode {
-    const def = resolveControllerButton(platform, button.trim());
+export function buildControllerButton(platform: ControllerPlatform, button: string, locale: string = 'ja'): MdNode {
+    const def = resolveControllerButton(platform, button.trim(), locale);
     if (!def) {
         throw new Error(`[controller] unknown ${platform} button: "${button.trim()}"`);
     }

@@ -120,3 +120,33 @@ describe('findViolations（CI検査）', () => {
         assert.deepEqual(v, []);
     });
 });
+
+describe('sanitizeProperties（aria-* 許可範囲）', () => {
+    it('説明・状態系の aria-* を通す', () => {
+        const out = sanitizeProperties('span', {
+            ariaLabel: '説明',
+            ariaLabelledBy: ['a', 'b'],
+            ariaHidden: 'true',
+            ariaCurrent: 'page',
+            ariaLive: 'polite',
+            ariaPosInSet: 1,
+        });
+        assert.equal(out.ariaLabel, '説明');
+        assert.deepEqual(out.ariaLabelledBy, ['a', 'b']);
+        assert.equal(out.ariaHidden, 'true');
+        assert.equal(out.ariaCurrent, 'page');
+        assert.equal(out.ariaLive, 'polite');
+        assert.equal(out.ariaPosInSet, 1);
+    });
+
+    it('構造を乗っ取る aria-* と不正な列挙値は落とす', () => {
+        const out = sanitizeProperties('span', {
+            ariaOwns: ['x'],
+            ariaFlowTo: ['y'],
+            ariaActiveDescendant: 'z',
+            ariaHidden: 'yes',
+            ariaLive: 'rude',
+        });
+        assert.deepEqual(out, {});
+    });
+});

@@ -187,6 +187,8 @@ const hasSubpanel = showSubpanel && (hasToc || graphPageId !== undefined);
 
         <!-- テーマ初期化スクリプト -->
         <script is:inline>
+            // JS有効時のみ html.js を付ける。無効時はCSSのみの開閉（チェックボックス方式）が効く
+            document.documentElement.classList.add('js');
             (function() {
                 let savedTheme = null;
                 try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
@@ -237,6 +239,10 @@ const hasSubpanel = showSubpanel && (hasToc || graphPageId !== undefined);
                             />
                         )}
                     </aside>
+                    <input type="checkbox" class="no-js-toggle-input" id="no-js-subpanel-toggle" aria-label={t('subpanel.open', locale)}>
+                    <label class="subpanel-drawer-button no-js-subpanel-toggle" for="no-js-subpanel-toggle" title={t('subpanel.open', locale)}>
+                        <i class="fas fa-list-ul" aria-hidden="true"></i>
+                    </label>
                     <button type="button" class="subpanel-drawer-button" id="subpanel-drawer-button"
                         aria-label={t('subpanel.open', locale)}
                         data-label-open={t('subpanel.open', locale)}

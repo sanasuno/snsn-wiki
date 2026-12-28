@@ -29,7 +29,55 @@ const DROP_TAGS = new Set([
 ]);
 
 /** 全タグ共通で許可する属性（hast のプロパティ名表記） */
-const GLOBAL_ATTRS = new Set(['className', 'id', 'title', 'lang', 'dir', 'role', 'ariaLabel']);
+const GLOBAL_ATTRS = new Set(['className', 'id', 'title', 'lang', 'dir', 'role']);
+
+/**
+ * 許可する aria-* 属性（hast のプロパティ名表記）。
+ * 説明・状態系だけを通し、aria-owns / aria-flowto / aria-activedescendant の
+ * ようにページ構造の読み上げ順を乗っ取れるものは通さない。
+ * 値の検証は ARIA_VALUE_RULES で行う（列挙値以外は落とす）。
+ */
+const ARIA_ATTRS = new Set([
+    'ariaLabel', 'ariaLabelledBy', 'ariaDescribedBy', 'ariaDetails',
+    'ariaHidden', 'ariaCurrent', 'ariaExpanded', 'ariaControls',
+    'ariaPressed', 'ariaSelected', 'ariaChecked', 'ariaDisabled',
+    'ariaLive', 'ariaAtomic', 'ariaBusy', 'ariaRoleDescription',
+    'ariaKeyShortcuts', 'ariaHasPopup', 'ariaInvalid', 'ariaRequired',
+    'ariaReadOnly', 'ariaOrientation', 'ariaSort', 'ariaLevel',
+    'ariaPosInSet', 'ariaSetSize',
+]);
+
+const ARIA_BOOLEAN = new Set(['true', 'false']);
+const ARIA_VALUE_RULES: Record<string, Set<string>> = {
+    ariaHidden: ARIA_BOOLEAN,
+    ariaExpanded: ARIA_BOOLEAN,
+    ariaPressed: new Set(['true', 'false', 'mixed']),
+    ariaSelected: ARIA_BOOLEAN,
+    ariaChecked: new Set(['true', 'false', 'mixed']),
+    ariaDisabled: ARIA_BOOLEAN,
+    ariaAtomic: ARIA_BOOLEAN,
+    ariaBusy: ARIA_BOOLEAN,
+    ariaRequired: ARIA_BOOLEAN,
+    ariaReadOnly: ARIA_BOOLEAN,
+    ariaCurrent: new Set(['page', 'step', 'location', 'date', 'time', 'true', 'false']),
+    ariaLive: new Set(['polite', 'assertive', 'off']),
+    ariaHasPopup: new Set(['false', 'true', 'menu', 'listbox', 'tree', 'grid', 'dialog']),
+    ariaInvalid: new Set(['false', 'true', 'grammar', 'spelling']),
+    ariaOrientation: new Set(['horizontal', 'vertical', 'undefined']),
+    ariaSort: new Set(['ascending', 'descending', 'none', 'other']),
+};
+
+function isAllowedAria(key: string, value: unknown): boolean {
+    if (!ARIA_ATTRS.has(key)) return false;
+    const rule = ARIA_VALUE_RULES[key];
+    if (rule) return typeof value === 'string' && rule.has(value.toLowerCase());
+    if (key === 'ariaLevel' || key === 'ariaPosInSet' || key === 'ariaSetSize') {
+        return typeof value === 'number' || (typeof value === 'string' && /^-?\d+$/.test(value));
+    }
+    // aria-labelledby 等のID参照リストは hast では文字列配列になる
+    if (Array.isArray(value)) return value.length > 0 && value.every((v) => typeof v === 'string' && v.length > 0);
+    return typeof value === 'string' && value.length > 0;
+}
 
 /** タグ別に許可する属性 */
 const TAG_ATTRS: Record<string, Set<string>> = {
@@ -121,6 +169,10 @@ export function sanitizeProperties(
         // data-* は wikilink の data-page 等、コード側が付けたものを通す。
         // 生HTML由来でも data 属性自体は実行能力を持たない。
         const isData = key.startsWith('data') && key.length > 4 && /^[A-Z]/.test(key[4]);
+        if (key.startsWith('aria') && key.length > 4 && /^[A-Z]/.test(key[4])) {
+            if (isAllowedAria(key, value)) out[key] = value as HastProperties[string];
+            continue;
+        }
         if (!GLOBAL_ATTRS.has(key) && !allowed?.has(key) && !isData) continue;
         if (URL_ATTRS.has(key) && !isSafeUrl(value, tag, key)) continue;
         if (tag === 'input' && key === 'type' && value !== 'checkbox') continue;

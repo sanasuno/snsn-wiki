@@ -1,7 +1,7 @@
 ---
 title: Talk library
 description: Development notes on the matching, aggregation, and rendering logic for talk pages (editing discussions).
-order: 14
+order: 15
 aliases: [talk.ts, talk-collection.ts, talk-render.ts]
 tags: [Development, Talk]
 date: 2026-12-25

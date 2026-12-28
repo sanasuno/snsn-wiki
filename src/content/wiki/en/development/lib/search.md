@@ -1,7 +1,7 @@
 ---
 title: Search library
 description: Development notes on the search-related library.
-order: 11
+order: 12
 aliases: [search.ts, search/entry.ts, search/build.ts]
 tags: [Development, Search]
 date: 2026-12-16
@@ -19,6 +19,7 @@ Search works by reading, on the client, a static index JSON generated at build t
 | `@lib/search/highlight.ts` | Highlighting and snippet extraction |
 | `@lib/pagination.ts` | `paginate()`, `getPageNumbers()` (independent of search) |
 | `@lib/search/build.ts` | Build-time only. `buildSearchIndex(locale)` builds the index |
+| `@lib/search/entry-build.ts` | Pure function `toSearchEntry()` converting one article to a search entry |
 | `src/pages/[locale]/api/search.json.ts` | The index JSON endpoint for each locale |
 | `@scripts/header-search.ts` | The header search box. A dropdown while typing (top 8 results), Enter goes to the search page |
 | `@scripts/search-page.ts` | The search page. Treats `?q=` / `?page=` as the initial state and updates the results and URL as the user types or moves between pages |
@@ -53,7 +54,7 @@ export interface SearchEntry {
 - The query is split on whitespace (including full-width spaces), and multiple words are combined with AND.
 - Comparison is substring matching after NFKC normalization and lowercasing, so case and full-width/half-width differences are ignored. Japanese is matched as substrings without word segmentation.
 - Results are ordered by score (title/alias match 3 > tag match 2 > body/code match 1; ties are ordered by title in the display locale).
-- Both the header and the search page use `<form role="search">`, so even without JavaScript, pressing Enter navigates to the search page with `?q=` attached. The input field has a `<label>` (visually hidden) and `aria-expanded` / `aria-controls` / `aria-activedescendant`, and dropdown candidates can be selected with the up/down keys. The result count on the search page is `aria-live="polite"`.
+- Both the header and the search page use `<form role="search">`, so even without JavaScript, pressing Enter navigates to the search page with `?q=` attached. The input field has a `<label>` (visually hidden), and the dropdown is marked up as an ordinary list with links, not a combobox/listbox. Up/down key selection and Enter navigation only handle the appearance (`is-active`) and navigation. The result count on the search page is `aria-live="polite"`.
 - In the header, the index is loaded lazily on first focus (so that it is not fetched immediately on every page). If loading fails, it is retried on the next focus or input.
 - The header dropdown shows the top 8 results. The search page shows 50 results per page; if there are more than 50, pagination is shown and the currently displayed range is included in the count display. Input is processed with a debounce of 150ms / 200ms respectively.
 - Slicing out pages is handled by `paginate()` (out-of-range page numbers are corrected), and the pagination numbers by `getPageNumbers()` (showing the first, last, and the neighbors of the current page, omitting distant numbers).
@@ -64,3 +65,5 @@ export interface SearchEntry {
 `tests/search.test.ts` pins down the splitting, AND condition, weighting, normalization, preservation of code block contents (`extractCodeText()`), DTO validation, and pagination (`paginate()` / `getPageNumbers()`). If you change the search specification, update the tests as well.
 
 Routes are in [[Route list]], and the endpoint is under `api/`, the same as [[Graph API]].
+
+When converting body text (`mdToText()`), only the structural parts of the custom syntax (notation names and attributes such as `:::infobox{src="…"}`, closing lines such as `::::tabs`) are removed; labels, tab names, and body text remain. This prevents false hits on attribute values and notation leaking into snippets. Notation quoted inside code blocks and inline code remains as text, and unknown inline directives also remain as the original string, matching rendering.

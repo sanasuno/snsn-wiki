@@ -64,8 +64,13 @@ const depth = (s:string) => s.split('/').length;
 function register(map: SlugMap, key: string, slug: string): void {
     if (!key) return;
     if (Object.hasOwn(map, key) && map[key] !== slug) {
-        console.warn(`[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}"`);
-        if (depth(slug) < depth(map[key])) map[key] = slug;
+        // 浅いスラッグが勝ち、同深度では先に走査した方が残る。解決先を明示する
+        const resolved = depth(slug) < depth(map[key]) ? slug : map[key];
+        console.warn(
+            `[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}" -> resolved to "${resolved}"`
+            + ' (shallower slug wins; same depth keeps the first scanned)'
+        );
+        map[key] = resolved;
         return;
     }
     map[key] =slug;

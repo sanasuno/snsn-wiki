@@ -1,7 +1,7 @@
 ---
 title: Komenta biblioteko
 description: Disvolvigaj notoj pri la agordaj tipoj kaj la validiga kaj mapiga logiko de la nedeviga komenta funkcio.
-order: 12
+order: 13
 aliases: [comments.ts, Comments.astro, CustomComments.astro]
 tags: [Disvolvigo, Komentoj]
 date: 2026-12-25
@@ -57,3 +57,5 @@ Solvas la komentajn bildigajn informojn laŭ paĝo (la redonvaloro estas `Resolv
 
 ## Testoj
 `tests/comments.test.ts` fiksas la agordan validigon, la mapigan ŝlosilon kaj la lingvan revenon ([[Testoj]]).
+
+Ankaŭ nekonataj agordaj ŝlosiloj (io ajn krom la ŝlosiloj permesataj por ĉiu `provider`) estas eraro, traktataj kiel tajperaroj. `reactionsEnabled` devas esti bulea.

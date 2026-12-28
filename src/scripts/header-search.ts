@@ -3,6 +3,8 @@
  * ヘッダー検索機能
  * フォーム送信（Enter）で検索ページへ遷移し、入力中はドロップダウンに
  * 上位結果を表示する。インデックスは初回フォーカス時に遅延読み込みする。
+ * ドロップダウンは combobox/listbox ではなく通常のリスト＋リンクとして
+ * マークアップし、上下キー選択は見た目（is-active）と Enter 遷移だけを担う。
  */
 import { defaultLocale } from '@i18n/i18n.config';
 import type { Locale } from '@lib/i18n';
@@ -46,26 +48,21 @@ export function setupHeaderSearch(): void {
 
     function closeDropdown(): void {
         dropdown!.hidden = true;
-        input!.setAttribute('aria-expanded', 'false');
-        input!.removeAttribute('aria-activedescendant');
         activeIndex = -1;
     }
 
     function setActive(next: number): void {
-        const options = dropdown!.querySelectorAll<HTMLElement>('[role="option"]');
-        if (options.length === 0) return;
-        activeIndex = (next + options.length) % options.length;
-        options.forEach((option, i) => {
-            option.setAttribute('aria-selected', i === activeIndex ? 'true' : 'false');
-            option.classList.toggle('is-active', i === activeIndex);
+        const items = dropdown!.querySelectorAll<HTMLElement>('li');
+        if (items.length === 0) return;
+        activeIndex = (next + items.length) % items.length;
+        items.forEach((item, i) => {
+            item.classList.toggle('is-active', i === activeIndex);
         });
-        input!.setAttribute('aria-activedescendant', options[activeIndex].id);
     }
 
     function render(query: string): void {
         dropdown!.replaceChildren();
         activeIndex = -1;
-        input!.removeAttribute('aria-activedescendant');
         // 読み込みや debounce の完了前にフォーカスが離れた場合は開かない
         if (!query.trim() || !index || !root!.contains(document.activeElement)) {
             closeDropdown();
@@ -75,15 +72,11 @@ export function setupHeaderSearch(): void {
         if (results.length === 0) {
             const li = document.createElement('li');
             li.className = 'header-search-empty';
-            li.setAttribute('role', 'presentation');
             li.textContent = noResultsText;
             dropdown!.appendChild(li);
         } else {
-            results.forEach((entry, i) => {
+            results.forEach((entry) => {
                 const li = document.createElement('li');
-                li.id = `header-search-option-${i}`;
-                li.setAttribute('role', 'option');
-                li.setAttribute('aria-selected', 'false');
                 const a = document.createElement('a');
                 a.href = searchEntryUrl(entry, locale);
                 a.className = 'header-search-result';
@@ -99,9 +92,6 @@ export function setupHeaderSearch(): void {
                 dropdown!.appendChild(li);
             });
             const li = document.createElement('li');
-            li.id = `header-search-option-${results.length}`;
-            li.setAttribute('role', 'option');
-            li.setAttribute('aria-selected', 'false');
             const a = document.createElement('a');
             a.href = `${getLocalePathUrl(locale, 'search')}?q=${encodeURIComponent(query)}`;
             a.className = 'header-search-view-all';
@@ -110,7 +100,6 @@ export function setupHeaderSearch(): void {
             dropdown!.appendChild(li);
         }
         dropdown!.hidden = false;
-        input!.setAttribute('aria-expanded', 'true');
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -141,7 +130,7 @@ export function setupHeaderSearch(): void {
             const delta = event.key === 'ArrowDown' ? 1 : -1;
             setActive(activeIndex < 0 ? (delta > 0 ? 0 : -1) : activeIndex + delta);
         } else if (event.key === 'Enter' && activeIndex >= 0) {
-            const link = dropdown.querySelectorAll<HTMLAnchorElement>('[role="option"] a')[activeIndex];
+            const link = dropdown.querySelectorAll<HTMLAnchorElement>('li a')[activeIndex];
             if (link) {
                 event.preventDefault();
                 window.location.href = link.href;

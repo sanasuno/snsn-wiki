@@ -57,25 +57,28 @@ function withTsExtension(file) {
 | `tests/slug-core.test.ts` | [[slug-core.ts]] のスラッグ正規化とルート用変換 | 8 |
 | `tests/category.test.ts` | [[category.ts]] のカテゴリ階層・翻訳 | 8 |
 | `tests/path.test.ts` | [[path.ts]] のロケール取得・スラッグ取得・末尾スラッシュ処理 | 7 |
-| `tests/search.test.ts` | [[search.ts]] のクエリ分割・AND・重み付け・正規化・コード保持（フェンスの長さ判定含む）・画像 alt/自動リンク保持・スニペット（書記素境界含む）・DTO検証・ページ分割 | 29 |
+| `tests/search.test.ts` | [[search.ts]] のクエリ分割・AND・重み付け・正規化・コード保持（フェンスの長さ判定含む）・画像 alt/自動リンク保持・スニペット（書記素境界含む）・DTO検証・ページ分割 | 36 |
 | `tests/recent.test.ts` | [[recent.ts]] の最近の更新抽出（updated優先・日付なし除外・同日タイトル順・件数制限） | 4 |
-| `tests/sanitize.test.ts` | `src/lib/sanitize.ts` の生HTMLサニタイズと `scripts/check-content.mjs` の危険構文検出（XSS回帰） | 15 |
+| `tests/sanitize.test.ts` | `src/lib/sanitize.ts` の生HTMLサニタイズと `scripts/check-content.mjs` の危険構文検出（XSS回帰） | 17 |
 | `tests/code-theme.test.ts` | コードブロックの二重テーマCSSが Sätteri 出力（`pre[data-language]`）に一致すること | 2 |
 | `tests/code-block.test.ts` | [[コードブロック]] の言語名変換・ヘッダー付与・サニタイザとの順序 | 5 |
 | `tests/lightbox.test.ts` | [[lightboxスクリプト]] の前後移動の循環・キャプション選択 | 2 |
 | `tests/fontawesome-subset.test.ts` | `src/` で使う Font Awesome アイコン・ユーティリティがサブセットCSSにすべてあること | 2 |
-| `tests/comments.test.ts` | [[コメントライブラリ]] の設定検証・対応付けキー・言語フォールバック | 10 |
+| `tests/comments.test.ts` | [[コメントライブラリ]] の設定検証・対応付けキー・言語フォールバック | 12 |
 | `tests/stable-id.test.ts` | `scripts/stable-id-lib.mjs` の付与・重複/廃止ID検査・差分不変性 | 17 |
 | `tests/talk.test.ts` | [[トークライブラリ]] の対応付け・集計・投稿描画と、check-content のトーク検査 | 15 |
 | `tests/data.test.ts` | [[データJSON読み込み]] のパス検証・キャッシュ・凍結・エラー区別 | 7 |
-| `tests/infobox.test.ts` | [[Infobox]] の解決・検証・フィールド行 | 11 |
+| `tests/infobox.test.ts` | [[Infobox]] の解決・検証・フィールド行 | 15 |
 | `tests/kbd.test.ts` | [[キー表示]] のキー組み合わせ解析 | 4 |
-| `tests/controller.test.ts` | [[コントローラーボタン]] の定義・別名・正規化 | 6 |
+| `tests/controller.test.ts` | [[コントローラーボタン]] の定義・別名・正規化 | 8 |
 | `tests/keyword-color.test.ts` | [[キーワード色付け]] の検索・最長一致・カラー検証 | 6 |
-| `tests/directives.test.ts` | 記事内記法（infobox / kbd / コントローラー / include / color / tabs / columns）の描画とエラー | 37 |
-| `tests/wikilink.test.ts` | [[ウィキリンク]] の変換とリンク内ネストの抑止 | 2 |
+| `tests/directives.test.ts` | 記事内記法（infobox / kbd / コントローラー / include / color / tabs / columns）の描画とエラー | 40 |
+| `tests/wikilink.test.ts` | [[ウィキリンク]] の変換とリンク内ネストの抑止 | 7 |
+| `tests/sync-constants.test.ts` | 重複定数（DROP_TAGS / STABLE_ID_PATTERN）の同期検査 | 2 |
+| `tests/slug.test.ts` | [[slug.ts]] の走査・登録・曖昧解決・解決 | 6 |
+| `tests/contrast.test.ts` | キーワード色・コントローラーボタンのコントラスト比 | 3 |
 
-合計197件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
+合計233件です。`slug-core.test.ts` は、空スラッグで `undefined` や空文字を返さないことを固定しています。空スラッグの規則そのものは [[slug-core.ts#routeSlug|routeSlug()]] ほかの節にあります。
 
 ## テストの追加
 1. `tests/` に `*.test.ts` を置きます。import は通常のコードと同じエイリアス（`@lib/...`）が使えます。

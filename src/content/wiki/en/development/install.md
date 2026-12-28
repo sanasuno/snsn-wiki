@@ -8,7 +8,7 @@ updated: 2026-12-25
 stableId: bbd9e7ea-f40b-4c59-ad22-5a91d863cf83
 ---
 ## Prerequisites
-- Node.js `>=22.23.4` (`engines` in `package.json`)
+- Node.js `>=22.23.4` (`engines` in `package.json`; development and CI use `22.23.4` from `.nvmrc`)
 - Install dependencies with `npm ci` (lockfile-pinned) or `npm install`.
 
 ## Installing Astro
@@ -150,3 +150,5 @@ npm install --save-dev @astrojs/check typescript postcss
 ```
 
 - `postcss` is needed to run `postcss.config.cjs` ([[PostCSS]]).
+
+Main npm scripts: `npm run check:hosting` (hosting template consistency check) and `npm run subset:fontawesome` (regenerates the Font Awesome subset; it stops with an error if an icon is not found). Target browsers are defined by `browserslist` in `package.json` (`defaults and supports es6-module` / `not dead`) and referenced by postcss-preset-env.

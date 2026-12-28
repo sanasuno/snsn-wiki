@@ -45,6 +45,72 @@ import { buildTabs, buildColumns } from './layout';
 import { buildKbd, buildColor, buildControllerButton, CONTROLLER_DIRECTIVES } from './inline';
 import { renderIncludeHtml as renderIncludeHtmlWith } from './include';
 
+/** 属性文字列（`bar=1 baz #id .cls`）を属性レコードに直す（復元候補の照合用） */
+function parseAttributeString(text: string): Record<string, string> {
+    const attrs: Record<string, string> = {};
+    for (const m of text.matchAll(/([^\s=]+)(?:=("[^"]*"|'[^']*'|[^\s]+))?/g)) {
+        const [, key, raw] = m;
+        const value = raw === undefined ? '' : raw.replace(/^["']|["']$/g, '');
+        if (key.startsWith('#')) attrs.id = key.slice(1);
+        else if (key.startsWith('.')) attrs.class = attrs.class ? `${attrs.class} ${key.slice(1)}` : key.slice(1);
+        else attrs[key] = value;
+    }
+    return attrs;
+}
+
+function attributesEqual(a: Record<string, string>, b: Record<string, string | null | undefined>): boolean {
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    return keysA.every((key) => a[key] === (b[key] ?? ''));
+}
+
+/**
+ * 未知のインラインディレクティブを元の文字列に戻す。
+ * ノードには原文の書式（引用符の有無・ラベルの有無）が残らないため、
+ * 原文から名前・ラベル・属性が一致する箇所を探してそのまま使う。
+ * 見つからない場合は書式を保てる範囲で再構成する
+ * （`:foo{bar=1}` を `:foo[]{bar="1"}` にしない）。
+ */
+function restoreUnknownTextDirective(
+    node: { name: string; attributes?: Record<string, string | null | undefined> | null; children?: unknown[] },
+    label: string,
+    source: string,
+    state: { lastSource: string; cursor: number },
+): string {
+    const attrs = node.attributes ?? {};
+    const hasLabel = (node.children?.length ?? 0) > 0;
+    if (source) {
+        if (source !== state.lastSource) {
+            state.lastSource = source;
+            state.cursor = 0;
+        }
+        const pattern = new RegExp(`:${node.name}(?:\\[([^\\]]*)\\])?(?:\\{([^}]*)\\})?`, 'g');
+        for (const from of [state.cursor, 0]) {
+            pattern.lastIndex = from;
+            let m: RegExpExecArray | null;
+            while ((m = pattern.exec(source)) !== null) {
+                const labelMatches = hasLabel
+                    ? m[1] === label
+                    : m[1] === undefined || m[1] === '';
+                if (!labelMatches) continue;
+                if (!attributesEqual(parseAttributeString(m[2] ?? ''), attrs)) continue;
+                state.cursor = m.index + m[0].length;
+                return m[0];
+            }
+        }
+    }
+    const attrText = Object.entries(attrs)
+        .map(([key, value]) => {
+            if (key === 'id') return `#${value}`;
+            if (key === 'class') return String(value).split(/\s+/).map((c) => `.${c}`).join(' ');
+            if (value == null || value === '') return key;
+            return /^[^\s"'=<>`]+$/.test(value) ? `${key}=${value}` : `${key}="${value}"`;
+        })
+        .join(' ');
+    return `:${node.name}${hasLabel ? `[${label}]` : ''}${attrText ? `{${attrText}}` : ''}`;
+}
+
 /**
  * 独自ディレクティブ記法（:::infobox / :kbd[...] / :ps[×] / ::include 等）を変換するプラグイン
  * @param options.base ベースパス（末尾スラッシュなし。ルート相対画像に補う）
@@ -55,6 +121,8 @@ export function remarkDirectives(
     options: { base?: string; locale?: string; includeChain?: string[] } = {}
 ): MdastPluginDefinition {
     const base = options.base?.replace(/\/$/, '') ?? '';
+    // 未知ディレクティブの原文復元用カーソル
+    const restoreState = { lastSource: '', cursor: 0 };
     return {
         name: 'remark-directives',
         containerDirective(node, ctx) {
@@ -136,9 +204,11 @@ export function remarkDirectives(
         textDirective(node, ctx) {
             const platform = CONTROLLER_DIRECTIVES[node.name];
             if (platform) {
+                const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
+                const locale = resolveLocale(options.locale, localeFromContentPath(filePath));
                 ctx.replaceNode(
                     node,
-                    buildControllerButton(platform, ctx.textContent(node as never)) as never
+                    buildControllerButton(platform, ctx.textContent(node as never), locale) as never
                 );
                 return;
             }
@@ -167,12 +237,9 @@ export function remarkDirectives(
             // （例: node:test の直後に [[...]] が続く）ため、元の文字列に戻す。
             // 既定の描画では無言で消えてしまう。
             const label = ctx.textContent(node as never);
-            const attrs = Object.entries(node.attributes ?? {})
-                .map(([key, value]) => (value == null ? key : `${key}="${value}"`))
-                .join(' ');
             ctx.replaceNode(
                 node,
-                text(`:${node.name}[${label}]${attrs ? `{${attrs}}` : ''}`) as never
+                text(restoreUnknownTextDirective(node, label, ctx.source ?? '', restoreState)) as never
             );
         },
     };

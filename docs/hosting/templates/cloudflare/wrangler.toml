@@ -12,7 +12,7 @@ not_found_handling = "404-page"
 
 # ビルド設定は Workers Builds / ダッシュボード側で指定する:
 #   build command: npm run build
-#   ビルド環境変数: NODE_VERSION=22, SITE_URL=https://<your-domain>
+#   ビルド環境変数: NODE_VERSION=22.23.4, SITE_URL=https://<your-domain>
 # SITE_URL はビルド時環境変数であり、wrangler.toml の [vars]
 # (Workers ランタイム変数) に書いてもビルドには渡らない。
 # BASE_PATH はルート配信のため不要 (既定 "/")。

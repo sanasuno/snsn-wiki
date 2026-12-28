@@ -6,5 +6,5 @@
 - エラーは公開ページに文言を出さず、例外でビルドを落とす。未知のブロックディレクティブはエラー、未知のインラインディレクティブは元の文字列として残す。
 - 検索インデックスの完全性を優先する（コードブロック内の文字を取り除かない）。
 - stableId は手書きせず `npm run assign-stable-ids` で付与し、一度付いたら変更・削除しない。
-- Font Awesome アイコンを追加したら `python3 scripts/subset-fontawesome.py . .` でサブセットを再生成する（忘れるとテストが落ちる）。
+- Font Awesome アイコンを追加したら `npm run subset:fontawesome` でサブセットを再生成する（忘れるとテストが落ちる。見つからないアイコンはエラーになる）。Node バージョンは `.nvmrc` が正。
 - astro check は結果行全体（errors/warnings/hints）を確認する。末尾だけ見てエラーを見落とさない。

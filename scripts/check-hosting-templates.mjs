@@ -85,15 +85,55 @@ for (const [rel, patterns] of yamlChecks) {
     }
 }
 
-// Node バージョン整合 (ワークフロー内 node-version)
+// Node バージョン整合: 正は .nvmrc。engines の下限と一致させ、
+// ワークフローは node-version-file で .nvmrc を読む。Netlify テンプレートの
+// NODE_VERSION は .nvmrc と同じ値にする。
+const nvmrc = read('.nvmrc').trim();
+const enginesMin = (pkg.engines?.node ?? '').match(/(\d+\.\d+\.\d+)/)?.[1];
+if (!/^\d+\.\d+\.\d+$/.test(nvmrc)) {
+    errors.push(`.nvmrc: バージョン形式が不正です (${nvmrc || '空'})`);
+} else if (enginesMin && nvmrc !== enginesMin) {
+    errors.push(`.nvmrc (${nvmrc}) が package.json engines の下限 (${enginesMin}) と不一致です`);
+}
 for (const rel of [
+    '.github/workflows/ci.yml',
+    '.github/workflows/deploy.yml',
     'docs/hosting/templates/github-pages/deploy.yml',
     'docs/hosting/templates/azure/azure-static-web-apps.yml',
 ]) {
     const text = read(rel);
-    const m = text.match(/node-version:\s*'?(\d+)'?/);
-    if (m && m[1] !== nodeMajor) {
-        errors.push(`${rel}: node-version ${m[1]} が package.json engines (Node ${nodeMajor}) と不一致です`);
+    if (!text) continue;
+    if (/node-version:/.test(text)) {
+        errors.push(`${rel}: node-version の直書きではなく node-version-file: .nvmrc を使ってください`);
+    }
+    if (!/node-version-file:\s*\.nvmrc/.test(text)) {
+        errors.push(`${rel}: node-version-file: .nvmrc がありません`);
+    }
+}
+{
+    const rel = 'docs/hosting/templates/netlify/netlify.toml';
+    const text = read(rel);
+    const m = text.match(/NODE_VERSION\s*=\s*"(\d+\.\d+\.\d+)"/);
+    if (!m || m[1] !== nvmrc) {
+        errors.push(`${rel}: NODE_VERSION が .nvmrc (${nvmrc}) と不一致です`);
+    }
+}
+
+// deploy.yml（実物）とテンプレートの同期検査。
+// 先頭コメントと SITE_URL / BASE_PATH の実値だけが違う想定で、
+// それ以外（ステップ・権限・アクション版）がずれたら落とす。
+{
+    const normalizeDeploy = (text) => text
+        .split('\n')
+        .filter((line) => !line.startsWith('#'))
+        .join('\n')
+        .replace(/SITE_URL:.*/, 'SITE_URL: <placeholder>')
+        .replace(/BASE_PATH:.*/, 'BASE_PATH: <placeholder>')
+        .trim();
+    const actual = normalizeDeploy(read('.github/workflows/deploy.yml'));
+    const template = normalizeDeploy(read('docs/hosting/templates/github-pages/deploy.yml'));
+    if (actual && template && actual !== template) {
+        errors.push('.github/workflows/deploy.yml と docs/hosting/templates/github-pages/deploy.yml が同期していません（コメントと SITE_URL/BASE_PATH 以外の差分があります）');
     }
 }
 

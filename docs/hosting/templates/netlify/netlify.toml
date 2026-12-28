@@ -6,7 +6,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "22"
+  NODE_VERSION = "22.23.4"
   # 公開URLのオリジンに置き換える。BASE_PATH はルート配信のため不要。
   SITE_URL = "https://<your-domain>"
 

@@ -15,14 +15,14 @@ jobs:
             - uses: actions/checkout@v5
             - uses: actions/setup-node@v5
               with:
-                node-version: '22'
+                node-version-file: .nvmrc
                 cache: npm
             - run: npm ci
             - run: npm run check
             - run: npm run check:content
             - run: npm test
             - run: npm run build
-            - run: node scripts/check-hosting-templates.mjs
+            - run: npm run check:hosting
     # stableId 不変性検査: 存続ページの stableId 変更・削除を PR で落とす。
     # マージベースを取るため全履歴を取得する。
     stable-id:
@@ -34,7 +34,7 @@ jobs:
                 fetch-depth: 0
             - uses: actions/setup-node@v5
               with:
-                node-version: '22'
+                node-version-file: .nvmrc
             - name: stableId の不変性検査
               run: node scripts/check-stable-id-immutability.mjs "$(git merge-base HEAD "origin/${{ github.base_ref }}")"
     # ホスティング非依存性の検証: ルート配信とサブパス配信の両方でビルドできること
@@ -56,7 +56,7 @@ jobs:
             - uses: actions/checkout@v5
             - uses: actions/setup-node@v5
               with:
-                node-version: '22'
+                node-version-file: .nvmrc
                 cache: npm
             - run: npm ci
             - run: npm run build

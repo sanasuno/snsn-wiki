@@ -144,3 +144,5 @@ while ((m = pattern.exec(text)) !== null) {
 5. Generas ligilnodon. Ekzistantaj paĝoj ricevas la klason `wikilink`, kaj paĝoj, kiuj ne ekzistas, ricevas la klason `wikilink wikilink-missing`. La rezoluta slug estas ĉiam metata en la atributon `data-page`.
 
 Tekstnodoj sen kongruoj ne estas anstataŭigataj kaj estas redonataj tiaj, kiaj ili estas. La aspekto de mankantaj ligiloj estas kolorkodita per `.wikilink-missing` en [[CSS de ĉefa enhavo]].
+
+Eskapitaj formoj kiel `\[[Paĝnomo]]` ne estas transformataj al ligiloj. Ĉar eskap-informo malaperas el la valoro de la teksta nodo, ĝi estas determinata per kongruigo kun la originala fonto (`ctx.source` en la kromprograma kunteksto). Ankaŭ `extractWikiLinks()` por la grafeo ne kalkulas eskapojn.

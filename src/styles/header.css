@@ -352,3 +352,65 @@
 .header-search-view-all:hover {
     background-color: var(--color-bg-hover);
 }
+
+/* JS無効時（html.js が無い）のモバイル到達性。
+   サイドバー・検索・ヘッダーナビをチェックボックスで開閉する。
+   JS有効時はラベルを隠し、従来のボタン／ドロップダウン挙動のままにする。 */
+.header-menu-toggle {
+    display: none;
+}
+@media (--sidebar-collapsed) {
+    html.js .no-js-sidebar-toggle,
+    html.js .no-js-header-menu-toggle {
+        display: none;
+    }
+    html:not(.js) button.sidebar-toggle {
+        display: none;
+    }
+    html:not(.js) .no-js-sidebar-toggle {
+        display: flex;
+        cursor: pointer;
+    }
+    html:not(.js) .no-js-header-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        min-height: 40px;
+        margin-left: auto;
+        color: var(--color-text-muted);
+        font-size: 1.1rem;
+        cursor: pointer;
+    }
+    html:not(.js) .theme-toggle {
+        margin-left: 0;
+    }
+    /* チェック時に検索フォームとナビをヘッダー直下のパネルとして出す */
+    html:not(.js) body:has(#no-js-header-menu-toggle:checked) .header-search {
+        display: flex;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-width: none;
+        height: 53px;
+        padding: 8px 12px;
+        background-color: var(--color-bg);
+        border-bottom: 1px solid var(--color-border);
+        z-index: var(--z-drawer);
+    }
+    html:not(.js) body:has(#no-js-header-menu-toggle:checked) .header-nav {
+        display: flex;
+        flex-wrap: wrap;
+        position: absolute;
+        top: calc(100% + 53px);
+        left: 0;
+        right: 0;
+        margin-left: 0;
+        padding: 8px 12px;
+        background-color: var(--color-bg);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
+        z-index: var(--z-drawer);
+    }
+}

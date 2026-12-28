@@ -1,7 +1,7 @@
 ---
 title: Code blocks
 description: Development notes on the hast plugin that adds a header with the language name and a copy button to code blocks.
-order: 15
+order: 16
 aliases: [code-block.ts]
 tags: [Development]
 date: 2026-12-25

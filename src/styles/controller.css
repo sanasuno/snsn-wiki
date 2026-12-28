@@ -1,5 +1,7 @@
 /* コントローラーボタン（@components/ControllerButton.astro と記事内 :ps[×] 等で共通）
-   色はクラスで持つ。記事描画のサニタイザがstyle属性を濾すため。 */
+   色はクラスで持つ。記事描画のサニタイザがstyle属性を濾すため。
+   背景色は白文字に対してコントラスト比 4.5 以上になるよう
+   色相を保ったまま明度を下げてある（tests/contrast.test.ts が固定）。 */
 .ctrl-btn {
     display: inline-flex;
     align-items: center;
@@ -22,12 +24,12 @@
     padding: 0.15em 0.5em;
     border-radius: 999px;
 }
-.ctrl-btn--blue { background-color: #5b8ccc; }
-.ctrl-btn--red { background-color: #cc5b5b; }
-.ctrl-btn--pink { background-color: #cc5bac; }
-.ctrl-btn--green { background-color: #5bcc8c; }
-.ctrl-btn--yellow { background-color: #ccac5b; }
-.ctrl-btn--gray { background-color: #777; }
+.ctrl-btn--blue { background-color: #3c77c2; }
+.ctrl-btn--red { background-color: #c74d4d; }
+.ctrl-btn--pink { background-color: #c4419f; }
+.ctrl-btn--green { background-color: #2a8551; }
+.ctrl-btn--yellow { background-color: #8e722c; }
+.ctrl-btn--gray { background-color: #757575; }
 .ctrl-btn--darkgray { background-color: #555; }
 
 /* 未知のボタンのフォールバック表示 */

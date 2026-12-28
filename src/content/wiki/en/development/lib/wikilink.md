@@ -144,3 +144,5 @@ while ((m = pattern.exec(text)) !== null) {
 5. Generates a link node. Existing pages get the `wikilink` class, and pages that do not exist get the `wikilink wikilink-missing` class. The resolved slug is always put in the `data-page` attribute.
 
 Text nodes with no matches are not replaced and are returned as-is. The appearance of missing links is color-coded by `.wikilink-missing` in [[Main content CSS]].
+
+Escaped forms such as `\[[Page name]]` are not turned into links. Because escape information disappears from the text node value, it is determined by matching against the original source (`ctx.source` in the plugin context). `extractWikiLinks()` for the graph also does not count escapes.

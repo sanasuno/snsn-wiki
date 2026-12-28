@@ -13,6 +13,7 @@ export const ja = {
 
     'header.skip': 'メインコンテンツへ移動',
     'header.sidebar.toggle': 'サイドバー切り替え',
+    'header.menu.toggle': '検索とメニュー切り替え',
     'header.theme.toggle': 'テーマ切り替え',
     'header.language.select': '言語選択',
     'header.nav.title': 'ナビゲーション',

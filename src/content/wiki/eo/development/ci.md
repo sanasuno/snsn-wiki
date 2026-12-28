@@ -28,14 +28,14 @@ jobs:
             - uses: actions/checkout@v5
             - uses: actions/setup-node@v5
               with:
-                node-version: '22'
+                node-version-file: .nvmrc
                 cache: npm
             - run: npm ci
             - run: npm run check
             - run: npm run check:content
             - run: npm test
             - run: npm run build
-            - run: node scripts/check-hosting-templates.mjs
+            - run: npm run check:hosting
     stable-id:        # PR 時のみ。stableId 不変性検査（fetch-depth: 0）
     hosting-matrix:   # ルート配信／サブパス配信の両ビルド検証
 ```
@@ -67,3 +67,5 @@ Retejaj agordoj povas esti superregataj per konstru-tempaj mediovariabloj ([[ast
 - `BASE_PATH`: la baza vojo (kiam neagordita, `basePath` en [[site.config.ts]])
 
 Konstruado dum `url` ankoraŭ estas `example.com` produktas averton. En produkto, agordu `SITE_URL` aŭ ŝanĝu `site.config.ts`. Canonical, OGP kaj la reteja mapo dependas de ĉi tiu valoro.
+
+La fonto de vero por la Node.js-versio estas `.nvmrc` (`22.23.4`); CI, deplojo kaj la ŝablonoj legas ĝin per `node-version-file: .nvmrc`. Krom ŝablona kohereco, `npm run check:hosting` kontrolas, ke `.nvmrc` kongruas kun la `engines`-minimumo kaj la Netlify-ŝablona `NODE_VERSION`, kaj ke la reala `deploy.yml` estas sinkrona kun la ŝablono (neniuj diferencoj krom komentoj kaj `SITE_URL` / `BASE_PATH`). Dependecaj ĝisdatigoj estas proponataj semajne de `.github/dependabot.yml` (npm / GitHub Actions; kunfando estas mana decido).

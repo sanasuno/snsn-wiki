@@ -1,7 +1,7 @@
 ---
 title: タブ表示
 description: タブ表示（Tabs/Tabコンポーネントと ::::tabs 記法）の開発メモです。
-order: 22
+order: 23
 aliases: [Tabs.astro, Tab.astro]
 tags: [コンポーネント, 記法]
 date: 2026-12-28

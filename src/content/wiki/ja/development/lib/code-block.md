@@ -1,7 +1,7 @@
 ---
 title: コードブロック
 description: コードブロックに言語名とコピーボタンのヘッダーを付ける hast プラグインの開発メモです。
-order: 15
+order: 16
 aliases: [code-block.ts]
 tags: [開発]
 date: 2026-12-25

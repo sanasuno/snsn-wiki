@@ -1,7 +1,7 @@
 ---
 title: Kodblokoj
 description: Disvolvigaj notoj pri la hast-kromaĵo, kiu aldonas kaplinion kun lingvonomo kaj kopibutono al kodblokoj.
-order: 15
+order: 16
 aliases: [code-block.ts]
 tags: [Disvolvigo]
 date: 2026-12-25

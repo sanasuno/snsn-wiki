@@ -1,7 +1,7 @@
 ---
 title: Key display
 description: Development notes on key-combination display (the Kbd component and :kbd syntax).
-order: 18
+order: 19
 aliases: [kbd.ts, Kbd.astro]
 tags: [component, syntax]
 date: 2026-12-28

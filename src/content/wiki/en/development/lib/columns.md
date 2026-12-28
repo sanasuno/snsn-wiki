@@ -1,7 +1,7 @@
 ---
 title: Column layout
 description: Development notes on the column layout (the Columns/Col components and ::::columns syntax).
-order: 23
+order: 24
 aliases: [Columns.astro, Col.astro]
 tags: [component, syntax]
 date: 2026-12-28

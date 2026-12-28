@@ -110,3 +110,20 @@
     }
 }
 
+
+/* JS無効時: チェックボックスでサブパネル（目次・ミニグラフ）を開く */
+@media (--subpanel-collapsed) {
+    html.js .no-js-subpanel-toggle {
+        display: none;
+    }
+    html:not(.js) button.subpanel-drawer-button {
+        display: none;
+    }
+    html:not(.js) .no-js-subpanel-toggle {
+        cursor: pointer;
+    }
+    html:not(.js) body:has(#no-js-subpanel-toggle:checked) .subpanel {
+        transform: translateX(0);
+        visibility: visible;
+    }
+}

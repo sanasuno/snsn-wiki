@@ -1,7 +1,7 @@
 ---
 title: Kolumna aranĝo
 description: Disvolvigaj notoj pri la kolumna aranĝo (la Columns/Col-komponantoj kaj ::::columns-sintakso).
-order: 23
+order: 24
 aliases: [Columns.astro, Col.astro]
 tags: [komponanto, sintakso]
 date: 2026-12-28

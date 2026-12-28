@@ -81,6 +81,31 @@ export function extractCodeText(md: string | undefined): string {
  * @param md マークダウンテキスト
  * @returns テキスト
  */
+/**
+ * 独自記法（ディレクティブ）の構造部分だけを取り除く関数
+ * `:::infobox{src="…"}` のような記法名・属性は検索対象にせず、ラベルと
+ * 本文は残す（属性値での誤ヒットとスニペットへの記法混入を防ぐ）。
+ * コードブロック・インラインコードの中身は対象外（呼び出し側で退避済み）。
+ * 未知のインラインディレクティブは描画でも元の文字列として残るため、
+ * ここでも残す（既知の記法名だけを構造として扱う）。
+ * @param text コード退避済みの本文
+ * @returns 記法の構造部分を取り除いたテキスト
+ */
+export function stripDirectiveSyntax(text: string): string {
+    return text
+        // コンテナ／葉形式の行: :::infobox[タイトル]{src="…"} / :::tab[ラベル] / ::include{slug="…"}
+        // ラベル（タイトル・タブ名）は残し、記法名と属性は落とす
+        .replace(
+            /^[ \t]{0,3}:{2,}(?:infobox|tabs|tab|columns|col|include)(?:\[([^\]]*)\])?(?:\{[^}]*\})?[ \t]*$/gm,
+            '$1',
+        )
+        // 閉じ行 ::: / ::::
+        .replace(/^[ \t]{0,3}:{3,}[ \t]*$/gm, '')
+        // インライン形式: :kbd[Ctrl+P] / :color[炎]{keyword="fire"} / :ps[×]
+        // ラベルだけ残し、記法名と属性は落とす
+        .replace(/:(?:kbd|color|ps|xb|ns)\[([^\]]*)\](?:\{[^}]*\})?/g, '$1');
+}
+
 export function mdToText(md: string | undefined): string {
     if (!md) {
         return '';
@@ -94,8 +119,12 @@ export function mdToText(md: string | undefined): string {
         cursor = block.end;
     }
     withoutCode += md.slice(cursor);
-    return withoutCode
-        .replace(/`([^`]+)`/g, (_, code: string) => `\uE000${inlineCode.push(code) - 1}\uE001`) // インラインコードは中身を残す
+    // インラインコードを退避してから記法の構造部分を除去する
+    // （コード中の :kbd[…] 等の引用は文字として残す）
+    const withoutDirectives = stripDirectiveSyntax(
+        withoutCode.replace(/`([^`]+)`/g, (_, code: string) => `\uE000${inlineCode.push(code) - 1}\uE001`),
+    );
+    return withoutDirectives
         .replace(/\[\[([^\]|#]+)#[^\]|]*\|([^\]]+)\]\]/g, '$2') // アンカー付き表示ラベルを残す
         .replace(/\[\[([^\]|#]+)#[^\]|]*\]\]/g, '$1') // アンカー付きページ名を残す
         .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2') // 表示ラベルを残す

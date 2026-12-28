@@ -1,7 +1,7 @@
 ---
 title: Serĉa biblioteko
 description: Disvolvigaj notoj pri la serĉ-rilata biblioteko.
-order: 11
+order: 12
 aliases: [search.ts, search/entry.ts, search/build.ts]
 tags: [Disvolvigo, Serĉo]
 date: 2026-12-16
@@ -19,6 +19,7 @@ La serĉo funkcias per legado, ĉe la kliento, de statika indeksa JSON generita 
 | `@lib/search/highlight.ts` | Reliefigo kaj fragmenta eltirado |
 | `@lib/pagination.ts` | `paginate()`, `getPageNumbers()` (sendependa de serĉo) |
 | `@lib/search/build.ts` | Nur por la konstrutempo. `buildSearchIndex(locale)` konstruas la indekson |
+| `@lib/search/entry-build.ts` | Pura funkcio `toSearchEntry()`, kiu konvertas unu artikolon al serĉero |
 | `src/pages/[locale]/api/search.json.ts` | La indeksa JSON-finpunkto por ĉiu lokaĵo |
 | `@scripts/header-search.ts` | La serĉkampo en la kaplinio. Falmenuo dum tajpado (la 8 plej bonaj rezultoj), Enter iras al la serĉpaĝo |
 | `@scripts/search-page.ts` | La serĉpaĝo. Traktas `?q=` / `?page=` kiel la komencan staton kaj ĝisdatigas la rezultojn kaj la URL-on dum la uzanto tajpas aŭ moviĝas inter paĝoj |
@@ -53,7 +54,7 @@ export interface SearchEntry {
 - La serĉdemando estas dividata laŭ blankspacoj (inkluzive de plenlarĝaj spacoj), kaj pluraj vortoj estas kombinitaj per AND.
 - La komparo estas parta kongruo post NFKC-normaligo kaj minuskligo, tiel ke diferencoj de majuskleco kaj plenlarĝeco/duonlarĝeco estas ignorataj. La japana estas kongruigata kiel subĉenoj sen vortsegmentado.
 - Rezultoj estas ordigitaj laŭ poentaro (kongruo de titolo/kromnomo 3 > kongruo de etikedo 2 > kongruo de teksto/kodo 1; egalaj poentaroj estas ordigitaj laŭ titolo en la montrolokaĵo).
-- Kaj la kaplinio kaj la serĉpaĝo uzas `<form role="search">`, tiel ke eĉ sen JavaScript, premi Enter navigas al la serĉpaĝo kun aldonita `?q=`. La enigkampo havas `<label>` (vide kaŝitan) kaj `aria-expanded` / `aria-controls` / `aria-activedescendant`, kaj falmenuaj kandidatoj povas esti elektataj per la supren/malsupren-klavoj. La nombro de rezultoj sur la serĉpaĝo estas `aria-live="polite"`.
+- Kaj la kaplinio kaj la serĉpaĝo uzas `<form role="search">`, tiel ke eĉ sen JavaScript, premi Enter navigas al la serĉpaĝo kun aldonita `?q=`. La enigkampo havas `<label>` (vide kaŝitan), kaj la falmenuo estas markita kiel ordinara listo kun ligiloj, ne combobox/listbox. Elekto per supren/malsupren-klavoj kaj navigado per Enter prizorgas nur la aspekton (`is-active`) kaj la navigadon. La nombro de rezultoj sur la serĉpaĝo estas `aria-live="polite"`.
 - En la kaplinio, la indekso estas ŝargata malfrue ĉe la unua fokuso (por ke ĝi ne estu alportata tuj sur ĉiu paĝo). Se la ŝargado malsukcesas, ĝi estas reproata ĉe la sekva fokuso aŭ enigo.
 - La falmenuo de la kaplinio montras la 8 plej bonajn rezultojn. La serĉpaĝo montras 50 rezultojn por paĝo; se estas pli ol 50, paĝigo estas montrata kaj la nun montrata intervalo estas inkludita en la nombrado. Enigo estas prilaborata kun malfruo de respektive 150ms / 200ms.
 - La eltranĉadon de paĝoj prizorgas `paginate()` (eksterintervalaj paĝnumeroj estas korektataj), kaj la paĝigajn numerojn `getPageNumbers()` (montrante la unuan, la lastan kaj la najbarojn de la nuna paĝo, preterlasante malproksimajn numerojn).
@@ -64,3 +65,5 @@ export interface SearchEntry {
 `tests/search.test.ts` fiksas la dividon, la AND-kondiĉon, la pezadon, la normaligon, la konservadon de la enhavo de kodblokoj (`extractCodeText()`), la DTO-validigon kaj la paĝigon (`paginate()` / `getPageNumbers()`). Se vi ŝanĝas la serĉspecifon, ĝisdatigu ankaŭ la testojn.
 
 La itineroj estas en [[Itinera listo]], kaj la finpunkto estas sub `api/`, same kiel [[Grafika API]].
+
+Kiam teksto estas konvertata (`mdToText()`), nur la strukturaj partoj de la propra sintakso (notaciaj nomoj kaj atributoj kiel `:::infobox{src="…"}`, fermaj linioj kiel `::::tabs`) estas forigitaj; etikedoj, langetaj nomoj kaj teksto restas. Tio malhelpas falsajn trafojn sur atributaj valoroj kaj notacian likon en fragmentojn. Notacio citita ene de kodblokoj kaj enlinia kodo restas kiel teksto, kaj ankaŭ nekonataj enliniaj direktivoj restas kiel la originala ĉeno, kongrue kun la bildigado.

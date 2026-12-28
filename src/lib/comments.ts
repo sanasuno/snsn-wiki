@@ -44,11 +44,30 @@ export function validateCommentsConfig(config: CommentsConfig): void {
     if (!config || typeof config !== 'object') {
         throw new Error('[site.config] comments must be an object like { provider: "none" }');
     }
+    const allowedKeys: Record<string, string[]> = {
+        none: ['provider'],
+        custom: ['provider'],
+        giscus: ['provider', 'repo', 'repoId', 'category', 'categoryId', 'reactionsEnabled'],
+    };
+    const allowed = allowedKeys[config.provider];
+    if (allowed) {
+        for (const key of Object.keys(config)) {
+            if (!allowed.includes(key)) {
+                throw new Error(
+                    `[site.config] comments has unknown key "${key}" for provider "${config.provider}"`
+                    + ` (allowed: ${allowed.join(', ')})`,
+                );
+            }
+        }
+    }
     switch (config.provider) {
         case 'none':
         case 'custom':
             return;
         case 'giscus': {
+            if (config.reactionsEnabled !== undefined && typeof config.reactionsEnabled !== 'boolean') {
+                throw new Error('[site.config] comments.reactionsEnabled must be a boolean');
+            }
             const missing = (['repo', 'repoId', 'category', 'categoryId'] as const)
                 .filter((key) => typeof config[key] !== 'string' || config[key].trim() === '');
             if (missing.length > 0) {

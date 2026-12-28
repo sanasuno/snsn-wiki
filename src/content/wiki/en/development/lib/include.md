@@ -1,7 +1,7 @@
 ---
 title: Article inclusion
 description: Development notes on article inclusion (transclusion, the Include component and ::include syntax).
-order: 20
+order: 21
 aliases: [include.ts, Include.astro]
 tags: [component, syntax]
 date: 2026-12-28

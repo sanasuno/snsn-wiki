@@ -1,7 +1,7 @@
 ---
 title: Langetoj
 description: Disvolvigaj notoj pri langetoj (la Tabs/Tab-komponantoj kaj ::::tabs-sintakso).
-order: 22
+order: 23
 aliases: [Tabs.astro, Tab.astro]
 tags: [komponanto, sintakso]
 date: 2026-12-28

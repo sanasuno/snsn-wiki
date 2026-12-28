@@ -272,7 +272,7 @@ const navItems = headerNavItems.map((item) => ({
 ## ヘッダー検索
 サイトタイトルとナビゲーションの間に検索フォーム（`#header-search`、`role="search"`）を置きます。送信先はそのロケールの [[検索ページ]] で、入力欄の `name="q"` が初期クエリになります。JavaScript が無効でも Enter で検索ページへ遷移できます。
 
-- 入力欄は `role="combobox"` で、`aria-expanded` / `aria-controls` / `aria-autocomplete="list"` を付けます。候補は `role="listbox"` のドロップダウン（初期状態は `hidden`）に表示します。
+- 入力欄は通常の検索入力で、候補は通常のリスト＋リンクのドロップダウン（初期状態は `hidden`）に表示します。combobox/listbox パターンは使いません。
 - ロケール、無結果文言、「すべての結果を見る」文言は `data-locale` / `data-no-results` / `data-view-all` 属性でスクリプトへ渡します。
 - 動作（インデックスの遅延読み込み、上位8件のドロップダウン、上下キー選択、IME変換中のキー無視）は [[検索スクリプト]] の `setupHeaderSearch()` が担当します。検索の仕様は [[検索ライブラリ]] を参照してください。
 
@@ -468,3 +468,6 @@ const showLanguageSwitcher: boolean = locales.length > 1;
 
 ### 言語切り替えスクリプト
 動作は [[言語切り替えスクリプト]] の `setupLanguageSwitch()` が担当します。言語リンクのクリックで選択ロケールを localStorage に保存し、メニュー外クリックと Escape キーでメニューを閉じます（Escape 時は `summary` にフォーカスを戻します）。遷移自体は通常のリンク遷移です。
+
+
+JavaScript が無効な場合、モバイルではチェックボックス方式のラベルで検索フォームとヘッダーナビをヘッダー直下のパネルとして開閉できます（検索自体はフォーム送信で検索ページへ遷移します）。サブパネル（目次）も同様にチェックボックスで開けます。JS有効時はラベルを隠し、従来のボタン挙動のままです。

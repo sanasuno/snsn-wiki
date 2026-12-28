@@ -1,7 +1,7 @@
 ---
 title: データJSON読み込み
 description: src/data配下のJSON読み込みライブラリの開発メモです。
-order: 16
+order: 17
 aliases: [data.ts]
 tags: [データ]
 date: 2026-12-28

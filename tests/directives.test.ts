@@ -406,3 +406,21 @@ describe('remarkDirectives（属性検証の整合）', () => {
         assert.match(html, /利用ガイド/);
     });
 });
+
+describe('remarkDirectives（未知インラインディレクティブの復元）', () => {
+    it('属性の書式を保って元の文字列に戻す', () => {
+        assert.match(render(':foo{bar=1}'), /:foo\{bar=1\}/);
+        assert.match(render(':foo[lab]{bar=1 baz}'), /:foo\[lab\]\{bar=1 baz\}/);
+        assert.match(render(':foo{bar="a b" #id .cls}'), /:foo\{bar="a b" #id \.cls\}/);
+    });
+
+    it('ラベルなし・属性なしでも [] を付けない', () => {
+        const html = render('a :foo b');
+        assert.match(html, /a :foo b/);
+        assert.doesNotMatch(html, /:foo\[\]/);
+    });
+
+    it('通常の文章中のコロンはそのまま残る', () => {
+        assert.match(render('node:test（[[テスト]]）'), /node:test（\[\[テスト\]\]）/);
+    });
+});

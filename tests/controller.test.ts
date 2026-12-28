@@ -40,3 +40,17 @@ describe('resolveControllerButton', () => {
         assert.equal(resolveControllerButton('XB', 'A')?.label, 'Aボタン');
     });
 });
+
+describe('resolveControllerButton（ロケール別ラベル）', () => {
+    it('en / eo の読み上げラベルを返す', () => {
+        assert.equal(resolveControllerButton('PS', '×', 'en')?.label, 'Cross button');
+        assert.equal(resolveControllerButton('PS', '×', 'eo')?.label, 'Krucbutono');
+        assert.equal(resolveControllerButton('XB', 'A', 'en')?.label, 'A button');
+        assert.equal(resolveControllerButton('XB', 'A', 'eo')?.label, 'A-butono');
+        assert.equal(resolveControllerButton('PS', '↑', 'en')?.label, 'D-pad up');
+    });
+
+    it('未知ロケールは日本語ラベルに落とす', () => {
+        assert.equal(resolveControllerButton('PS', '×', 'fr')?.label, 'バツボタン');
+    });
+});

@@ -8,7 +8,7 @@ updated: 2026-12-25
 stableId: bbd9e7ea-f40b-4c59-ad22-5a91d863cf83
 ---
 ## Antaŭkondiĉoj
-- Node.js `>=22.23.4` (`engines` en `package.json`)
+- Node.js `>=22.23.4` (`engines` en `package.json`; disvolvado kaj CI uzas `22.23.4` el `.nvmrc`)
 - Instalu dependaĵojn per `npm ci` (fiksita de lockfile) aŭ `npm install`.
 
 ## Instalado de Astro
@@ -150,3 +150,5 @@ npm install --save-dev @astrojs/check typescript postcss
 ```
 
 - `postcss` estas bezonata por ruligi `postcss.config.cjs` ([[PostCSS]]).
+
+Ĉefaj npm-skriptoj: `npm run check:hosting` (kontrolo de gastiga ŝablona kohereco) kaj `npm run subset:fontawesome` (regeneras la Font Awesome-subaron; ĝi haltas kun eraro, se piktogramo ne troviĝas). Celaj retumiloj estas difinitaj de `browserslist` en `package.json` (`defaults and supports es6-module` / `not dead`) kaj referencitaj de postcss-preset-env.

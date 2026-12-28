@@ -1,7 +1,7 @@
 ---
 title: Infobox
 description: Disvolvigaj notoj pri la Infobox-komponanto kaj ĝia datumrezolva biblioteko.
-order: 17
+order: 18
 aliases: [infobox.ts, Infobox.astro]
 tags: [komponanto, datumoj]
 date: 2026-12-28
@@ -48,3 +48,4 @@ Teksto (Markdown permesata)
 - La folia formo `::infobox{...}` havas neniun tekston, kaj ĝia etikedo fariĝas la titolo. La enlinia formo `:infobox[...]` ne estas subtenata.
 - Nekonataj direktivoj (kiel `:::note`) estas eraro, ĉar ili alie silente malaperus.
 - La stilado estas en `@styles/infobox.css`, komuna kun la komponanto. `aside` estis aldonita al la permesataj etikedoj de la sanigilo.
+- Ankaŭ JSON-flanka validigo estas strikta: nekonataj ŝlosiloj en la objekta formo, nekonataj ŝlosiloj en `fields`-eroj, kaj duobligitaj `id`-valoroj (inkluzive de mikso de nombro kaj ĉeno) aŭ eroj sen `id` en la tabela formo estas konstruaj eraroj, traktataj kiel tajperaroj.

@@ -1,7 +1,7 @@
 ---
 title: Comments library
 description: Development notes on the configuration types and the validation and mapping logic of the optional comments feature.
-order: 12
+order: 13
 aliases: [comments.ts, Comments.astro, CustomComments.astro]
 tags: [Development, Comments]
 date: 2026-12-25
@@ -57,3 +57,5 @@ Resolves the comment rendering information per page (the return value is `Resolv
 
 ## Tests
 `tests/comments.test.ts` pins down the configuration validation, the mapping key, and the language fallback ([[Tests]]).
+
+Unknown configuration keys (anything other than the keys allowed for each `provider`) are also an error, treated as typos. `reactionsEnabled` must be a boolean.

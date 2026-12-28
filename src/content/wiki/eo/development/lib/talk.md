@@ -1,7 +1,7 @@
 ---
 title: Diskuta biblioteko
 description: Disvolvigaj notoj pri la logiko de kongruigo, kunigo kaj bildigo por diskutpaĝoj (redaktaj diskutoj).
-order: 14
+order: 15
 aliases: [talk.ts, talk-collection.ts, talk-render.ts]
 tags: [Disvolvigo, Diskuto]
 date: 2026-12-25

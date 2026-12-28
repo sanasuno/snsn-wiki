@@ -57,25 +57,28 @@ Aldonante kromnomon, aldonu ĝin al ambaŭ tsconfig kaj ĉi tiu mapotabelo.
 | `tests/slug-core.test.ts` | Slug-normaligo kaj itinera konverto en [[slug-core.ts]] | 8 |
 | `tests/category.test.ts` | Kategoria hierarkio kaj traduko en [[category.ts]] | 8 |
 | `tests/path.test.ts` | Lingva akiro, slug-akiro kaj traktado de fina oblikvo en [[path.ts]] | 7 |
-| `tests/search.test.ts` | Demandodivido, AND, pezado, normaligo, kodkonservado (inkluzive juĝon de barila longo), konservado de bilda alt/aŭtoligilo, eltiraĵoj (inkluzive grafemajn limojn), DTO-validigo kaj paĝdivido en [[search.ts]] | 29 |
+| `tests/search.test.ts` | Demandodivido, AND, pezado, normaligo, kodkonservado (inkluzive juĝon de barila longo), konservado de bilda alt/aŭtoligilo, eltiraĵoj (inkluzive grafemajn limojn), DTO-validigo kaj paĝdivido en [[search.ts]] | 36 |
 | `tests/recent.test.ts` | Eltiro de lastaj ĝisdatigoj en [[recent.ts]] (prioritato de updated, ekskludo de sendataj paĝoj, samtagaj titola ordo, nombra limo) | 4 |
-| `tests/sanitize.test.ts` | Sanigado de kruda HTML en `src/lib/sanitize.ts` kaj detekto de danĝera sintakso en `scripts/check-content.mjs` (XSS-regreso) | 15 |
+| `tests/sanitize.test.ts` | Sanigado de kruda HTML en `src/lib/sanitize.ts` kaj detekto de danĝera sintakso en `scripts/check-content.mjs` (XSS-regreso) | 17 |
 | `tests/code-theme.test.ts` | Ke la duobla-tema CSS de kodblokoj kongruas kun eligo de Sätteri (`pre[data-language]`) | 2 |
 | `tests/code-block.test.ts` | Lingvonomo-konverto, kaplinia alkroĉo kaj ordo kun la sanigilo en [[Kodblokoj]] | 5 |
 | `tests/lightbox.test.ts` | Antaŭa/sekva ciklado kaj subskriba elekto en la [[Lightbox-skripto]] | 2 |
 | `tests/fontawesome-subset.test.ts` | Ke ĉiuj Font Awesome-piktogramoj kaj utilaĵoj uzataj en `src/` estas en la subara CSS | 2 |
-| `tests/comments.test.ts` | Agorda validigo, kunligaj ŝlosiloj kaj lingva rezervo en la [[Komenta biblioteko]] | 10 |
+| `tests/comments.test.ts` | Agorda validigo, kunligaj ŝlosiloj kaj lingva rezervo en la [[Komenta biblioteko]] | 12 |
 | `tests/stable-id.test.ts` | Atribuo, kontroloj de duobliĝintaj/emeritigita ID, kaj diferenca neŝanĝebleco en `scripts/stable-id-lib.mjs` | 17 |
 | `tests/talk.test.ts` | Kunligo, agregado kaj afiŝa bildigo en la [[Diskuta biblioteko]], plus diskuto-kontroloj en check-content | 15 |
 | `tests/data.test.ts` | Vojkontrolo, kaŝmemoro, frostigo kaj erardistingo en [[Datum-JSON-ŝargado]] | 7 |
-| `tests/infobox.test.ts` | Rezolvo, validigo kaj kampaj vicoj en [[Infobox]] | 11 |
+| `tests/infobox.test.ts` | Rezolvo, validigo kaj kampaj vicoj en [[Infobox]] | 15 |
 | `tests/kbd.test.ts` | Analizo de klavkombinoj en [[Klavmontrado]] | 4 |
-| `tests/controller.test.ts` | Difinoj, aliasoj kaj normaligo en [[Regilbutonoj]] | 6 |
+| `tests/controller.test.ts` | Difinoj, aliasoj kaj normaligo en [[Regilbutonoj]] | 8 |
 | `tests/keyword-color.test.ts` | Serĉo, plej longa kongruo kaj kolora validigo en [[Ŝlosilvorta kolorigado]] | 6 |
-| `tests/directives.test.ts` | Bildigo kaj eraroj de artikola sintakso (infobox / kbd / regilo / enpreno / koloro / langetoj / kolumnoj) | 37 |
-| `tests/wikilink.test.ts` | Konverto kaj subpremo de nestitaj ligoj en [[Vikiligiloj]] | 2 |
+| `tests/directives.test.ts` | Bildigo kaj eraroj de artikola sintakso (infobox / kbd / regilo / enpreno / koloro / langetoj / kolumnoj) | 40 |
+| `tests/wikilink.test.ts` | Konverto kaj subpremo de nestitaj ligoj en [[Vikiligiloj]] | 7 |
+| `tests/sync-constants.test.ts` | Sinkroniga kontrolo de duobligitaj konstantoj (DROP_TAGS / STABLE_ID_PATTERN) | 2 |
+| `tests/slug.test.ts` | Skanado, registrado, ambigueca solvo kaj solvo en [[slug.ts]] | 6 |
+| `tests/contrast.test.ts` | Kontrastaj rilatoj de ŝlosilvortaj koloroj kaj regilbutonoj | 3 |
 
-Entute 197. `slug-core.test.ts` fiksas, ke malplena slug ne redonas `undefined` aŭ malplenan ĉenon. La reguloj pri malplena slug mem estas en la sekcioj [[slug-core.ts#routeSlug|routeSlug()]] kaj aliaj.
+Entute 233. `slug-core.test.ts` fiksas, ke malplena slug ne redonas `undefined` aŭ malplenan ĉenon. La reguloj pri malplena slug mem estas en la sekcioj [[slug-core.ts#routeSlug|routeSlug()]] kaj aliaj.
 
 ## Aldonado de testoj
 1. Metu dosieron `*.test.ts` en `tests/`. Importoj povas uzi la samajn kromnomojn kiel normala kodo (`@lib/...`).

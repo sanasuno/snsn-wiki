@@ -1,7 +1,7 @@
 ---
 title: Klavmontrado
 description: Disvolvigaj notoj pri montrado de klavkombinaĵoj (la Kbd-komponanto kaj :kbd-sintakso).
-order: 18
+order: 19
 aliases: [kbd.ts, Kbd.astro]
 tags: [komponanto, sintakso]
 date: 2026-12-28

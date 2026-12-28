@@ -8,7 +8,7 @@ updated: 2026-12-28
 stableId: 6414dcec-4d6d-4da3-a142-dd18052dd1a7
 ---
 ## Requirements
-- Node.js `>=22.23.4`
+- Node.js `>=22.23.4` (matching the repository `.nvmrc` is the safe choice)
 - Git (articles and code are managed in a repository)
 
 ## Steps

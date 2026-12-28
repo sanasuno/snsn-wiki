@@ -8,7 +8,7 @@ updated: 2026-12-28
 stableId: 6414dcec-4d6d-4da3-a142-dd18052dd1a7
 ---
 ## Postuloj
-- Node.js `>=22.23.4`
+- Node.js `>=22.23.4` (kongrui kun la deponeja `.nvmrc` estas la sekura elekto)
 - Git (artikoloj kaj kodo administriĝas en deponejo)
 
 ## Paŝoj

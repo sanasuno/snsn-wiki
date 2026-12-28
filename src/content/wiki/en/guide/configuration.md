@@ -29,3 +29,5 @@ Colors are CSS variables in `src/styles/theme.css`, and dimensions are tokens in
 
 ## Header and footer
 Header and footer links are defined in `src/layouts/header.nav.ts` / `footer.nav.ts`.
+
+The sidebar section `icon` setting (a Font Awesome class) is shown in the heading. After adding an icon, regenerate the subset with `npm run subset:fontawesome`.

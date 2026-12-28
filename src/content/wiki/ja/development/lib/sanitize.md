@@ -1,7 +1,7 @@
 ---
 title: サニタイザ
 description: 本文中の生HTMLを許可リストで濾す hast プラグインの開発メモです。
-order: 13
+order: 14
 aliases: [sanitize.ts]
 tags: [開発, セキュリティ]
 date: 2026-12-25
@@ -37,3 +37,5 @@ Sätteri では祖先要素への構造変更が子孫要素へのパッチを�
 
 ## テスト
 `tests/sanitize.test.ts` が生HTMLサニタイズと `scripts/check-content.mjs` の危険構文検出（XSS回帰）を固定しています（[[テスト]]）。
+
+`aria-*` 属性は説明・状態系（`aria-label` / `aria-labelledby` / `aria-describedby` / `aria-hidden` / `aria-current` / `aria-live` など）だけを通し、列挙値（`aria-hidden="true|false"` 等）は検証します。`aria-owns` / `aria-flowto` / `aria-activedescendant` のように読み上げ順を乗っ取れるものは落とします。

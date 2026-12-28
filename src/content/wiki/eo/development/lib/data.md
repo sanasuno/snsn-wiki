@@ -1,7 +1,7 @@
 ---
 title: Datum-JSON-ŝargado
 description: Disvolvigaj notoj pri la biblioteko, kiu ŝargas JSON-dosierojn sub src/data.
-order: 16
+order: 17
 aliases: [data.ts]
 tags: [datumoj]
 date: 2026-12-28

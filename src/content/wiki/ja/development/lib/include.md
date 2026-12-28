@@ -1,7 +1,7 @@
 ---
 title: 記事の取り込み
 description: 記事の取り込み（transclusion、Includeコンポーネントと ::include 記法）の開発メモです。
-order: 20
+order: 21
 aliases: [include.ts, Include.astro]
 tags: [コンポーネント, 記法]
 date: 2026-12-28

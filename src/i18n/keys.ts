@@ -10,6 +10,7 @@ export const structuralKeys = [
 
     'header.skip',
     'header.sidebar.toggle',
+    'header.menu.toggle',
     'header.theme.toggle',
     'header.language.select',
     'header.nav.title',

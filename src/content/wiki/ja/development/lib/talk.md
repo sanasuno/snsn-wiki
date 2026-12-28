@@ -1,7 +1,7 @@
 ---
 title: トークライブラリ
 description: トークページ（編集議論）の対応付け・集計・描画ロジックの開発メモです。
-order: 14
+order: 15
 aliases: [talk.ts, talk-collection.ts, talk-render.ts]
 tags: [開発, トーク]
 date: 2026-12-25

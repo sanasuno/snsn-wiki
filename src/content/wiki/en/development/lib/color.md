@@ -1,7 +1,7 @@
 ---
 title: Keyword coloring
 description: Development notes on keyword coloring (the Color component and :color syntax).
-order: 21
+order: 22
 aliases: [keyword-color.ts, Color.astro]
 tags: [component, syntax]
 date: 2026-12-28
@@ -45,3 +45,4 @@ In article bodies, write it as an inline directive (talk posts go through the sa
 - With `link`, the attribute value is the target (article name, slug, or https URL); without a value, the text itself is the target. Article links go through the same resolution as wikilinks, and missing articles get `wikilink-missing`. Schemes other than http/https are errors.
 - `no-bold` disables the bold.
 - The component also supports slots, but then `keyword` is required.
+- Light colors keep a contrast ratio of at least 4.5 against the `#f0f0f0` background, and dark colors at least 4.5 against `#1a1a1a` (pinned by `tests/contrast.test.ts`). Choose colors by this standard when adding keywords too.

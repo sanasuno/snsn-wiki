@@ -43,10 +43,11 @@ const wiki = defineCollection({
         generateId: ({ entry }) => entry.replace(/\.md$/, '')
     })),
     schema: z.strictObject({
-        title: z.string(),
+        // 空タイトル・空白のみのタイトルは一覧・検索・OGPで壊れるため落とす
+        title: z.string().trim().min(1, 'title must not be empty'),
         description: z.string().optional(),
         order: z.number().default(99999999),
-        aliases: z.array(z.string()).default([]),
+        aliases: z.array(z.string().trim().min(1, 'alias must not be empty')).default([]),
         tags: z.array(tag).default([]).transform((tags) => [...new Set(tags)]),
         date: optionalDate,
         updated: optionalDate,

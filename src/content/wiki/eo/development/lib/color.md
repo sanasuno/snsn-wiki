@@ -1,7 +1,7 @@
 ---
 title: Ŝlosilvorta kolorigado
 description: Disvolvigaj notoj pri ŝlosilvorta kolorigado (la Color-komponanto kaj :color-sintakso).
-order: 21
+order: 22
 aliases: [keyword-color.ts, Color.astro]
 tags: [komponanto, sintakso]
 date: 2026-12-28
@@ -45,3 +45,4 @@ En artikolaj tekstoj skribu ĝin kiel enlinian direktivon (diskutaj afiŝoj iras
 - Kun `link`, la atributa valoro estas la celo (artikolonomo, slugo aŭ https-URL); sen valoro, la teksto mem estas la celo. Artikolaj ligoj iras tra la sama rezolvo kiel vikiligoj, kaj mankantaj artikoloj ricevas `wikilink-missing`. Skemoj krom http/https estas eraroj.
 - `no-bold` malŝaltas la grason.
 - La komponanto ankaŭ subtenas slotojn, sed tiam `keyword` estas deviga.
+- Helaj koloroj konservas kontrastan rilaton de almenaŭ 4.5 kontraŭ la fono `#f0f0f0`, kaj malhelaj koloroj almenaŭ 4.5 kontraŭ `#1a1a1a` (fiksita de `tests/contrast.test.ts`). Elektu kolorojn laŭ ĉi tiu normo ankaŭ kiam vi aldonas ŝlosilvortojn.

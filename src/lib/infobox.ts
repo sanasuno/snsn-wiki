@@ -61,7 +61,16 @@ function optionalString(
  * @param context エラーメッセージ用の文脈（ファイル名）
  * @returns 検証済みデータ
  */
+const OBJECT_KEYS = new Set(['title', 'image', 'body', 'fields']);
+
 function fromObject(record: Record<string, unknown>, context: string): InfoboxData {
+    for (const key of Object.keys(record)) {
+        if (!OBJECT_KEYS.has(key)) {
+            throw new Error(
+                `[infobox] ${context}: unknown key "${key}" (allowed: title, image, body, fields)`
+            );
+        }
+    }
     const data: InfoboxData = {
         title: optionalString(record, 'title', context),
         image: optionalString(record, 'image', context),
@@ -73,6 +82,15 @@ function fromObject(record: Record<string, unknown>, context: string): InfoboxDa
             throw new Error(`[infobox] ${context}: "fields" must be an array`);
         }
         data.fields = record.fields.map((field, index) => {
+            if (isRecord(field)) {
+                for (const key of Object.keys(field)) {
+                    if (key !== 'label' && key !== 'value') {
+                        throw new Error(
+                            `[infobox] ${context}: fields[${index}] has unknown key "${key}" (allowed: label, value)`
+                        );
+                    }
+                }
+            }
             if (!isRecord(field) || typeof field.label !== 'string') {
                 throw new Error(
                     `[infobox] ${context}: fields[${index}] must be { label: string, value: ... }`
@@ -96,6 +114,18 @@ function fromObject(record: Record<string, unknown>, context: string): InfoboxDa
  * @returns 変換済みデータ
  */
 function fromArray(items: unknown[], id: string, context: string): InfoboxData {
+    // 配列全体を検証する（参照されない要素の重複id・形崩れもタイプミスとして落とす）
+    const seenIds = new Set<string>();
+    items.forEach((item, index) => {
+        if (!isRecord(item) || (typeof item.id !== 'string' && typeof item.id !== 'number')) {
+            throw new Error(`[infobox] ${context}: items[${index}] must be an object with a string/number "id"`);
+        }
+        const itemId = String(item.id);
+        if (seenIds.has(itemId)) {
+            throw new Error(`[infobox] ${context}: duplicate id "${itemId}"`);
+        }
+        seenIds.add(itemId);
+    });
     const found = items.find(
         (item) => isRecord(item) && item.id !== undefined && String(item.id) === id
     );

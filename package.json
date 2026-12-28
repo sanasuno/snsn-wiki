@@ -17,16 +17,18 @@
     "test": "node --import ./tests/loader.mjs --test \"tests/*.test.ts\"",
     "check:content": "node scripts/check-content.mjs",
     "assign-stable-ids": "node scripts/assign-stable-ids.mjs",
-    "check:stable-id": "node scripts/check-stable-id-immutability.mjs"
+    "check:stable-id": "node scripts/check-stable-id-immutability.mjs",
+    "check:hosting": "node scripts/check-hosting-templates.mjs",
+    "subset:fontawesome": "python3 scripts/subset-fontawesome.py . ."
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/sitemap": "^3.7.4",
-    "@fortawesome/fontawesome-free": "^7.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.0",
     "d3": "^7.9.2",
     "github-slugger": "^2.0.0",
+    "postcss": "^8.5.31",
     "postcss-custom-media": "^12.0.3",
     "postcss-preset-env": "^11.6.1",
     "satori": "^0.64.3",
@@ -34,10 +36,14 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "@types/d3": "^7.4.3",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22.0.0",
-    "postcss": "^8.5.31",
     "typescript": "~6.0.3"
-  }
+  },
+  "browserslist": [
+    "defaults and supports es6-module",
+    "not dead"
+  ]
 }

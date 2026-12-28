@@ -29,3 +29,5 @@ stableId: e94c57e9-4b1a-4abb-af5e-09fc9d7d00af
 
 ## ヘッダー・フッター
 ヘッダーとフッターのリンクは `src/layouts/header.nav.ts` / `footer.nav.ts` で定義します。
+
+サイドバーのセクション設定 `icon`（Font Awesome クラス）は見出しに表示されます。アイコンを追加したら `npm run subset:fontawesome` でサブセットを再生成してください。

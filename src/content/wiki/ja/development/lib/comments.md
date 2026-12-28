@@ -1,7 +1,7 @@
 ---
 title: コメントライブラリ
 description: 任意コメント機能の設定型と検証・対応付けロジックの開発メモです。
-order: 12
+order: 13
 aliases: [comments.ts, Comments.astro, CustomComments.astro]
 tags: [開発, コメント]
 date: 2026-12-25
@@ -57,3 +57,5 @@ export type CommentsConfig =
 
 ## テスト
 `tests/comments.test.ts` が設定検証・対応付けキー・言語フォールバックを固定しています（[[テスト]]）。
+
+設定の未知キー（`provider` ごとに許可されたキー以外）もタイプミスとしてエラーになります。`reactionsEnabled` は真偽値でなければなりません。

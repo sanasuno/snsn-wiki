@@ -8,7 +8,7 @@ updated: 2026-12-25
 stableId: bbd9e7ea-f40b-4c59-ad22-5a91d863cf83
 ---
 ## 前提
-- Node.js `>=22.23.4`（`package.json` の `engines`）
+- Node.js `>=22.23.4`（`package.json` の `engines`。開発・CIでは `.nvmrc` の `22.23.4` を使います）
 - 依存関係のインストールは `npm ci`（lockfile 固定）または `npm install` で行います。
 
 ## Astro インストール
@@ -150,3 +150,5 @@ npm install --save-dev @astrojs/check typescript postcss
 ```
 
 - `postcss` は `postcss.config.cjs` の実行に必要です（[[PostCSS]]）。
+
+主な npm script: `npm run check:hosting`（ホスティングテンプレート整合検査）、`npm run subset:fontawesome`（Font Awesome サブセット再生成。見つからないアイコンがあるとエラーで止まります）。対象ブラウザは `package.json` の `browserslist`（`defaults and supports es6-module` / `not dead`）で定義し、postcss-preset-env が参照します。

@@ -224,3 +224,5 @@ if (autoAddUnknownCategories) {
 - `setupSidebarToggle()` : モバイル用ドロワーの開閉。`drawer:open` イベントでサブパネルと排他制御します（[[ヘッダー]]）。
 - `setupSidebarSections()` : セクション見出しボタンで折りたたみを切り替え、`aria-expanded` を同期します。
 - `setupRevealCurrentLink()` : 現在ページのリンクが表示領域外にある場合、サイドバーをスクロールして中央に表示します。
+
+セクション設定の `icon` は見出しに描画されます（guide セクションの `fas fa-book-open` など）。JavaScript が無効な場合、モバイルではチェックボックス方式のラベルでドロワーを開閉でき、折りたたみセクションは全て展開された状態で読めます（`html.js` が無いときだけ効くCSS。JS有効時の挙動は変わりません）。

@@ -71,7 +71,7 @@ const depth = (s:string) => s.split('/').length;
 function register(map: SlugMap, key: string, slug: string): void {
     if (!key) return;
     if (Object.hasOwn(map, key) && map[key] !== slug) {
-        console.warn(`[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}"`);
+        console.warn(`[slugmap] ambiguous key "${key}": "${map[key]}" / "${slug}" -> resolved to "${resolved}" ...`);
         if (depth(slug) < depth(map[key])) map[key] = slug;
         return;
     }
@@ -195,3 +195,5 @@ export function resolveSlug(text: string, map: SlugMap): string {
 ```
 1. Pasigas la tekston tra <code>[[slug-core.ts#slugify|slugify()]]</code> kaj serĉas ĝin en la mapo.
 2. Se ĝi estas en la mapo, redonas tiun slug-on; alie redonas la tekston mem normaligitan (traktatan kiel ligilon al paĝo, kiu ne ekzistas).
+
+Ambigvaj ŝlosiloj (kolizioj inter samnomaj dosieroj, titoloj kaj aliasoj) ne estas escepto: la malpli profunda slug venkas, kaj je la sama profundo la unue skanita restas. La averto indikas la solvon (`resolved to "..."`).

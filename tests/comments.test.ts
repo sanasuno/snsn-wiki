@@ -98,3 +98,23 @@ describe('resolveComments', () => {
         assert.equal(resolved.kind === 'giscus' && resolved.reactionsEnabled, false);
     });
 });
+
+describe('validateCommentsConfig（未知キー）', () => {
+    it('provider ごとの未知キーはエラーになる', () => {
+        assert.throws(
+            () => validateCommentsConfig({ provider: 'none', repo: 'owner/name' } as CommentsConfig),
+            /unknown key "repo" for provider "none"/,
+        );
+        assert.throws(
+            () => validateCommentsConfig({ ...GISCUS, theme: 'dark' } as CommentsConfig),
+            /unknown key "theme" for provider "giscus"/,
+        );
+    });
+
+    it('reactionsEnabled が真偽値でなければエラーになる', () => {
+        assert.throws(
+            () => validateCommentsConfig({ ...GISCUS, reactionsEnabled: 'yes' } as unknown as CommentsConfig),
+            /reactionsEnabled must be a boolean/,
+        );
+    });
+});

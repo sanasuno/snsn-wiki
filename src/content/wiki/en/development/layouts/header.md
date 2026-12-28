@@ -272,7 +272,7 @@ const navItems = headerNavItems.map((item) => ({
 ## Header search
 A search form (`#header-search`, `role="search"`) is placed between the site title and the navigation. The submission target is the [[Search page]] of that locale, and the input field's `name="q"` becomes the initial query. Even with JavaScript disabled, pressing Enter navigates to the search page.
 
-- The input field has `role="combobox"`, with `aria-expanded` / `aria-controls` / `aria-autocomplete="list"`. Candidates are shown in a `role="listbox"` dropdown (initially `hidden`).
+- The input is an ordinary search input, and candidates are shown in a dropdown that is an ordinary list with links (initially `hidden`). The combobox/listbox pattern is not used.
 - The locale, the no-results text, and the "view all results" text are passed to the script via the `data-locale` / `data-no-results` / `data-view-all` attributes.
 - The behavior (lazy loading of the index, a dropdown of the top 8 results, up/down key selection, ignoring keys during IME composition) is handled by `setupHeaderSearch()` in the [[Search scripts]]. See the [[Search library]] for the search specification.
 
@@ -468,3 +468,6 @@ const showLanguageSwitcher: boolean = locales.length > 1;
 
 ### Language switch script
 The behavior is handled by `setupLanguageSwitch()` in the [[Language switch script]]. Clicking a language link saves the selected locale to localStorage, and clicking outside the menu or pressing the Escape key closes the menu (on Escape, focus returns to the `summary`). The navigation itself is ordinary link navigation.
+
+
+With JavaScript disabled, on mobile the search form and header navigation can be opened and closed as a panel directly under the header with a checkbox-based label (search itself navigates to the search page by form submission). The subpanel (table of contents) can likewise be opened with a checkbox. With JS enabled, the labels are hidden and the conventional button behavior remains.

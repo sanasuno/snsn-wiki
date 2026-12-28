@@ -272,7 +272,7 @@ const navItems = headerNavItems.map((item) => ({
 ## Kaplinia serĉo
 Serĉformularo (`#header-search`, `role="search"`) estas metata inter la reteja titolo kaj la navigado. La sendocelo estas la [[Serĉpaĝo]] de tiu lokaĵo, kaj la `name="q"` de la eniga kampo fariĝas la komenca demando. Eĉ kun JavaScript malŝaltita, premado de Enter navigas al la serĉpaĝo.
 
-- La eniga kampo havas `role="combobox"`, kun `aria-expanded` / `aria-controls` / `aria-autocomplete="list"`. Kandidatoj estas montrataj en falmenuo kun `role="listbox"` (komence `hidden`).
+- La enigo estas ordinara serĉenigo, kaj kandidatoj estas montrataj en falmenuo, kiu estas ordinara listo kun ligiloj (komence `hidden`). La combobox/listbox-ŝablono ne estas uzata.
 - La lokaĵo, la teksto por senrezulto kaj la teksto «vidi ĉiujn rezultojn» estas transdonataj al la skripto per la atributoj `data-locale` / `data-no-results` / `data-view-all`.
 - La konduton (malfrua ŝargado de la indekso, falmenuo de la supraj 8 rezultoj, elekto per supraj/malsupraj klavoj, ignorado de klavoj dum IME-komponado) prizorgas `setupHeaderSearch()` en la [[Serĉaj skriptoj]]. Vidu la [[Serĉa biblioteko]] por la serĉa specifo.
 
@@ -468,3 +468,6 @@ const showLanguageSwitcher: boolean = locales.length > 1;
 
 ### Lingvoŝanĝa skripto
 La konduton prizorgas `setupLanguageSwitch()` en la [[Lingvoŝanĝa skripto]]. Klako de lingva ligilo konservas la elektitan lokaĵon en localStorage, kaj klako ekster la menuo aŭ premado de la klavo Escape fermas la menuon (ĉe Escape, fokuso revenas al `summary`). La navigado mem estas ordinara ligila navigado.
+
+
+Kun JavaScript malŝaltita, poŝtelefone la serĉformularo kaj kaplinia navigado povas esti malfermataj kaj fermataj kiel panelo rekte sub la kaplinio per markobutona etikedo (serĉo mem navigas al la serĉpaĝo per formulara sendo). La subpanelo (enhavtabelo) same povas esti malfermata per markobutono. Kun JS ŝaltita, la etikedoj estas kaŝitaj kaj la kutima butona konduto restas.
