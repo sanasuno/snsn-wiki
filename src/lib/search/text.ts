@@ -96,14 +96,14 @@ export function stripDirectiveSyntax(text: string): string {
         // コンテナ／葉形式の行: :::infobox[タイトル]{src="…"} / :::tab[ラベル] / ::include{slug="…"}
         // ラベル（タイトル・タブ名）は残し、記法名と属性は落とす
         .replace(
-            /^[ \t]{0,3}:{2,}(?:infobox|tabs|tab|columns|col|include)(?:\[([^\]]*)\])?(?:\{[^}]*\})?[ \t]*$/gm,
+            /^[ \t]{0,3}:{2,}(?:infobox|tabs|tab|columns|col|include|navbox)(?:\[([^\]]*)\])?(?:\{[^}]*\})?[ \t]*$/gm,
             '$1',
         )
         // 閉じ行 ::: / ::::
         .replace(/^[ \t]{0,3}:{3,}[ \t]*$/gm, '')
         // インライン形式: :kbd[Ctrl+P] / :color[炎]{keyword="fire"} / :ps[×]
         // ラベルだけ残し、記法名と属性は落とす
-        .replace(/:(?:kbd|color|ps|xb|ns)\[([^\]]*)\](?:\{[^}]*\})?/g, '$1');
+        .replace(/:(?:kbd|color|ps|xb|ns|ruby)\[([^\]]*)\](?:\{[^}]*\})?/g, '$1');
 }
 
 export function mdToText(md: string | undefined): string {

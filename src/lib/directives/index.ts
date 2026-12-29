@@ -41,6 +41,7 @@ import type { MdastPluginDefinition } from 'satteri';
 import { fileURLToPath } from 'node:url';
 import { isLocale, locales, resolveLocale, localeFromContentPath } from '../locale';
 import { text } from './mdast';
+import { normalizeSlugLike } from '../slug-core';
 import { parseDirective, buildInfobox } from './infobox';
 import { buildTabs, buildColumns, buildNavbox } from './layout';
 import { buildKbd, buildColor, buildControllerButton, buildRuby, CONTROLLER_DIRECTIVES } from './inline';
@@ -191,7 +192,10 @@ export function remarkDirectives(
                 }
                 // ホスト記事を連鎖の起点にして自己参照も検出する
                 const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
-                const host = filePath.match(/src[\\/]content[\\/]wiki[\\/](.+)\.md$/)?.[1]?.replace(/\\/g, '/');
+                const rawHost = filePath.match(/src[\\/]content[\\/]wiki[\\/](.+)\.md$/)?.[1]?.replace(/\\/g, '/');
+                // include 側の ID（正規化済み）と同じ形にして比較する
+                const [hostDir, ...hostRest] = rawHost?.split('/') ?? [];
+                const host = rawHost ? `${hostDir}/${normalizeSlugLike(hostRest.join('/'))}` : undefined;
                 const chain = options.includeChain ?? (host ? [host] : []);
                 const hostLocale = host?.split('/')[0];
                 if (attrs.locale && !isLocale(attrs.locale)) {

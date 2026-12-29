@@ -6,8 +6,12 @@
 import { defineCollection } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { buildCache, resetCache } from './lib/slug';
+import { resolve } from 'node:path';
+import { buildCache, resetCache, getDirLatestMtime, getDirFileListKey } from './lib/slug';
 import { talkDataSchema } from './lib/talk-schema';
+
+// 他ファイルの中身を描画に取り込む記法
+const EMBEDS = /::(?:include|navbox|infobox)|(?<![A-Za-z0-9]):color\[/;
 
 // 本文の描画結果は他ファイル（リンク先の有無・タイトル・alias）にも依存するため、
 // リンク索引を digest に混ぜて、索引が変わったら再描画させる
@@ -19,9 +23,17 @@ const withLinkIndex = (loader: Loader): Loader => ({
         const key = JSON.stringify([[...slugs], map]);
         return loader.load({
             ...context,
-            generateDigest: (data) => context.generateDigest(
-                (typeof data === 'string' ? data : JSON.stringify(data)) + key,
-            ),
+            generateDigest: (data) => {
+                const raw = typeof data === 'string' ? data : JSON.stringify(data);
+                // 取り込み先の本文や src/data の変更でも再描画させる
+                const cache = buildCache();
+                const dataDir = resolve(process.cwd(), 'src/data');
+                // mtime の粒度で取りこぼさないよう、ファイル一覧も混ぜる
+                const deps = EMBEDS.test(raw)
+                    ? `${cache.mtime}:${cache.fileListKey}:${getDirLatestMtime(dataDir)}:${getDirFileListKey(dataDir)}`
+                    : '';
+                return context.generateDigest(raw + key + deps);
+            },
         });
     },
 });

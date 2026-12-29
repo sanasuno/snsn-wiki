@@ -13,6 +13,7 @@ type SlugMap = Record<string, string>;
 interface SlugMapCache {
     map: SlugMap;
     slugs: Set<string>;
+    files: Map<string, string>;
     mtime: number;
     fileListKey: string;
 }
@@ -31,7 +32,7 @@ const wikiDir = path.resolve(process.cwd(), 'src/content/wiki');
  * @param dir ディレクトリパス
  * @returns 最終更新時刻
  */
-function getDirLatestMtime(dir: string): number {
+export function getDirLatestMtime(dir: string): number {
     let latest = 0;
     if (!fs.existsSync(dir)) return latest;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true})) {
@@ -50,6 +51,24 @@ function getDirLatestMtime(dir: string): number {
         }
     }
     return latest;
+}
+
+/**
+ * ディレクトリ配下のファイル一覧キー（相対パスの連結）を取得する関数。
+ * 追加・削除・リネームの検出用で、mtime の粒度に依存しない。
+ */
+export function getDirFileListKey(dir: string, prefix = ''): string {
+    if (!fs.existsSync(dir)) return '';
+    const names: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (entry.isDirectory()) {
+            names.push(getDirFileListKey(path.join(dir, entry.name), rel));
+        } else {
+            names.push(rel);
+        }
+    }
+    return names.filter(Boolean).sort().join('|');
 }
 
 const depth = (s:string) => s.split('/').length;
@@ -97,13 +116,13 @@ function parseNormalizedFrontmatter(raw: string): ParsedFrontmatter {
  * @param prefix プレフィックス
  * @param map スラッグマップ
  */
-export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, map: SlugMap): void {
+export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, map: SlugMap, files?: Map<string, string>): void {
     const entries = fs.readdirSync(dir, { withFileTypes: true})
         .sort((a, b) => (a.name < b.name ? -1 : 1));
     for (const entry of entries) {
         const fullPath = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-            scanWikiFiles(fullPath, slugs, `${prefix}/${entry.name}`, map);
+            scanWikiFiles(fullPath, slugs, `${prefix}/${entry.name}`, map, files);
             continue;
         }
         if (!/\.md$/.test(entry.name)) continue;
@@ -123,6 +142,7 @@ export function scanWikiFiles(dir: string, slugs: Set<string>, prefix: string, m
                 }
             }
             slugs.add(`${locale}/${baseSlug}`);
+            files?.set(`${locale}/${baseSlug}`, fullPath);
         } catch (error) {
             console.error(`Error reading file ${fullPath}:`, error);
         }
@@ -172,12 +192,13 @@ export function buildCache(): SlugMapCache {
 
     const map: SlugMap = {};
     const slugs = new Set<string>();
+    const files = new Map<string, string>();
     if (fs.existsSync(wikiDir)) {
         for (const d of fs.readdirSync(wikiDir, { withFileTypes: true })) {
-            if (d.isDirectory()) scanWikiFiles(path.join(wikiDir, d.name), slugs, d.name, map);
+            if (d.isDirectory()) scanWikiFiles(path.join(wikiDir, d.name), slugs, d.name, map, files);
         }
     }
-    _cache = { map, slugs, mtime: wikiMtime, fileListKey };
+    _cache = { map, slugs, files, mtime: wikiMtime, fileListKey };
     return _cache;
 }
 

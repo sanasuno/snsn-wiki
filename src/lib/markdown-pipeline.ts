@@ -11,6 +11,7 @@ import { remarkWikiLinks } from './wikilink';
 import { sanitizeRawHtml } from './sanitize';
 import { codeBlockHeader } from './code-block';
 import { normalizeBase } from './url';
+import { prefixBase } from './prefix-base';
 import type { RemarkDirectivesFactory } from './directives/include';
 
 export interface MarkdownPipelineOptions {
@@ -35,13 +36,15 @@ export function mdastPlugins(
 }
 
 /** hastプラグイン列（生HTMLサニタイズ＋コードブロックヘッダー）を作る関数 */
-export function hastPlugins() {
+export function hastPlugins({ base, codeHeader = true }: { base?: string; codeHeader?: boolean } = {}) {
     return [
         // 生HTMLを要素化して許可リストで濾す（保存型XSS対策）
         ...sanitizeRawHtml(),
         // コードブロックの言語名＋コピーボタン（button を落とす
         // サニタイザの後段に置く）
-        codeBlockHeader(),
+        ...(codeHeader ? [codeBlockHeader()] : []),
+        // ルート相対の href / src に base を補う
+        prefixBase(base),
     ];
 }
 
@@ -49,12 +52,13 @@ export function hastPlugins() {
 export function renderMarkdownFragment(
     body: string,
     options: MarkdownPipelineOptions,
-    remarkDirectives: RemarkDirectivesFactory
+    remarkDirectives: RemarkDirectivesFactory,
+    { codeHeader = true }: { codeHeader?: boolean } = {}
 ): string {
     // プラグインは同期のみのため結果は Promise にならない
     const result = markdownToHtml(body, {
         mdastPlugins: mdastPlugins(options, remarkDirectives),
-        hastPlugins: hastPlugins(),
+        hastPlugins: hastPlugins({ base: options.base, codeHeader }),
         features: { rawHtml: true, directive: true },
     });
     return (result as { html: string }).html;

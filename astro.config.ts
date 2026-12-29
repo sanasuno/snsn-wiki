@@ -69,7 +69,7 @@ const wikiLinkReload = {
     hooks: {
         'astro:server:setup': ({ server, refreshContent }: HookParameters<'astro:server:setup'>) => {
             const onChange = async (file: string) => {
-                if (!/src[\\/]content[\\/]wiki[\\/].+\.md$/.test(file)) return;
+                if (!/src[\\/](?:content[\\/]wiki[\\/].+\.md|data[\\/].+\.json)$/.test(file)) return;
                 resetCache();
                 await refreshContent?.({ loaders: ['glob-loader'] });
                 for (const env of Object.values(server.environments)) env.moduleGraph.invalidateAll();
@@ -88,7 +88,7 @@ export default defineConfig({
     markdown: {
         processor: satteri({
             mdastPlugins: mdastPlugins({ base }, remarkDirectives),
-            hastPlugins: hastPlugins(),
+            hastPlugins: hastPlugins({ base }),
             features: {
                 rawHtml: true,
                 directive: true,

@@ -57,7 +57,9 @@ export function renderIncludeHtml(
     let bodyHtml = renderMarkdownFragment(
         target.body,
         { base, locale: target.locale, includeChain: [...chain, target.id] },
-        remarkDirectives
+        remarkDirectives,
+        // ヘッダーはホスト側のパイプラインで一度だけ付ける
+        { codeHeader: false }
     );
 
     // 見出しIDなどがホスト記事と衝突しないよう接頭辞を付ける（内部アンカーも追随）

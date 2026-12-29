@@ -53,6 +53,11 @@ function matchValueInSource(
     return null;
 }
 
+/** 開き [[ か閉じ ]] がエスケープされているか（表セル内の \| は区切りとして扱う） */
+function isEscapedLink(escaped: Set<number>, m: RegExpMatchArray): boolean {
+    return hasEscaped(escaped, m.index!, 2) || hasEscaped(escaped, m.index! + m[0].length - 2, 2);
+}
+
 /** 値の範囲内にエスケープされた文字があるか */
 function hasEscaped(escaped: Set<number>, start: number, length: number): boolean {
     for (let i = start; i < start + length; i++) {
@@ -92,7 +97,7 @@ export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Reco
             const matched = slice ? matchValueInSource(node.value, slice, 0) : null;
             const escaped = matched && matched.end === slice.length ? matched.escaped : new Set<number>();
             for (const m of node.value.matchAll(pattern)) {
-                if (hasEscaped(escaped, m.index, m[0].length)) continue;
+                if (isEscapedLink(escaped, m)) continue;
                 const { slug, exists } = resolveWikiTarget(m[1].trim(), slugMap, slugs);
                 if (exists) found.add(slug);
             }
@@ -151,7 +156,7 @@ export function remarkWikiLinks(options: { base?: string; locale?: string } = {}
 
             while ((m = pattern.exec(text)) !== null) {
                 // \[[Home]] のようにエスケープされたものはリンク化しない
-                if (hasEscaped(escaped, m.index, m[0].length)) continue;
+                if (isEscapedLink(escaped, m)) continue;
                 if (m.index > last) newNodes.push({ type: 'text', value: text.slice(last, m.index) });
 
                 const pageName = m[1].trim();

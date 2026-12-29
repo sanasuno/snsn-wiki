@@ -58,3 +58,11 @@ describe('extractWikiLinks', () => {
         assert.ok(!found.includes('guide/syntax'), JSON.stringify(found));
     });
 });
+
+describe('remarkWikiLinks（表セル内の区切り）', () => {
+    it('表セル内の [[a\\|b]] はリンク化する', () => {
+        const html = render('| [[利用ガイド\\|表示]] |\n| --- |');
+        assert.match(html, /class="wikilink"/);
+        assert.match(html, />表示<\/a>/);
+    });
+});

@@ -10,11 +10,10 @@
  * 再帰の連鎖を明示的に引き回して行う。
  */
 import * as fs from 'node:fs';
-import * as path from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { buildCache, resolveSlug } from './slug';
 import { defaultLocale } from '../i18n/i18n.config';
-import { isLocale } from './locale';
+import { isLocale, locales } from './locale';
 import { buildWikiUrl } from './url';
 
 export interface IncludeTarget {
@@ -37,35 +36,16 @@ export interface IncludeTarget {
  * @returns 解決結果。見つからなければ null
  */
 export function resolveIncludeTarget(slug: string, locale: string): IncludeTarget | null {
-    const { map, slugs } = buildCache();
-    const resolved = resolveSlug(slug.trim(), map);
-    // folder/index.md 形式はスラッグ上 folder とも folder/index とも書ける。
-    // トップ記事は空スラッグ / index のどちらでも指せる。
-    const slugCandidates = [...new Set([
-        resolved,
-        resolved ? `${resolved}/index` : 'index',
-        resolved.replace(/\/index$/, ''),
-    ])].filter(Boolean);
+    const { map, files } = buildCache();
+    const baseSlug = resolveSlug(slug.trim(), map);
 
-    const candidates = [...new Set([locale, defaultLocale])].filter(isLocale);
-    for (const candidate of candidates) {
-      for (const baseSlug of slugCandidates) {
+    // 希望ロケール → デフォルト → その他（resolveWikiPages のフォールバック順と揃える）
+    for (const candidate of new Set([locale, defaultLocale, ...locales].filter(isLocale))) {
         const id = `${candidate}/${baseSlug}`;
-        if (!slugs.has(id)) continue;
-        // folder/index.md 形式はスラッグ上 folder になるため、両方の実ファイルを探す
-        let raw: string | undefined;
-        for (const rel of [`${id}.md`, `${id}/index.md`]) {
-            try {
-                raw = fs.readFileSync(
-                    path.resolve(process.cwd(), 'src/content/wiki', rel),
-                    'utf-8'
-                );
-                break;
-            } catch {
-                // 次の候補へ
-            }
-        }
-        if (raw === undefined) continue;
+        // 実ファイルパスは走査結果を使う（正規化スラッグから組み立て直さない）
+        const file = files.get(id);
+        if (!file) continue;
+        const raw = fs.readFileSync(file, 'utf-8');
         const parsed = parseFrontmatter(raw);
         const meta = (parsed?.frontmatter ?? {}) as Record<string, unknown>;
         return {
@@ -75,7 +55,6 @@ export function resolveIncludeTarget(slug: string, locale: string): IncludeTarge
             title: typeof meta.title === 'string' ? meta.title : baseSlug,
             body: parsed?.content ?? raw,
         };
-      }
     }
     return null;
 }
