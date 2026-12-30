@@ -20,7 +20,7 @@
     "check:stable-id": "node scripts/check-stable-id-immutability.mjs",
     "check:hosting": "node scripts/check-hosting-templates.mjs",
     "check:links": "node --import ./tests/loader.mjs scripts/check-links.mjs",
-    "subset:fontawesome": "python3 scripts/subset-fontawesome.py . ."
+    "subset:fontawesome": "node scripts/subset-fontawesome.mjs . ."
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
@@ -41,6 +41,8 @@
     "@types/d3": "^7.4.3",
     "@types/mdast": "^4.0.4",
     "@types/node": "^22.0.0",
+    "fontkit": "^3.1.1",
+    "subset-font": "^2.10.0",
     "typescript": "~6.0.3"
   },
   "browserslist": [

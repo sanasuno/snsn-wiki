@@ -34,9 +34,9 @@ Aranĝaj komponantoj.
 ```ts
 import '@styles/index.css';
 ```
-La subara CSS de Font Awesome. Ĝi enhavas nur la 34 specojn de piktogramoj en uzo kaj la utilaĵojn (`fa-fw` / `fa-spin`). Generado estas farata per `scripts/subset-fontawesome.py`. Post aldono de piktogramo aŭ utilaĵo, rulu la jenon ĉe la deponeja radiko kaj anstataŭigu la generitajn dosierojn (`src/styles/fontawesome-subset.css` kaj la woff2-dosierojn en `src/assets/fonts/`).
+La subara CSS de Font Awesome. Ĝi enhavas nur la 35 specojn de piktogramoj en uzo kaj la utilaĵojn (`fa-fw` / `fa-spin`). Generado estas farata per `scripts/subset-fontawesome.mjs`. Post aldono de piktogramo aŭ utilaĵo, rulu la jenon ĉe la deponeja radiko kaj anstataŭigu la generitajn dosierojn (`src/styles/fontawesome-subset.css` kaj la woff2-dosierojn en `src/assets/fonts/`).
 ```sh
-python3 scripts/subset-fontawesome.py . .
+npm run subset:fontawesome
 ```
 
 ```ts

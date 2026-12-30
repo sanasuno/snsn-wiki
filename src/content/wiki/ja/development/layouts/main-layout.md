@@ -34,9 +34,9 @@ import Minigraph from '@layouts/Minigraph.astro';
 ```ts
 import '@styles/index.css';
 ```
-Font Awesome のサブセット CSS です。使用中の34種のアイコンとユーティリティ（`fa-fw` / `fa-spin`）だけを含みます。生成は `scripts/subset-fontawesome.py` で行います。アイコンやユーティリティを追加したら、リポジトリのルートで次を実行して生成物（`src/styles/fontawesome-subset.css` と `src/assets/fonts/` の woff2）を差し替えてください。
+Font Awesome のサブセット CSS です。使用中の35種のアイコンとユーティリティ（`fa-fw` / `fa-spin`）だけを含みます。生成は `scripts/subset-fontawesome.mjs` で行います。アイコンやユーティリティを追加したら、リポジトリのルートで次を実行して生成物（`src/styles/fontawesome-subset.css` と `src/assets/fonts/` の woff2）を差し替えてください。
 ```sh
-python3 scripts/subset-fontawesome.py . .
+npm run subset:fontawesome
 ```
 
 ```ts

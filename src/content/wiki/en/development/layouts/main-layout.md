@@ -34,9 +34,9 @@ Layout components.
 ```ts
 import '@styles/index.css';
 ```
-The Font Awesome subset CSS. It contains only the 34 kinds of icons in use and the utilities (`fa-fw` / `fa-spin`). Generation is done with `scripts/subset-fontawesome.py`. After adding an icon or utility, run the following at the repository root and replace the generated files (`src/styles/fontawesome-subset.css` and the woff2 files in `src/assets/fonts/`).
+The Font Awesome subset CSS. It contains only the 35 kinds of icons in use and the utilities (`fa-fw` / `fa-spin`). Generation is done with `scripts/subset-fontawesome.mjs`. After adding an icon or utility, run the following at the repository root and replace the generated files (`src/styles/fontawesome-subset.css` and the woff2 files in `src/assets/fonts/`).
 ```sh
-python3 scripts/subset-fontawesome.py . .
+npm run subset:fontawesome
 ```
 
 ```ts

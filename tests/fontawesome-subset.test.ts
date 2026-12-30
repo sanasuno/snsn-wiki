@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // src/ で使われている Font Awesome アイコン・ユーティリティが、生成物の
 // src/styles/fontawesome-subset.css にすべて含まれていることを固定する。
-// アイコンを追加して scripts/subset-fontawesome.py の再実行を忘れると、
+// アイコンを追加して scripts/subset-fontawesome.mjs の再実行を忘れると、
 // ここで落ちる（生成スクリプトの走査規則と対になる）。
 
 const SRC_DIR = fileURLToPath(new URL('../src/', import.meta.url));
@@ -23,7 +23,7 @@ const BASE_CLASSES = new Set([
     'fa-brands',
     'fa-classic',
 ]);
-// scripts/subset-fontawesome.py の UTILITY_CLASSES と同じ一覧
+// scripts/subset-fontawesome.mjs の UTILITY_CLASSES と同じ一覧
 const UTILITY_CLASSES = [
     'fa-1x', 'fa-2x', 'fa-3x', 'fa-4x', 'fa-5x', 'fa-6x', 'fa-7x', 'fa-8x',
     'fa-9x', 'fa-10x', 'fa-2xs', 'fa-xs', 'fa-sm', 'fa-lg', 'fa-xl', 'fa-2xl',
@@ -62,7 +62,7 @@ function scanSources(): { icons: Set<string>; utilities: Set<string> } {
 const subsetCss = readFileSync(SUBSET_CSS_PATH, 'utf-8');
 const { icons, utilities } = scanSources();
 const regenerateHint =
-    'python3 scripts/subset-fontawesome.py . . を実行して生成物を差し替えてください';
+    'npm run subset:fontawesome を実行して生成物を差し替えてください';
 
 describe('Font Awesome サブセット', () => {
     it('src/ で使うアイコンがすべてサブセットCSSにある', () => {
