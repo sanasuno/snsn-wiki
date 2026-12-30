@@ -19,6 +19,7 @@
     "assign-stable-ids": "node scripts/assign-stable-ids.mjs",
     "check:stable-id": "node scripts/check-stable-id-immutability.mjs",
     "check:hosting": "node scripts/check-hosting-templates.mjs",
+    "check:links": "node --import ./tests/loader.mjs scripts/check-links.mjs",
     "subset:fontawesome": "python3 scripts/subset-fontawesome.py . ."
   },
   "dependencies": {

@@ -1,0 +1,7 @@
+{
+    "allow": [
+        { "from": "ja/development/lib/link-check", "to": "存在しない記事の例", "note": "リンク切れ検査ドキュメントの使用例" },
+        { "from": "en/development/lib/link-check", "to": "Example of a nonexistent article", "note": "link-check documentation example" },
+        { "from": "eo/development/lib/link-check", "to": "Ekzemplo de neekzistanta artikolo", "note": "ekzemplo en la dokumentado pri kontrolo de rompitaj ligoj" }
+    ]
+}

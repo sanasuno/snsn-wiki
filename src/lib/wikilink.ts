@@ -81,31 +81,55 @@ export function wikiHref(slug: string, locale: string, base: string, anchor = ''
     return buildWikiUrl(base, locale, slug, anchor ? githubSlug(anchor) : '');
 }
 
+export interface WikiLinkRef {
+    /** 書かれたリンク先（表示名・アンカーを除く） */
+    target: string;
+    /** 解決後のスラッグ（ロケール無し） */
+    slug: string;
+    /** リンク先記事が存在するか */
+    exists: boolean;
+}
+
 /**
- * 本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を返す（MiniGraph 用）
- * 描画側（remarkWikiLinks）と同じ AST を走査し、同じテキストノードだけを対象にする
+ * 本文中のウィキリンクをすべて返す（リンク切れ検査用）
+ * 描画側（remarkWikiLinks）と同じ AST を走査し、同じテキストノードだけを対象にする。
+ * コードブロック・インラインコード内やエスケープ済み \[[...]] は含まない。
  */
-export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): string[] {
-    const found = new Set<string>();
+export function extractAllWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): WikiLinkRef[] {
+    const found: WikiLinkRef[] = [];
+    const seen = new Set<string>();
     const pattern = new RegExp(wikilinkPattern, 'g');
     const visit = (node: Nodes) => {
         if (node.type === 'link' || node.type === 'linkReference') return;
         if (node.type === 'text') {
-            // エスケープされた \[[...]] はリンクではないので数えない
             const pos = (node as { position?: { start: { offset: number }; end: { offset: number } } }).position;
             const slice = pos ? body.slice(pos.start.offset, pos.end.offset) : '';
             const matched = slice ? matchValueInSource(node.value, slice, 0) : null;
             const escaped = matched && matched.end === slice.length ? matched.escaped : new Set<number>();
             for (const m of node.value.matchAll(pattern)) {
                 if (isEscapedLink(escaped, m)) continue;
-                const { slug, exists } = resolveWikiTarget(m[1].trim(), slugMap, slugs);
-                if (exists) found.add(slug);
+                const target = m[1].trim();
+                if (seen.has(target)) continue;
+                seen.add(target);
+                const { slug, exists } = resolveWikiTarget(target, slugMap, slugs);
+                found.push({ target, slug, exists });
             }
         }
         if ('children' in node) (node.children as Nodes[]).forEach(visit);
     };
     visit(markdownToMdast(body) as Nodes);
-    return [...found];
+    return found;
+}
+
+/**
+ * 本文中のウィキリンクが指す、存在するページのスラッグ（ロケール無し）を返す（MiniGraph 用）
+ */
+export function extractWikiLinks(body: string, slugs: Set<string>, slugMap: Record<string, string>): string[] {
+    return [...new Set(
+        extractAllWikiLinks(body, slugs, slugMap)
+            .filter((link) => link.exists)
+            .map((link) => link.slug)
+    )];
 }
 
 /**
