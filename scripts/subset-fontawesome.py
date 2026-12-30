@@ -30,7 +30,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from fontTools.ttLib import TTFont
+try:
+    import brotli  # noqa: F401  (woff2 生成に必要)
+    from fontTools.ttLib import TTFont
+except ModuleNotFoundError:
+    sys.exit(
+        "fonttools が見つかりません。依存をインストールしてから再実行してください:\n"
+        "  pip install fonttools brotli"
+    )
 
 ICON_USE_RE = re.compile(r"\b(fas|far|fa-solid|fa-regular)\s+(fa-[a-z0-9-]+)")
 # classList.toggle('fa-xmark') や icon: 'fa-plus' のように、スタイル接頭辞なしで
