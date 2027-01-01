@@ -12,6 +12,7 @@ import { setupHeaderSearch } from '@scripts/header-search';
 import { setupCodeBlockCopy } from '@scripts/code-block';
 import { setupLightbox } from '@scripts/lightbox';
 import { setupTabs } from '@scripts/tabs';
+import { setupDatatables } from '@scripts/datatable';
 
 setupThemeToggle();
 setupSidebarToggle();
@@ -25,3 +26,4 @@ setupHeaderSearch();
 setupCodeBlockCopy();
 setupLightbox();
 setupTabs();
+setupDatatables();

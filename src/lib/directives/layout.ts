@@ -5,6 +5,7 @@
  */
 import { assertNoAttributes, element, hasDirectiveLabel, text, type MdNode } from './mdast';
 import { resolveNavbox, type NavboxLink } from '../navbox';
+import { resolveDatatable, renderDatatableHtml } from '../datatable';
 
 /**
  * ::::tabs / :::tab[ラベル] をタブ表示に変換する。
@@ -177,4 +178,22 @@ export function buildNavbox(id: string, base: string, locale: string): MdNode {
             )
         ),
     ]);
+}
+
+/**
+ * ::datatable{src="datatable-sample"} をデータテーブルに変換する。
+ * データは src/data/<src>.json と src/data/<src>-table.json（@lib/datatable）。
+ * 生成HTMLはサニタイザを通る形（クラス・data属性のみ、ボタンは
+ * @scripts/datatable が生成する）。
+ */
+export function buildDatatable(
+    src: string,
+    id: string | undefined,
+    base: string,
+    locale: string
+): MdNode {
+    return {
+        type: 'html',
+        value: renderDatatableHtml(resolveDatatable(src), base, locale, id),
+    };
 }

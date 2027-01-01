@@ -1,0 +1,21 @@
+---
+/**
+ * @components/Datatable.astro
+ * データテーブル。記事本文では ::datatable{src="..."} 記法
+ * （@lib/directives）を使う。データは src/data/<src>.json と
+ * src/data/<src>-table.json、解決・検証・描画は @lib/datatable、
+ * 見た目は @styles/datatable.css、操作は @scripts/datatable で共通。
+ */
+import { resolveDatatable, renderDatatableHtml } from '@lib/datatable';
+import { getBaseUrl } from '@lib/path';
+import { defaultLocale } from '@i18n/i18n.config';
+
+interface Props {
+    src: string;
+    id?: string;
+    locale?: string;
+}
+const { src, id, locale = defaultLocale } = Astro.props;
+const html = renderDatatableHtml(resolveDatatable(src), getBaseUrl(), locale, id);
+---
+<Fragment set:html={html} />

@@ -22,6 +22,7 @@ stableId: 1d8f3786-2a5f-49aa-962e-1d24f0d5f4ae
 | `:color[Text]{keyword="fire"}` | Inline | `directives/inline.ts` | [[Keyword coloring]] |
 | `:ruby[漢字]{rt="かんじ"}` | inline | `directives/inline.ts` | [[Ruby text]] |
 | `::navbox{id="sample"}` | leaf | `directives/layout.ts` | [[Navigation box]] |
+| `::datatable{src="datatable-sample"}` | leaf | `directives/layout.ts` | [[Data table]] |
 
 Shared parts (mdast node creation, attribute validation, label detection) live in `directives/mdast.ts`, and dispatch is in `directives/index.ts`. The `remarkDirectives` body needed for recursive include rendering is injected from index to avoid circular imports. The overall rendering pipeline (ordering with [[Wikilinks]], sanitization, and the code block header) is defined by `@lib/markdown-pipeline.ts`.
 

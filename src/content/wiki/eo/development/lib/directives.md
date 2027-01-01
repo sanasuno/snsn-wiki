@@ -22,6 +22,7 @@ stableId: 1d8f3786-2a5f-49aa-962e-1d24f0d5f4ae
 | `:color[Teksto]{keyword="fire"}` | Enlinia | `directives/inline.ts` | [[Ŝlosilvorta kolorigado]] |
 | `:ruby[漢字]{rt="かんじ"}` | enlinia | `directives/inline.ts` | [[Rubia teksto]] |
 | `::navbox{id="sample"}` | folia | `directives/layout.ts` | [[Naviga skatolo]] |
+| `::datatable{src="datatable-sample"}` | folia | `directives/layout.ts` | [[Datumtabelo]] |
 
 Komunaj partoj (kreado de mdast-nodoj, validigo de atributoj, detekto de etikedoj) estas en `directives/mdast.ts`, kaj la disdonado estas en `directives/index.ts`. La korpo de `remarkDirectives`, bezonata por rekursia enprena bildigado, estas injektata el index por eviti cirklajn importojn. La ĝeneralan bildigan dukton (ordon kun [[Vikiligiloj]], sanigado kaj la kodbloka kaplinio) difinas `@lib/markdown-pipeline.ts`.
 

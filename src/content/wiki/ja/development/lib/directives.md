@@ -22,6 +22,7 @@ stableId: 1d8f3786-2a5f-49aa-962e-1d24f0d5f4ae
 | `:color[テキスト]{keyword="fire"}` | インライン | `directives/inline.ts` | [[キーワード色付け]] |
 | `:ruby[漢字]{rt="かんじ"}` | インライン | `directives/inline.ts` | [[ルビ表示]] |
 | `::navbox{id="sample"}` | 葉 | `directives/layout.ts` | [[ナビゲーションボックス]] |
+| `::datatable{src="datatable-sample"}` | 葉 | `directives/layout.ts` | [[データテーブル]] |
 
 共通部品（mdastノード生成・属性検証・ラベル判定）は `directives/mdast.ts`、振り分けは `directives/index.ts` です。include の再帰描画に必要な `remarkDirectives` 本体は、循環importを避けるため index から注入します。描画パイプライン全体（[[ウィキリンク]]・サニタイズ・コードブロックヘッダーとの順序）は `@lib/markdown-pipeline.ts` が定義します。
 

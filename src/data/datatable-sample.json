@@ -1,0 +1,6 @@
+[
+    { "name": "キー表示", "rarity": 3, "element": "炎", "tags": "インライン,入力", "power": 120 },
+    { "name": "ルビ表示", "rarity": 2, "element": "氷", "tags": "インライン,文字", "power": 80 },
+    { "name": "タブ表示", "rarity": 4, "element": "炎", "tags": "ブロック,レイアウト", "power": 200 },
+    { "name": "カラムレイアウト", "rarity": 5, "element": "電気", "tags": "ブロック,レイアウト", "power": 260 }
+]

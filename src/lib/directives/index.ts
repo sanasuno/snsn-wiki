@@ -31,6 +31,7 @@
  *   :ruby[漢字]{rt="かんじ"}            ルビ表示
  *   ::::tabs / :::tab[ラベル]          タブ表示（初期化は @scripts/tabs）
  *   ::::columns{cols=2} / :::col       カラムレイアウト
+ *   ::datatable{src="..."}             データテーブル（@lib/datatable）
  *
  * 共通方針:
  * - 未知のブロックディレクティブ・未知の属性はタイプミスとしてエラー。
@@ -43,7 +44,7 @@ import { isLocale, locales, resolveLocale, localeFromContentPath } from '../loca
 import { text } from './mdast';
 import { normalizeSlugLike } from '../slug-core';
 import { parseDirective, buildInfobox } from './infobox';
-import { buildTabs, buildColumns, buildNavbox } from './layout';
+import { buildTabs, buildColumns, buildNavbox, buildDatatable } from './layout';
 import { buildKbd, buildColor, buildControllerButton, buildRuby, CONTROLLER_DIRECTIVES } from './inline';
 import { renderIncludeHtml as renderIncludeHtmlWith } from './include';
 
@@ -177,6 +178,25 @@ export function remarkDirectives(
                 const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
                 const locale = resolveLocale(options.locale, localeFromContentPath(filePath));
                 ctx.replaceNode(node, buildNavbox(id, base, locale) as never);
+                return;
+            }
+            if (node.name === 'datatable') {
+                const attrs = node.attributes ?? {};
+                for (const key of Object.keys(attrs)) {
+                    if (key !== 'src' && key !== 'id') {
+                        throw new Error(`[datatable] unknown attribute "${key}" (allowed: src, id)`);
+                    }
+                }
+                const src = attrs.src ?? ctx.textContent(node as never).trim();
+                if (!src) {
+                    throw new Error('[datatable] src is required: ::datatable{src="..."}');
+                }
+                const filePath = ctx.fileURL?.protocol === 'file:' ? fileURLToPath(ctx.fileURL) : '';
+                const locale = resolveLocale(options.locale, localeFromContentPath(filePath));
+                ctx.replaceNode(
+                    node,
+                    buildDatatable(src, attrs.id ?? undefined, base, locale) as never
+                );
                 return;
             }
             if (node.name === 'include') {

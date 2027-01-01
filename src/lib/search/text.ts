@@ -96,7 +96,7 @@ export function stripDirectiveSyntax(text: string): string {
         // コンテナ／葉形式の行: :::infobox[タイトル]{src="…"} / :::tab[ラベル] / ::include{slug="…"}
         // ラベル（タイトル・タブ名）は残し、記法名と属性は落とす
         .replace(
-            /^[ \t]{0,3}:{2,}(?:infobox|tabs|tab|columns|col|include|navbox)(?:\[([^\]]*)\])?(?:\{[^}]*\})?[ \t]*$/gm,
+            /^[ \t]{0,3}:{2,}(?:infobox|tabs|tab|columns|col|include|navbox|datatable)(?:\[([^\]]*)\])?(?:\{[^}]*\})?[ \t]*$/gm,
             '$1',
         )
         // 閉じ行 ::: / ::::
